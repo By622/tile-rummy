@@ -672,48 +672,48 @@ window.__peerJsReady=(function(){
         <div class="tile joker"><span class="joker-circle"></span><span class="jlabel">百搭</span></div>
         <div class="tile c-o">9</div><div class="tile c-k">10</div>
       </div>
-      <h1>Rummikub<span class="version-badge">b0.4</span></h1>
+      <h1>Rummikub<span class="version-badge">b0.5</span></h1>
     </div>
 
     <div class="lobby-grid">
       <div class="card">
-        <h2>開新房</h2>
-        <label for="host-name">你個名</label>
+        <h2>創建房間</h2>
+        <label for="host-name">玩家名稱</label>
         <input id="host-name" maxlength="12" autocomplete="off">
         <label>牌組</label>
         <div class="deck-picker" id="home-deck-picker">
           <button type="button" class="deck-option" data-deck-scope="home" data-deck-type="normal" aria-pressed="true">普通<small>106 隻</small></button>
           <button type="button" class="deck-option" data-deck-scope="home" data-deck-type="twist" aria-pressed="false">Twist<small>112 隻 · 特別牌</small></button>
         </div>
-        <button class="btn-primary full" id="btn-create">開房</button>
-        <button class="btn-ghost full" id="btn-solo">單機對電腦（試玩）</button>
+        <button class="btn-primary full" id="btn-create">創建</button>
+        <button class="btn-ghost full" id="btn-solo">單機對電腦</button>
       </div>
       <div class="card">
-        <h2>入朋友間房</h2>
-        <label for="guest-name">你個名</label>
+        <h2>加入房間</h2>
+        <label for="guest-name">玩家名稱</label>
         <input id="guest-name" maxlength="12" autocomplete="off">
         <label for="join-code">房號</label>
         <input id="join-code" class="code-input" maxlength="6" placeholder="------" autocomplete="off" autocapitalize="characters">
-        <button class="btn-gold full" id="btn-join">入房</button>
+        <button class="btn-gold full" id="btn-join">加入</button>
       </div>
     </div>
 
     <div class="warn">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c9a227" stroke-width="2.2" stroke-linecap="round"><path d="M12 3 2.5 20h19L12 3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.4" r=".4" fill="#c9a227"/></svg>
-      <div><b>房主唔可以熄頁面</b>，熄咗成局結束。</div>
+      <div><b>房主請勿關閉頁面</b>，否則本局將會結束。</div>
     </div>
 
     <div class="status-line" id="home-status" role="status"></div>
 
     <details class="rules">
-      <summary>玩法同規則</summary>
+      <summary>玩法與規則</summary>
       <div class="body">
-        <p><b>牌組：</b>普通 106 隻（104 隻數字牌＋2 隻百搭）；Twist 112 隻（104 隻數字牌＋普通、雙重、轉色、鏡像百搭各 2 隻）。每人派 14 隻。</p>
-        <p><b>點出牌：</b>同色順子（紅 4-5-6）或者同數字唔同色（三隻唔同色嘅 9）。次序要擺啱先合法。</p>
-        <p><b>Twist 特別牌：</b>雙重一隻當連續兩隻；轉色只用喺順子，前後要唔同顏色，可放順子尾；鏡像放正中，左右完全對稱，本身 0 分。每疊最少 3 隻實體牌。</p>
-        <p><b>破冰：</b>第一次出牌，新組合加埋要 30 分或以上，而且唔可以掂枱面已有嘅牌。破冰之後就可以拆枱面組合、重新砌過，點砌都得 —— 但回合結束嗰陣，枱面每個組合都要合法，同埋唔可以將枱面嘅牌拎返入自己手牌。</p>
-        <p><b>回合：</b>每回合 90 秒。出到牌就確認出牌；出唔到（或者唔想出）就抽一隻，輪到下一家。超時會自動幫你抽牌。</p>
-        <p><b>勝負同計分：</b>出晒手牌即刻勝出。結算普通牌每隻扣 1 分、百搭扣 5 分，唔睇牌面大細；曾經出得到冇出嘅普通牌每隻額外扣 2 分；剩 5–8 隻每隻額外扣 1 分，剩 9 隻或以上每隻額外扣 2 分。贏家拎晒其他人嘅總扣分。牌堆抽晒都未有人出完，就以扣分最少嗰個勝出。</p>
+        <p><b>牌組：</b>普通 106 隻（104 隻數字牌＋2 隻百搭）；Twist 112 隻（104 隻數字牌＋普通、雙重、轉色、鏡像百搭各 2 隻）。每位玩家獲派 14 隻。</p>
+        <p><b>出牌方式：</b>同色順子（紅 4-5-6），或同數字不同顏色（三隻不同顏色的 9）。次序必須正確才合法。</p>
+        <p><b>Twist 特別牌：</b>雙重一隻當作連續兩隻；轉色只用於順子，前後顏色必須不同，可放於順子末端；鏡像須放正中，左右完全對稱，本身 0 分。每組最少 3 隻實體牌。</p>
+        <p><b>破冰：</b>第一次出牌，新組合合計須達 30 分或以上，且不可移動枱面已有的牌。破冰後可拆開枱面組合重新編排 —— 但回合結束時，枱面每個組合必須合法，且不可將枱面的牌取回手牌。</p>
+        <p><b>回合：</b>每回合 90 秒。出牌後按「確認出牌」；無法或不想出牌則抽牌，輪到下一位。超時將自動抽牌。</p>
+        <p><b>勝負與計分：</b>出完手牌即勝出。結算時普通牌每隻扣 1 分、百搭每隻扣 5 分，不計牌面大小；曾經可以出而未出的普通牌每隻額外扣 2 分；剩 5–8 隻每隻額外扣 1 分，剩 9 隻或以上每隻額外扣 2 分。贏家獲得其他玩家的總扣分。如牌堆抽完仍未有人出完手牌，則以扣分最少者勝出。</p>
       </div>
     </details>
   </section>
@@ -730,7 +730,7 @@ window.__peerJsReady=(function(){
       </div>
     </div>
     <div class="card" style="margin-top:20px;">
-      <h2>房入面嘅玩家 <span id="room-count" style="color:var(--muted);font-size:1rem;"></span></h2>
+      <h2>房間內的玩家 <span id="room-count" style="color:var(--muted);font-size:1rem;"></span></h2>
       <label style="display:block;font-weight:700;font-size:.92rem;margin:14px 0 0;">牌組</label>
       <div class="deck-picker" id="room-deck-picker">
         <button type="button" class="deck-option" data-deck-scope="room" data-deck-type="normal" aria-pressed="true">普通<small>106 隻</small></button>
@@ -738,7 +738,7 @@ window.__peerJsReady=(function(){
       </div>
       <div class="player-list" id="room-players"></div>
       <div class="row-btns" id="room-host-btns">
-        <button class="btn-ghost grow" id="btn-add-bot">加電腦玩家</button>
+        <button class="btn-ghost grow" id="btn-add-bot">新增電腦玩家</button>
         <button class="btn-primary grow" id="btn-start">開始遊戲</button>
       </div>
       <div class="row-btns" style="margin-top:10px;">
@@ -755,7 +755,7 @@ window.__peerJsReady=(function(){
       <span class="roomtag" id="game-roomtag"></span>
       <span class="decktag" id="game-decktag"></span>
       <span class="spacer"></span>
-      <button class="btn-ghost btn-small" id="btn-sound" aria-pressed="true">音效開</button>
+      <button class="btn-ghost btn-small" id="btn-sound" aria-pressed="true">音效開啟</button>
       <button class="btn-ghost btn-small" id="btn-help">規則</button>
       <button class="btn-ghost btn-small" id="btn-leave-game">離開</button>
     </div>
@@ -772,8 +772,8 @@ window.__peerJsReady=(function(){
     <div class="felt" id="felt">
       <div class="felt-label"><span>枱面組合</span></div>
       <div class="melds" id="melds"></div>
-      <div class="felt-empty hidden" id="felt-empty">枱面未有牌</div>
-      <div class="new-zone hidden" id="new-zone">＋ 開新組合</div>
+      <div class="felt-empty hidden" id="felt-empty">枱面暫無組合</div>
+      <div class="new-zone hidden" id="new-zone">＋ 新增組合</div>
       <div id="draft-badge" class="hidden"><span class="pulse-dot"></span><span id="draft-badge-text"></span></div>
       <div id="draft-ghost" class="hidden"></div>
     </div>
@@ -790,7 +790,7 @@ window.__peerJsReady=(function(){
         <button class="btn-ghost" id="act-addmeld">加入組合</button>
         <button class="btn-ghost" id="act-undo-step">撤銷一步</button>
         <button class="btn-ghost" id="act-undo">還原回合</button>
-        <button class="btn-gold" id="act-draw">抽一隻</button>
+        <button class="btn-gold" id="act-draw">抽牌</button>
         <button class="btn-primary" id="act-confirm">確認出牌</button>
       </div>
       <div class="rack">
@@ -2209,7 +2209,7 @@ function markMissedOpportunities(player, hand, table, melded){
    ================================================================ */
 function splitCountText(n){
   var names={2:"兩",3:"三",4:"四",5:"五",6:"六",7:"七",8:"八",9:"九",10:"十"};
-  return "自動分開"+(names[n]||n)+"堆";
+  return "自動分成"+(names[n]||n)+"組";
 }
 var smartSplitCache={}, smartSplitCacheCount=0;
 function smartSplitMeld(ids, sequence, opts){
@@ -2659,7 +2659,7 @@ function hostAddPlayer(name, opts){
   return p;
 }
 function hostStartGame(){
-  if(host.players.length<2) return "至少要 2 個玩家先開到局";
+  if(host.players.length<2) return "至少需要 2 位玩家才能開始";
   host.deck=buildDeck(host.deckType);
   host.table=[]; host.winner=null; host.finishInfo=null; host.draft=null;
   host.players.forEach(function(p){
@@ -2716,7 +2716,7 @@ function validateProposal(player, proposedTable, proposedHand){
   if(host.phase!=="playing") return {ok:false,error:"牌局未開始"};
   if(host.players[host.turnIdx]!==player) return {ok:false,error:"未輪到你"};
   if(!Array.isArray(proposedTable) || !Array.isArray(proposedHand))
-    return {ok:false,error:"出牌資料唔正確"};
+    return {ok:false,error:"出牌資料不正確"};
   var i,j;
   /* 牌嘅總數要守恆：枱面+手牌 = 回合開始枱面 + 原本手牌，唔可以多/少/重覆 */
   var expect={}, got={};
@@ -2725,29 +2725,29 @@ function validateProposal(player, proposedTable, proposedHand){
   var tableTiles=[];
   for(i=0;i<proposedTable.length;i++){
     if(!Array.isArray(proposedTable[i]) || proposedTable[i].length===0)
-      return {ok:false,error:"有組合係空嘅"};
+      return {ok:false,error:"有組合是空的"};
     for(j=0;j<proposedTable[i].length;j++){
       var id=proposedTable[i][j];
-      if(typeof id!=="string" || !expect[id]) return {ok:false,error:"出牌資料唔正確"};
+      if(typeof id!=="string" || !expect[id]) return {ok:false,error:"出牌資料不正確"};
       got[id]=(got[id]||0)+1; tableTiles.push(id);
     }
   }
   for(i=0;i<proposedHand.length;i++){
     var hid=proposedHand[i];
-    if(typeof hid!=="string" || !expect[hid]) return {ok:false,error:"出牌資料唔正確"};
+    if(typeof hid!=="string" || !expect[hid]) return {ok:false,error:"出牌資料不正確"};
     got[hid]=(got[hid]||0)+1;
   }
-  for(var k in expect) if(got[k]!==expect[k]) return {ok:false,error:"牌嘅數量唔啱，唔可以將枱面牌拎返入手"};
+  for(var k in expect) if(got[k]!==expect[k]) return {ok:false,error:"牌的數量不正確，不可將枱面牌取回手牌"};
   /* 手牌只可以少，唔可以多咗枱面嘅牌 */
   var handSet={}; player.hand.forEach(function(id){ handSet[id]=true; });
   for(i=0;i<proposedHand.length;i++)
-    if(!handSet[proposedHand[i]]) return {ok:false,error:"唔可以將枱面嘅牌拎返入自己手牌"};
+    if(!handSet[proposedHand[i]]) return {ok:false,error:"不可將枱面的牌取回手牌"};
   var placed=player.hand.length-proposedHand.length;
-  if(placed<1) return {ok:false,error:"未出到牌；唔出牌就抽一隻"};
+  if(placed<1) return {ok:false,error:"尚未出牌；如不出牌，請抽牌"};
   /* 每個組合要合法 */
   for(i=0;i<proposedTable.length;i++){
     if(!meldInfo(proposedTable[i]).valid)
-      return {ok:false,error:"枱面有組合唔合法，砌好先確認"};
+      return {ok:false,error:"枱面有不合法的組合，請整理好再確認"};
   }
   if(!player.melded){
     /* 破冰：原本枱面組合要原封不動，新組合總分 >= 30 */
@@ -2763,9 +2763,9 @@ function validateProposal(player, proposedTable, proposedHand){
       else newPoints+=meldInfo(proposedTable[i]).points;
     }
     for(var k2 in startKeys)
-      if(startKeys[k2]>0) return {ok:false,error:"破冰之前唔可以拆枱面嘅牌"};
+      if(startKeys[k2]>0) return {ok:false,error:"破冰前不可拆開枱面的組合"};
     if(newPoints<30)
-      return {ok:false,error:"破冰要 30 分或以上，你而家新組合得 "+newPoints+" 分"};
+      return {ok:false,error:"破冰需要 30 分或以上，目前新組合只有 "+newPoints+" 分"};
     return {ok:true, placed:placed, newPoints:newPoints, firstMeld:true};
   }
   return {ok:true, placed:placed};
@@ -3634,7 +3634,7 @@ function shouldRingMyTurn(prev, view, lastKey){
 }
 function updateSoundBtn(){
   var btn=$("btn-sound"); if(!btn) return;
-  btn.textContent=soundOn?"音效開":"音效關";
+  btn.textContent=soundOn?"音效開啟":"音效關閉";
   btn.setAttribute("aria-pressed", soundOn?"true":"false");
 }
 
@@ -3911,8 +3911,8 @@ function netStatusText(){
   if(me.role!=="host" || !host || host.solo) return "";
   if(netReady()) return "";
   if(netStatus.peerFailed && hostRelay && hostRelay.firstPending<=0)
-    return "連唔到任何連線服務，朋友入唔到房。換個網絡、關 VPN／廣告攔截，再離開重開房。";
-  return "連緊線，朋友暫時入唔到…";
+    return "無法連接任何連線服務，其他玩家將無法加入。請更換網絡、關閉 VPN／廣告攔截，然後離開並重新創建房間。";
+  return "正在連線，其他玩家暫時無法加入…";
 }
 function updateNetStatus(){
   if(me.role!=="host" || !host || host.solo) return;
@@ -3920,7 +3920,7 @@ function updateNetStatus(){
   if(el) el.textContent=netStatusText();
   if(netReady() && !netStatus.announced){
     netStatus.announced=true;
-    toast("開房成功，房號 "+me.roomCode+"。");
+    toast("房間已創建，房號 "+me.roomCode+"。");
   }
 }
 
@@ -4014,7 +4014,7 @@ var PEER_ICE={iceServers:[
 function createRoom(solo){
   if(netBusy) return;
   var name=($("host-name").value||"").trim();
-  if(!name){ homeStatus("入咗你個名先啦。", true); $("host-name").focus(); return; }
+  if(!name){ homeStatus("請先輸入玩家名稱。", true); $("host-name").focus(); return; }
   me.name=name; me.role="host"; me.ended=false; me.transport=null;
   if(solo){
     stopHostRelay();
@@ -4091,7 +4091,7 @@ function attemptCreatePeer(tries, code){
       } else { netStatus.peerFailed=true; updateNetStatus(); }
       return;
     }
-    if(opened){ toast("連線有啲問題，留意玩家係咪仲喺度。"); return; }
+    if(opened){ toast("連線出現問題，請留意玩家是否仍然在線。"); return; }
     failAttempt();
   });
   peer.on("disconnected", function(){
@@ -4131,16 +4131,16 @@ function hostOnData(conn, data){
       return;
     }
     if(host.phase!=="lobby"){
-      try{ conn.send({t:"error", msg:"呢局已經開始咗，等下一局或者叫房主返大堂先入到。"}); }catch(e){}
+      try{ conn.send({t:"error", msg:"本局已經開始，請等待下一局，或請房主返回大堂後再加入。"}); }catch(e){}
       return;
     }
     if(host.players.length>=4){
-      try{ conn.send({t:"error", msg:"間房滿咗（最多 4 人）。"}); }catch(e){}
+      try{ conn.send({t:"error", msg:"房間已滿（最多 4 人）。"}); }catch(e){}
       return;
     }
     var np=hostAddPlayer(wantName,{conn:conn});
     try{ conn.send({t:"welcome", name:np.name}); }catch(e){}
-    toast("「"+np.name+"」入咗房。");
+    toast("「"+np.name+"」已加入房間。");
     broadcast();
     return;
   }
@@ -4172,9 +4172,9 @@ function hostOnGuestGone(conn, voluntary){
   if(host.draft && host.players[host.draft.playerIdx]===p) host.draft=null;
   if(host.phase==="lobby"){
     host.players=host.players.filter(function(pl){ return pl!==p; });
-    toast("「"+p.name+"」離開咗房間。");
+    toast("「"+p.name+"」已離開房間。");
   } else {
-    toast("「"+p.name+"」斷線咗。");
+    toast("「"+p.name+"」已斷線。");
   }
   broadcast();
 }
@@ -4206,13 +4206,13 @@ function joinRoom(){
   if(netBusy) return;
   var name=($("guest-name").value||"").trim();
   var code=($("join-code").value||"").trim().toUpperCase();
-  if(!name){ homeStatus("入咗你個名先啦。", true); $("guest-name").focus(); return; }
-  if(code.length!==6){ homeStatus("房號係 6 位，檢查下有冇打錯。", true); $("join-code").focus(); return; }
+  if(!name){ homeStatus("請先輸入玩家名稱。", true); $("guest-name").focus(); return; }
+  if(code.length!==6){ homeStatus("房號為 6 位，請檢查是否輸入正確。", true); $("join-code").focus(); return; }
   me.name=name; me.role="guest"; me.roomCode=code; me.ended=false;
   me.reconnectTries=0; me.transport=null; me.reconnecting=false;
   if(!me.guestId) me.guestId=Math.random().toString(36).slice(2,12);
   setNetBusy(true);
-  homeStatus("連緊房主…");
+  homeStatus("正在連接房主…");
   var seq=++netAttemptSeq;
   guestConnect(true, seq);
 }
@@ -4230,7 +4230,7 @@ function guestTransportsFailed(first, seq){
   if(seq!==undefined && seq!==netAttemptSeq) return;
   if(first){
     setNetBusy(false);
-    homeStatus("入房失敗：連唔到房主。檢查房號，或者換個網絡、關 VPN／廣告攔截再試。", true);
+    homeStatus("加入失敗：無法連接房主。請檢查房號，或更換網絡、關閉 VPN／廣告攔截後再試。", true);
   } else guestScheduleReconnect();
 }
 function guestPeerConnect(first, seq, onFail){
@@ -4365,13 +4365,13 @@ function guestOnData(data){
   else if(data.t==="draft"){ applyDraftLocal(data.draft||null); }
   else if(data.t==="error"){ homeStatus(data.msg, true); toast(data.msg); leaveRoom(true); }
   else if(data.t==="reject"){ playSound("invalid"); toast(data.msg); }
-  else if(data.t==="ended"){ showEnded(data.msg||"房主離開咗，呢局結束。"); }
+  else if(data.t==="ended"){ showEnded(data.msg||"房主已離開，本局結束。"); }
 }
 function guestOnDisconnect(){
   if(me.ended || me.role!=="guest" || me.reconnecting) return;
   if(!me.view) return; /* 未入到房，交俾入房流程處理 */
   me.reconnecting=true;
-  toast("同房主斷咗線，嘗試重連…");
+  toast("與房主的連線已中斷，正在嘗試重新連接…");
   guestScheduleReconnect();
 }
 function guestScheduleReconnect(){
@@ -4379,7 +4379,7 @@ function guestScheduleReconnect(){
   me.reconnectTries++;
   if(me.reconnectTries>8){
     me.reconnecting=false;
-    showEnded("連唔返房主，呢局應該已經結束（房主可能熄咗頁面）。");
+    showEnded("無法重新連接房主，本局可能已經結束（房主或已關閉頁面）。");
     return;
   }
   var seq=netAttemptSeq;
@@ -4396,7 +4396,7 @@ function showEnded(msg){
   $("overlay-root").innerHTML=
     '<div class="overlay"><div class="box" style="text-align:center;">'+
     '<h2>牌局結束</h2><p style="color:var(--muted);line-height:1.7;">'+esc(msg)+'</p>'+
-    '<button class="btn-primary" style="width:100%;margin-top:14px;" onclick="leaveRoom()">返去首頁</button>'+
+    '<button class="btn-primary" style="width:100%;margin-top:14px;" onclick="leaveRoom()">返回首頁</button>'+
     '</div></div>';
 }
 function leaveRoom(silent){
@@ -4404,7 +4404,7 @@ function leaveRoom(silent){
   setNetBusy(false);
   if(me.role==="host" && host && !host.solo){
     host.players.forEach(function(p){
-      if(p.conn){ try{ p.conn.send({t:"ended", msg:"房主離開咗，呢局結束。"}); }catch(e){} }
+      if(p.conn){ try{ p.conn.send({t:"ended", msg:"房主已離開，本局結束。"}); }catch(e){} }
     });
   }
   if(me.role==="guest" && me.conn){
@@ -4430,7 +4430,7 @@ function leaveRoom(silent){
 window.addEventListener("beforeunload", function(){
   if(me.role==="host" && host && !host.solo){
     host.players.forEach(function(p){
-      if(p.conn){ try{ p.conn.send({t:"ended", msg:"房主熄咗頁面，呢局結束。"}); }catch(e){} }
+      if(p.conn){ try{ p.conn.send({t:"ended", msg:"房主已關閉頁面，本局結束。"}); }catch(e){} }
     });
   }
 });
@@ -4486,7 +4486,7 @@ function onView(view){
           newIds.forEach(function(id,i){
             if(actorIdx!==view.myIdx) entryAnim[id]={kind:"above", delay:i*85};
           });
-          lastPlay={text:actorName+" 出咗"+autoSuffix, ids:newIds, mine:actorIdx===view.myIdx};
+          lastPlay={text:actorName+" 已出牌"+autoSuffix, ids:newIds, mine:actorIdx===view.myIdx};
           if(actorIdx!==view.myIdx) otherActionSound="other";
         } else if(tableJson!==lastSnapshot.tableJson){
           justPlayedIds={}; justPlayedAt=Date.now();
@@ -4494,12 +4494,12 @@ function onView(view){
             if(lastSnapshot.meldKeys[m.slice().sort().join(",")]) return;
             m.forEach(function(id){ justPlayedIds[id]=true; });
           });
-          lastPlay={text:actorName+" 重組咗枱面"+autoSuffix, ids:[], mine:actorIdx===view.myIdx};
+          lastPlay={text:actorName+" 已重組枱面"+autoSuffix, ids:[], mine:actorIdx===view.myIdx};
           if(actorIdx!==view.myIdx) otherActionSound="other";
         } else if(counts[actorIdx]===lastSnapshot.counts[actorIdx]+1
                   && view.turnIdx!==lastSnapshot.turnIdx){
           justPlayedIds={};
-          lastPlay={text:actorName+" 抽咗一隻", ids:[], mine:actorIdx===view.myIdx};
+          lastPlay={text:actorName+" 已抽牌", ids:[], mine:actorIdx===view.myIdx};
           if(actorIdx!==view.myIdx) otherActionSound="draw";
         }
       }
@@ -4633,7 +4633,7 @@ function renderRoom(view){
   updateDeckPickers(view);
   $("room-code").textContent = view.solo ? "單機模式" : view.roomCode;
   $("room-code-label").textContent = view.solo ? "" : "房號";
-  $("room-sub").textContent = view.solo ? "你同電腦玩家對局" : netStatusText();
+  $("room-sub").textContent = view.solo ? "你正與電腦玩家對局" : netStatusText();
   $("btn-copy-code").classList.toggle("hidden", view.solo);
   $("room-count").textContent="（"+view.players.length+" / 4）";
   var isHost = me.role==="host";
@@ -4649,10 +4649,10 @@ function renderRoom(view){
   if(isHost){
     $("btn-add-bot").disabled = view.players.length>=4;
     $("btn-start").disabled = view.players.length<2;
-    $("btn-start").textContent = view.players.length<2 ? "等朋友入房" : "開始遊戲（"+view.players.length+" 人）";
+    $("btn-start").textContent = view.players.length<2 ? "等待玩家加入" : "開始遊戲（"+view.players.length+" 人）";
     $("room-wait").textContent = "";
   } else {
-    $("room-wait").textContent="等房主開始遊戲…";
+    $("room-wait").textContent="等待房主開始遊戲…";
   }
 }
 function workStats(){
@@ -5073,10 +5073,10 @@ function renderGame(view){
   }).join("");
 
   var turnPlayer=view.players[view.turnIdx];
-  $("turn-text").textContent = view.phase==="finished" ? "呢局完咗"
+  $("turn-text").textContent = view.phase==="finished" ? "本局結束"
     : myTurn ? (view.myMelded ? "輪到你出牌！" : "輪到你 · 破冰 30 分或以上")
     : draftActive ? "「"+(turnPlayer?turnPlayer.name:"")+"」操作中…"
-    : "等「"+(turnPlayer?turnPlayer.name:"")+"」出牌…";
+    : "等待「"+(turnPlayer?turnPlayer.name:"")+"」出牌…";
   var bannerEl=document.querySelector(".turn-banner");
   bannerEl.classList.toggle("my-turn", !!myTurn);
   if(turnPulse){
@@ -5194,7 +5194,7 @@ function renderGame(view){
   $("act-undo-step").disabled = !(myTurn && work && work.undoStack && work.undoStack.length);
   $("act-undo").disabled = !(myTurn && st && (st.placed>0 || JSON.stringify(work.table)!==JSON.stringify(view.table)));
   $("act-draw").disabled = !myTurn;
-  $("act-draw").textContent = drawArmed ? "確定抽牌？" : "抽一隻";
+  $("act-draw").textContent = drawArmed ? "確定抽牌？" : "抽牌";
   $("act-newmeld").classList.toggle("ready", myTurn && selCount>=1);
   $("act-addmeld").classList.toggle("ready",
     myTurn && selCount>=1 && !!(work && work.selMeld>=0));
@@ -5207,7 +5207,7 @@ function renderGame(view){
   var selBar=$("sel-bar");
   if(view.phase==="playing" && selCount>0){
     selBar.classList.remove("hidden");
-    $("sel-count").textContent="已揀 "+selCount+" 張";
+    $("sel-count").textContent="已選 "+selCount+" 張";
   } else selBar.classList.add("hidden");
 
 
@@ -5238,15 +5238,15 @@ function renderFinish(view){
       +(r.delta>=0?"+":"")+r.delta+" → 總分 "+r.score+"</td></tr>";
   }).join("");
   var btns = me.role==="host"
-    ? '<div class="row-btns"><button class="btn-primary grow" id="btn-rematch">再嚟一局</button>'
-      +'<button class="btn-ghost grow" id="btn-to-lobby">返大堂</button></div>'
-    : '<p style="text-align:center;color:var(--muted);">等房主決定再嚟一局定返大堂…</p>'
+    ? '<div class="row-btns"><button class="btn-primary grow" id="btn-rematch">再來一局</button>'
+      +'<button class="btn-ghost grow" id="btn-to-lobby">返回大堂</button></div>'
+    : '<p style="text-align:center;color:var(--muted);">等待房主決定再來一局或返回大堂…</p>'
       +'<button class="btn-ghost" style="width:100%;" onclick="leaveRoom()">離開房間</button>';
   $("overlay-root").innerHTML=
-    '<div class="overlay"><div class="box"><h2>'+(iWon?"你贏咗！":"「"+esc(info.winner)+"」勝出")+'</h2>'
+    '<div class="overlay"><div class="box"><h2>'+(iWon?"你獲勝了！":"「"+esc(info.winner)+"」勝出")+'</h2>'
     +(info.reason==="out" ? ""
-      : '<p style="text-align:center;color:var(--muted);margin:8px 0 0;">牌堆抽晒，扣分最少勝出。</p>')
-    +'<table class="score-table"><tr><th>玩家</th><th>手牌</th><th>呢局 / 總分</th></tr>'+rows+'</table>'
+      : '<p style="text-align:center;color:var(--muted);margin:8px 0 0;">牌堆已抽完，扣分最少者勝出。</p>')
+    +'<table class="score-table"><tr><th>玩家</th><th>手牌</th><th>本局 / 總分</th></tr>'+rows+'</table>'
     +btns+'</div></div>';
   var rematch=$("btn-rematch"), lobby=$("btn-to-lobby");
   if(rematch) rematch.onclick=function(){ var e=hostStartGame(); if(e) toast(e); };
@@ -5414,7 +5414,7 @@ function sendAction(action){
                                 : hostApplyDraw(p);
     if(!r.ok){ playSound("invalid"); toast(r.error); }
   } else if(me.conn){
-    try{ me.conn.send(action); }catch(e){ toast("傳送唔到，連線可能斷咗。"); }
+    try{ me.conn.send(action); }catch(e){ toast("傳送失敗，連線可能已中斷。"); }
   }
 }
 function actConfirm(){
@@ -5554,7 +5554,7 @@ function syncSelectionUI(){
   var n=selectedIds().length;
   var selBar=$("sel-bar");
   selBar.classList.toggle("hidden", n===0);
-  if(n>0) $("sel-count").textContent="已揀 "+n+" 張";
+  if(n>0) $("sel-count").textContent="已選 "+n+" 張";
   /* 出牌掣淨係自己回合先著；預選唔會令佢哋提早可用 */
   $("act-newmeld").disabled=!(work && n>=1);
   $("act-addmeld").disabled=!(work && n>=1 && work.selMeld>=0);
@@ -5796,7 +5796,7 @@ function targetInfo(t){
     var target=work.table[t.idx]||[];
     var toAdd=ids.filter(function(id){ return target.indexOf(id)<0; });
     /* 同一組合入面調位都得，攝去邊度就留喺邊度 */
-    if(!toAdd.length) return {label:"放入呢組", cls:"", ok:true, ph:0,
+    if(!toAdd.length) return {label:"放入此組合", cls:"", ok:true, ph:0,
       valid:meldInfo(target).valid};
     var at=(t.insert==null) ? target.length
       : Math.max(0, Math.min(target.length, t.insert));
@@ -5807,25 +5807,25 @@ function targetInfo(t){
       return {label:"放入呢組 · "+splitCountText(parts.length), cls:"",
         ok:true, ph:toAdd.length, valid:true};
     var valid=meldInfo(parts[0]).valid;
-    return {label:"放入呢組", cls:"", ok:true, ph:toAdd.length, valid:valid};
+    return {label:"放入此組合", cls:"", ok:true, ph:toAdd.length, valid:valid};
   }
   if(t.kind==="new"){
     var parts2=smartSplitMeld(ids, ids, {addedIds:ids});
     if(parts2.length>1)
-      return {label:"開新組合 · "+splitCountText(parts2.length), cls:"",
+      return {label:"新增組合 · "+splitCountText(parts2.length), cls:"",
         ok:true, ph:ids.length, valid:true};
     var valid2=meldInfo(parts2[0]).valid;
-    return {label:"開新組合", cls:"", ok:true, ph:ids.length, valid:valid2};
+    return {label:"新增組合", cls:"", ok:true, ph:ids.length, valid:valid2};
   }
   /* 欄位落點 */
   var fromTable=ids.filter(function(id){ return currentHandIds().indexOf(id)<0; });
   if(fromTable.length && work && ids.some(function(id){ return work.startTableIds[id]; }))
-    return {label:"唔可以拎返入手", cls:"bad", ok:false, ph:0};
+    return {label:"不可取回手牌", cls:"bad", ok:false, ph:0};
   if(fromTable.length)
-    return {label:"放返手牌架", cls:"good", ok:true, ph:fromTable.length, valid:true};
+    return {label:"放回手牌架", cls:"good", ok:true, ph:fromTable.length, valid:true};
   var occupant=rackSlots[t.idx];
   if(ids.length===1 && occupant===ids[0])
-    return {label:"放返原位", cls:"", ok:true, ph:0};
+    return {label:"放回原位", cls:"", ok:true, ph:0};
   if(ids.length===1 && occupant)
     return {label:"交換位置", cls:"", ok:true, ph:0};
   if(ids.length>1)
@@ -6100,7 +6100,7 @@ function onPointerDown(e){
   if(tileEl && (tileEl.closest("#hand") || tileEl.closest("#melds"))){
     var id=tileEl.getAttribute("data-tile"), src=tileEl.getAttribute("data-src");
     if(src==="table" && !work) return; /* 非自己回合唔掂枱面牌 */
-    if(!tileDraggable(id,src)){ toast("破冰之前唔可以掂枱面嘅牌。"); return; }
+    if(!tileDraggable(id,src)){ toast("破冰前不可移動枱面上的牌。"); return; }
     drag={srcId:id, src:src, startX:e.clientX, startY:e.clientY, x:e.clientX, y:e.clientY,
       active:false, longPressed:false, pointerId:e.pointerId, pointerType:e.pointerType, targetKey:"__"};
     tileEl.classList.add("pressing");
@@ -6184,7 +6184,7 @@ function onPointerUp(e){
       var ids=orderedSelectedIds();
       if(ids.length){
         if(work && ids.some(function(id){ return work.startTableIds[id]; }))
-          toast("枱面原本嘅牌唔可以拎返入手。");
+          toast("枱面原有的牌不可取回手牌。");
         else if(ids.every(function(id){ return currentHandIds().indexOf(id)>=0; }))
           rearrangeRack(ids, st.idx);
         else moveGroupToHandAt(ids, st.idx);
@@ -6267,8 +6267,8 @@ function bindEvents(){
     var code=me.roomCode;
     function done(){ toast("房號 "+code+" 已複製。"); }
     if(navigator.clipboard && navigator.clipboard.writeText)
-      navigator.clipboard.writeText(code).then(done, function(){ toast("房號係 "+code); });
-    else toast("房號係 "+code);
+      navigator.clipboard.writeText(code).then(done, function(){ toast("房號為 "+code); });
+    else toast("房號為 "+code);
   };
   $("btn-add-bot").onclick=function(){
     if(me.role!=="host" || !host || host.players.length>=4) return;
@@ -6313,7 +6313,7 @@ function bindEvents(){
     if(!leaveArmed){
       leaveArmed=true; this.textContent="確定離開？";
       if(me.role==="host" && !(host&&host.solo))
-        toast("房主離開，成局結束。再撳一次。");
+        toast("房主離開將結束本局，請再按一次確認。");
       setTimeout(function(){ leaveArmed=false; $("btn-leave-game").textContent="離開"; },3500);
       return;
     }
@@ -6327,13 +6327,13 @@ function bindEvents(){
       +'<p><b style="color:var(--ink);">牌組：</b>'+(twist
         ? 'Twist 112 隻，普通、雙重、轉色、鏡像百搭各 2 隻。'
         : '普通 106 隻，2 隻百搭。')+'</p>'
-      +'<p><b style="color:var(--ink);">合法組合：</b>同色順子（紅 4-5-6），或同數字唔同色（三隻唔同色嘅 9）。次序要擺啱。</p>'
+      +'<p><b style="color:var(--ink);">合法組合：</b>同色順子（紅 4-5-6），或同數字不同顏色（三隻不同顏色的 9）。次序必須正確。</p>'
       +(twist
-        ? '<p><b style="color:var(--ink);">特別牌：</b>雙重一隻當連續兩隻；轉色只用喺順子，前後唔同顏色，可放順子尾；鏡像放正中，左右完全對稱，本身 0 分。每疊最少 3 隻實體牌。</p>'
+        ? '<p><b style="color:var(--ink);">特別牌：</b>雙重一隻當作連續兩隻；轉色只用於順子，前後顏色必須不同，可放於順子末端；鏡像須放正中，左右完全對稱，本身 0 分。每組最少 3 隻實體牌。</p>'
         : '')
-      +'<p><b style="color:var(--ink);">破冰：</b>第一次出牌新組合要 30 分或以上，唔可以掂枱面牌。之後可以拆枱面重組，但確認嗰陣每個組合都要合法，枱面牌唔可以拎返入手。</p>'
-      +'<p><b style="color:var(--ink);">回合：</b>90 秒。出牌確認，或者抽一隻完回合；超時嗰陣枱面合法就自動確認，唔合法就抽牌。</p>'
-      +'<p><b style="color:var(--ink);">勝負：</b>出晒手牌勝出。結算普通牌每隻扣 1 分、百搭扣 5 分；曾經出得到冇出嘅普通牌每隻額外扣 2 分；剩 5–8 隻每隻額外扣 1 分，剩 9 隻或以上每隻額外扣 2 分。贏家拎晒其他人總扣分。牌堆抽晒就扣分最少者勝。</p>'
+      +'<p><b style="color:var(--ink);">破冰：</b>第一次出牌，新組合須達 30 分或以上，不可移動枱面的牌。之後可拆開枱面重新編排，但確認時每個組合必須合法，枱面的牌不可取回手牌。</p>'
+      +'<p><b style="color:var(--ink);">回合：</b>每回合 90 秒。確認出牌，或抽牌結束回合；超時時如枱面合法將自動確認，否則自動抽牌。</p>'
+      +'<p><b style="color:var(--ink);">勝負：</b>出完手牌勝出。結算時普通牌每隻扣 1 分、百搭每隻扣 5 分；曾經可以出而未出的普通牌每隻額外扣 2 分；剩 5–8 隻每隻額外扣 1 分，剩 9 隻或以上每隻額外扣 2 分。贏家獲得其他玩家的總扣分。牌堆抽完則扣分最少者勝。</p>'
       +'</div><button class="btn-primary" style="width:100%;margin-top:10px;" id="btn-close-help">關閉</button></div></div>';
     $("btn-close-help").onclick=function(){ $("overlay-root").innerHTML=""; };
   };
