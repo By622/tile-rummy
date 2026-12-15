@@ -3391,7 +3391,9 @@ var pendingBefore = null;  /* 放低前枱面牌嘅位置，FLIP 起點 */
 var turnPulse = false;
 var suppressClickUntil = 0;
 var slotMemory = [];       /* 固定槽位記憶：組合位置唔隨增減移位 */
-var tableScale = 1;        /* 枱面連續縮放比例（1=原大），只縮唔彈返大 */
+var tableScale = 1;        /* 枱面連續縮放比例（1=原大），每次排版按枱面實際大細重計，有位放大返 */
+var tableViewportDirty = false; /* 轉屏／視窗改咗：下次排版即刻跳去目標比例，唔逐步 */
+var tableRepackDirty = false;   /* 轉咗方向／闊度大改：舊方向嘅槽位作廢，重新砌齊分行 */
 var tableScaleTimer = null; /* 逐步縮細嘅延續計時 */
 var scaleForceDown = false; /* 上次排版仍超出畫面，下一步要再縮 */
 var pendingDropAnchors = null; /* 用戶放低新組合嘅位置，下次排版用 */
@@ -4675,9 +4677,11 @@ function miniTileHtml(id){
    tableScale 調細嗰陣，渲染位置同牌面一齊按比例縮，
    虛擬闊度（cols）同可見行數同時變大 —— 一行放得落多啲
    組合，新堆同枱底堆入返上面嘅真空位，唔成枱重排。
-   舊組合虛擬位置不變（相對位置保留），真撞位先微移；
-   移得遠就改為縮細再試。縮放只縮唔彈返大，每次渲染
-   最多縮 7%，未到目標就排程下一步，慢慢縮唔一下跳好細。
+   舊組合虛擬位置不變（相對位置保留），真撞位先微移。
+   比例每次排版按而家枱面實際闊高同組合數量即時重計：
+   有位就即刻放大返（唔記住之前縮細咗嘅比例唔放），
+   要縮就每次最多縮 7% 慢慢嚟；轉屏／視窗改咗就即刻
+   跳去目標比例並重新排版，唔好卡住舊方向嘅一行細牌。
    拖緊牌嗰陣唔改比例，免得落點幾何快照失效。
    ================================================================ */
 function resetTableScale(){
@@ -4791,16 +4795,21 @@ function layoutTableMelds(table){
   });
   function feasible(scale){
     if(!table.length || availH<=0) return true;
-    if(maxMeldW>innerW/scale && scale>0.55) return false;
+    /* 最長組合要成組一行入到闊度；去到最細比例都入唔到
+       就准佢換行，唔好再縮落去 */
+    if(maxMeldW>innerW/scale && scale>base.minScale+0.001) return false;
     return packedTableRows(widths, heightsAt(scale), colsAt(scale))
       <= visibleRowsAt(scale);
   }
-  /* 目標比例：放得曬成枱嘅最大比例（二分搜尋） */
-  var target=tableScale;
-  if(table.length && availH>0 && !feasible(tableScale)){
-    if(feasible(base.minScale)){
-      var lo=base.minScale, hi=tableScale;
-      for(var it=0;it<14;it++){
+  /* 目標比例：按而家枱面實際闊高，放得曬成枱嘅最大比例
+     （二分搜尋成個範圍，唔以舊比例做上限——之前縮細咗，
+     而家有位就要放大返，唔可以只縮唔放大卡死喺最細） */
+  var target=1;
+  if(table.length && availH>0){
+    if(feasible(1)) target=1;
+    else if(feasible(base.minScale)){
+      var lo=base.minScale, hi=1;
+      for(var it=0;it<16;it++){
         var mid=(lo+hi)/2;
         if(feasible(mid)) lo=mid; else hi=mid;
       }
@@ -4808,12 +4817,41 @@ function layoutTableMelds(table){
     } else target=base.minScale;
   }
   var dragging=typeof drag!=="undefined" && drag && drag.active;
+  var vpDirty=tableViewportDirty && !dragging;
+  if(vpDirty) tableViewportDirty=false;
+  var repackDirty=tableRepackDirty && !dragging;
+  if(repackDirty) tableRepackDirty=false;
+  /* 轉咗方向：舊方向排嘅槽位（例如橫屏一行拉到好闊）
+     喺新方向只會砌到散晒，作廢重新按次序砌齊分行 */
+  if(vpDirty && repackDirty) slotMemory=[];
   var scale=tableScale;
   if(!dragging){
-    scale=Math.max(target, tableScale*0.93);
-    if(scaleForceDown)
-      scale=Math.min(scale, Math.max(base.minScale, tableScale*0.93));
-    scale=Math.max(base.minScale, Math.min(tableScale, scale));
+    if(vpDirty || target>=tableScale){
+      /* 轉屏／有位放大：即刻去目標比例，唔逐步、唔等 */
+      scale=target;
+    } else {
+      /* 玩緊要縮：每次最多縮 7%，慢慢嚟唔一下跳好細 */
+      scale=Math.max(target, tableScale*0.93);
+      if(scaleForceDown)
+        scale=Math.min(scale, Math.max(base.minScale, tableScale*0.93));
+    }
+    scale=Math.max(base.minScale, Math.min(1, scale));
+  }
+  /* 平板（觸控）轉屏後／新入局重新砌嗰陣：枱面高度夠分
+     兩行、組合又唔止一兩堆，就唔好全部擠喺一行、下面
+     大把空位——限制每行闊度分兩行，用返枱面高度。
+     玩緊嗰陣唔郁用戶自己排嘅位置，桌面亦唔受影響。 */
+  var colsCap=0;
+  if(!dragging && table.length>=4 && availH>0
+     && (repackDirty || !slotMemory.length)
+     && window.matchMedia
+     && window.matchMedia("(pointer:coarse)").matches
+     && visibleRowsAt(scale)>=2
+     && packedTableRows(widths, heightsAt(scale), colsAt(scale))<2){
+    var totalW=widths.reduce(function(s,w){ return s+w; },0);
+    var maxW=widths.reduce(function(s,w){ return Math.max(s,w); },0);
+    colsCap=Math.max(maxW, Math.ceil(totalW/2)+3);
+    if(colsCap>=colsAt(scale)) colsCap=0;
   }
   function copyMemory(){
     return slotMemory.map(function(m){
@@ -4822,7 +4860,8 @@ function layoutTableMelds(table){
     });
   }
   function attempt(sc, allowFar){
-    var cols=colsAt(sc), heights=heightsAt(sc);
+    var cols=colsCap ? Math.min(colsAt(sc), colsCap) : colsAt(sc);
+    var heights=heightsAt(sc);
     var visibleRows=visibleRowsAt(sc);
     var result=layoutSlots(table, copyMemory(), cols, widths, heights,
       false, actualWidths, anchors, visibleRows);
@@ -4843,41 +4882,60 @@ function layoutTableMelds(table){
   }
   var laid=attempt(scale);
   if(laid.farMove){
-    /* 縮細一步再試；仍然移得遠就接受最小移位，唔一下縮到最細 */
-    scale=Math.max(base.minScale, scale*0.93);
-    laid=attempt(scale, true);
+    if(scale>target+0.004 && !vpDirty){
+      /* 玩緊逐步縮細途中要移好遠：縮細一步再試，
+         寧願細隻少少都唔好令組合飛遠 */
+      scale=Math.max(target, scale*0.93);
+      laid=attempt(scale, true);
+    } else {
+      /* 已到目標比例（包括轉屏／放大返）：舊位置係舊方向
+         排嘅，唔合新闊度就接受重新排位，唔可以為遷就
+         舊位而再縮細——咁會卡死喺一行細牌永遠彈唔返大 */
+      laid=attempt(scale, true);
+    }
   }
   var slots=laid.result.slots, memory=laid.result.memory;
-  if(laid.overflow && scale<=base.minScale+0.001 && table.length){
-    /* 最細都超出（碎片化/用戶放低喺枱底）：最後手段按現有
-       上下左右次序逐行砌返入可見範圍，保證全部牌睇得曬 */
-    var order=table.map(function(m,i){ return i; }).sort(function(a,b){
+  if(laid.overflow && table.length
+     && (vpDirty || scale<=target+0.004
+         || scale<=base.minScale+0.001)){
+    /* 目標比例明明放得曬、但記住嘅舊位置超出可見範圍
+       （轉屏前排成一行／放低喺舊枱底）：按現有上下左右
+       次序逐行砌返入可見範圍分多行，保證全部牌睇得曬，
+       而唔係再縮細遷就舊位。次序砌唔入就改闊堆先入。 */
+    var tryRepack=function(order){
+      var rowsArr=[], repacked=new Array(table.length);
+      order.forEach(function(i){
+        var w=Math.min(widths[i],laid.cols), h=laid.heights[i], done=false;
+        for(var r=0;r<rowsArr.length;r++){
+          if(rowsArr[r].used+w<=laid.cols && (h===1 || rowsArr[r].used===0)){
+            repacked[i]={col:rowsArr[r].used,row:r,w:widths[i],h:h,
+              tiles:table[i].slice(),seq:slots[i].seq||i,kept:true};
+            rowsArr[r].used+=w;
+            if(h>rowsArr[r].h) rowsArr[r].h=h;
+            done=true; break;
+          }
+        }
+        if(!done){
+          repacked[i]={col:0,row:rowsArr.length,w:widths[i],h:h,
+            tiles:table[i].slice(),seq:slots[i].seq||i,kept:true};
+          rowsArr.push({used:h>1?laid.cols:w,h:h});
+        }
+      });
+      /* 行高大過 1 嘅堆要推低下面嘅行，唔好重疊 */
+      var rowTop=[], acc=0;
+      rowsArr.forEach(function(r){ rowTop.push(acc); acc+=r.h; });
+      repacked.forEach(function(sl){ sl.row=rowTop[sl.row]; });
+      return acc<=laid.visibleRows ? repacked : null;
+    };
+    var byPos=table.map(function(m,i){ return i; }).sort(function(a,b){
       return slots[a].row-slots[b].row || slots[a].col-slots[b].col;
     });
-    var rowsArr=[], repacked=new Array(table.length);
-    order.forEach(function(i){
-      var w=Math.min(widths[i],laid.cols), h=laid.heights[i], done=false;
-      for(var r=0;r<rowsArr.length;r++){
-        if(rowsArr[r].used+w<=laid.cols && (h===1 || rowsArr[r].used===0)){
-          repacked[i]={col:rowsArr[r].used,row:r,w:widths[i],h:h,
-            tiles:table[i].slice(),seq:slots[i].seq||i,kept:true};
-          rowsArr[r].used+=w;
-          if(h>rowsArr[r].h) rowsArr[r].h=h;
-          done=true; break;
-        }
-      }
-      if(!done){
-        repacked[i]={col:0,row:rowsArr.length,w:widths[i],h:h,
-          tiles:table[i].slice(),seq:slots[i].seq||i,kept:true};
-        rowsArr.push({used:h>1?laid.cols:w,h:h});
-      }
+    var byWidth=table.map(function(m,i){ return i; }).sort(function(a,b){
+      return widths[b]-widths[a] || laid.heights[b]-laid.heights[a];
     });
-    /* 行高大過 1 嘅堆要推低下面嘅行，唔好重疊 */
-    var rowTop=[], acc=0;
-    rowsArr.forEach(function(r){ rowTop.push(acc); acc+=r.h; });
-    repacked.forEach(function(sl){ sl.row=rowTop[sl.row]; });
-    if(acc<=laid.visibleRows){
-      slots=repacked; memory=repacked.slice();
+    var repackedSlots=tryRepack(byPos) || tryRepack(byWidth);
+    if(repackedSlots){
+      slots=repackedSlots; memory=repackedSlots.slice();
       laid.overflow=false;
     }
   }
@@ -5338,7 +5396,7 @@ function moveGroupToNewMeld(ids, anchor){
   markSplitGlow(parts, false);
   ids.forEach(function(id){ delete handSel[id]; if(work) delete work.selTable[id]; }); refresh();
 }
-/* 枱面牌拎返手牌，放入指定欄位（冇指定就入第一個空位） */
+/* 枱面牌放返手牌架，放入指定欄位（冇指定就入第一個空位） */
 function moveGroupToHandAt(ids, slotIdx){
   if(!work) return;
   var back=ids.filter(function(id){ return work.hand.indexOf(id)<0; });
@@ -5660,7 +5718,7 @@ function targetInfo(t){
   if(fromTable.length && work && ids.some(function(id){ return work.startTableIds[id]; }))
     return {label:"唔可以拎返入手", cls:"bad", ok:false, ph:0};
   if(fromTable.length)
-    return {label:"拎返手牌", cls:"good", ok:true, ph:fromTable.length, valid:true};
+    return {label:"放返手牌架", cls:"good", ok:true, ph:fromTable.length, valid:true};
   var occupant=rackSlots[t.idx];
   if(ids.length===1 && occupant===ids[0])
     return {label:"放返原位", cls:"", ok:true, ph:0};
@@ -6178,22 +6236,35 @@ function bindEvents(){
 
   var resizeTimer=null;
   var lastVpW=window.innerWidth, lastVpH=window.innerHeight;
-  window.addEventListener("resize", function(){
+  function onViewportChange(){
     clearTimeout(resizeTimer);
     resizeTimer=setTimeout(function(){
       var w=window.innerWidth, h=window.innerHeight;
-      /* 轉屏或者闊度大改：枱面縮放由原大重新計，唔好卡住
-         之前橫屏縮到最細嘅比例，轉豎屏成枱牌仲細細隻。
-         Safari 工具列收放嗰種淨高度細變唔重置，免閃爍。 */
+      /* 任何視窗大細變化（轉屏、Safari 工具列收放、拉闊
+         拉窄）都標記枱面要按新闊高即時重計比例同重新
+         排版，唔靠偵測有冇「轉咗方向」——偵測漏咗就會
+         卡住舊方向縮到最細嘅比例，轉返嚟都彈唔返大。
+         比例本身每次排版都重計，呢度只係叫佢即刻跳去
+         目標、唔逐步縮放。 */
+      tableViewportDirty=true;
       var flipped=(lastVpW>lastVpH)!==(w>h);
       if(flipped || Math.abs(w-lastVpW)>=80){
-        resetTableScale();
+        tableRepackDirty=true;
         adjustRackColsForViewport();
       }
       lastVpW=w; lastVpH=h;
       if(me.view && me.view.phase!=="lobby"){ animMode="none"; renderGame(me.view); }
     }, 180);
+  }
+  window.addEventListener("resize", onViewportChange);
+  /* iPad Safari 轉屏有時 resize 遲到或者尺寸未定，
+     orientationchange 後再補一次，確保用最終尺寸重排 */
+  window.addEventListener("orientationchange", function(){
+    onViewportChange();
+    setTimeout(onViewportChange, 350);
   });
+  if(window.visualViewport)
+    window.visualViewport.addEventListener("resize", onViewportChange);
 
   /* 拖放 / 多選（Pointer Events，手機電腦同一套） */
   document.addEventListener("pointerdown", onPointerDown);
