@@ -89,6 +89,11 @@ window.__peerJsReady=(function(){
   /* ---------- Lobby ---------- */
   .hero{text-align:center;padding:26px 10px 8px;}
   .hero h1{font-size:clamp(1.9rem,5.5vw,3rem);font-weight:900;letter-spacing:.02em;}
+  .version-badge{display:inline-block;vertical-align:middle;margin-left:10px;
+    font-family:"Noto Sans TC",sans-serif;font-size:.82rem;font-weight:900;letter-spacing:.06em;
+    color:#8a6d10;background:rgba(201,162,39,.18);border:1.5px solid rgba(201,162,39,.55);
+    border-radius:999px;padding:3px 11px;}
+  @media (prefers-color-scheme: dark){ .version-badge{color:var(--gold2);} }
   .hero p{color:var(--muted);margin:10px auto 0;max-width:560px;line-height:1.65;}
   .fan{display:flex;justify-content:center;gap:6px;margin:22px 0 6px;perspective:600px;}
   .fan .tile{width:52px;height:71.5px;font-size:1.7rem;}
@@ -565,6 +570,94 @@ window.__peerJsReady=(function(){
   @media (min-width:700px) and (min-height:1050px) and (orientation:portrait){
     #hand{grid-template-columns:repeat(var(--cols,9),minmax(0,54px));}
   }
+  /* 側欄容器：豎屏／高身視窗用 display:contents，
+     入面嘅面板照舊上下排，佈局同之前一模一樣；
+     橫屏太扁先變成左邊側欄（見下面 media query） */
+  .side-panel{display:contents;}
+  /* ============================================================
+     橫屏太扁（iPad 橫屏、手機橫屏、矮闊視窗）：
+     枱面上面嗰堆 UI（房號、玩家、計時、上家出咗乜）
+     搬去左邊做側欄，枱面喺右邊佔大啲面積同高度；
+     手牌架同按鈕留喺右邊枱面下面，一行按鈕＋兩層手牌，
+     唔再同頂部面板一齊上下夾扁枱面。
+     ============================================================ */
+  @media (orientation:landscape) and (max-height:880px){
+    .wrap:has(#screen-game:not(.hidden)){max-width:none;padding:6px 8px;}
+    #screen-game:not(.hidden){
+      display:grid;
+      grid-template-columns:clamp(185px,23vw,262px) minmax(0,1fr);
+      grid-template-rows:minmax(0,1fr) auto;
+      grid-template-areas:"side felt" "side hand";
+      column-gap:10px;row-gap:8px;
+      height:calc(100vh - 12px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      height:calc(100dvh - 12px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+    #screen-game .side-panel{grid-area:side;display:flex;flex-direction:column;
+      gap:7px;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+      padding-right:2px;scrollbar-width:thin;}
+    #screen-game .side-panel > *{margin-bottom:0;flex:none;}
+    /* 計時排第二，唔俾玩家列表推走；上家出咗乜排最後 */
+    #screen-game .side-panel .game-top{order:1;}
+    #screen-game .side-panel .turn-banner{order:2;}
+    #screen-game .side-panel .players{order:3;}
+    #screen-game .side-panel .last-play{order:4;}
+    #screen-game .game-top{gap:6px;font-size:.88rem;}
+    #screen-game .game-top .roomtag{letter-spacing:.04em;white-space:nowrap;}
+    #screen-game .game-top .decktag{font-size:.82rem;white-space:nowrap;}
+    #screen-game .game-top .spacer{display:none;}
+    #screen-game .game-top .btn-small{padding:5px 9px;font-size:.84rem;min-height:31px;}
+    #screen-game .turn-banner{flex-wrap:wrap;gap:6px 9px;padding:8px 11px;font-size:.94rem;}
+    #screen-game #turn-text{order:1;min-width:0;}
+    #screen-game #timer-text{order:2;margin-left:auto;white-space:nowrap;
+      font-variant-numeric:tabular-nums;}
+    #screen-game .timer-wrap{order:3;flex:1 1 100%;min-width:0;}
+    #screen-game .players{grid-template-columns:1fr;gap:6px;}
+    #screen-game .players[data-count="4"]{grid-template-columns:1fr;}
+    #screen-game .pchip{display:flex;align-items:center;gap:8px;padding:7px 10px;flex-wrap:wrap;}
+    #screen-game .pchip .pname{font-size:.92rem;min-width:0;flex:1 1 auto;
+      flex-wrap:wrap;white-space:normal;overflow:visible;}
+    /* 側欄窄：房主／電腦呢啲次要標籤收起，名、破冰狀態同
+       隻數分數唔好俾截走 */
+    #screen-game .pchip .tag.grey{display:none;}
+    #screen-game .pchip .pmeta{margin:0 0 0 auto;flex:none;font-size:.8rem;}
+    #screen-game .last-play{flex-wrap:wrap;overflow:visible;white-space:normal;
+      padding:7px 10px;font-size:.9rem;line-height:1.5;}
+    #screen-game .mini-tile{width:20px;height:27.5px;font-size:.84rem;}
+    #screen-game .felt{grid-area:felt;min-height:0;padding:12px 13px 13px;}
+    #screen-game .hand-bar{grid-area:hand;margin-top:0;min-width:0;}
+    #screen-game .actions{grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:7px;}
+    #screen-game #act-confirm{grid-column:auto;}
+    #screen-game .actions button{padding:9px 3px;min-height:38px;font-size:.92rem;}
+    #screen-game .rack{padding:8px 10px 7px;}
+    #screen-game .rack-label{margin-bottom:4px;font-size:.78rem;}
+    #hand{gap:7px 5px;}
+  }
+  /* iPad 橫屏高度夠：手牌牌放大返，唔好細細隻 */
+  @media (orientation:landscape) and (min-height:600px) and (max-height:880px){
+    #hand{grid-template-columns:repeat(var(--cols,9),minmax(0,46px));}
+  }
+  /* 手機橫屏高度好矮：周邊再壓縮，手牌牌細少少，
+     騰返高度俾枱面分多行、牌維持正常大細 */
+  @media (orientation:landscape) and (max-height:520px){
+    #screen-game .side-panel{gap:5px;}
+    #screen-game .game-top{font-size:.8rem;gap:5px;}
+    #screen-game .game-top .decktag{font-size:.76rem;}
+    #screen-game .game-top .btn-small{padding:4px 7px;font-size:.78rem;min-height:28px;}
+    #screen-game .turn-banner{padding:6px 9px;font-size:.82rem;gap:4px 8px;}
+    #screen-game .players{gap:5px;}
+    #screen-game .pchip{padding:5px 8px;border-radius:11px;}
+    #screen-game .pchip .pname{font-size:.84rem;gap:5px;}
+    #screen-game .pchip .pmeta{font-size:.74rem;}
+    #screen-game .pchip .melded-tag{display:none;}
+    #screen-game .last-play{padding:5px 8px;font-size:.82rem;}
+    #screen-game .mini-tile{width:17px;height:23.375px;font-size:.74rem;}
+    #screen-game .felt{padding:8px 9px 9px;border-width:4px;border-radius:18px;}
+    #screen-game .new-zone{margin-top:6px;padding:4px 10px;font-size:.8rem;}
+    #screen-game .actions{gap:5px;margin-bottom:6px;}
+    #screen-game .actions button{padding:6px 2px;min-height:33px;font-size:.8rem;}
+    #screen-game .rack{padding:7px 8px 6px;border-radius:14px;}
+    #screen-game .rack-label{display:none;}
+    #hand{grid-template-columns:repeat(var(--cols,9),minmax(0,34px));gap:6px 4px;}
+  }
   @media (prefers-reduced-motion: reduce){ *{transition:none !important;animation:none !important;} }
 </style>
 </head>
@@ -579,7 +672,7 @@ window.__peerJsReady=(function(){
         <div class="tile joker"><span class="joker-circle"></span><span class="jlabel">百搭</span></div>
         <div class="tile c-o">9</div><div class="tile c-k">10</div>
       </div>
-      <h1>Rummikub</h1>
+      <h1>Rummikub<span class="version-badge">b0.4</span></h1>
     </div>
 
     <div class="lobby-grid">
@@ -657,6 +750,7 @@ window.__peerJsReady=(function(){
 
   <!-- ============ 遊戲 ============ -->
   <section id="screen-game" class="hidden">
+    <div class="side-panel">
     <div class="game-top">
       <span class="roomtag" id="game-roomtag"></span>
       <span class="decktag" id="game-decktag"></span>
@@ -673,6 +767,7 @@ window.__peerJsReady=(function(){
     </div>
 
     <div class="last-play hidden" id="last-play" role="status"></div>
+    </div>
 
     <div class="felt" id="felt">
       <div class="felt-label"><span>枱面組合</span></div>
@@ -1313,13 +1408,15 @@ function longPressStagesFromSeq(seq){
   var firstLen=minValid || minCoherent;
   return {first:seq.slice(0,firstLen), full:seq.slice(0,maxCoherent)};
 }
-/* 手牌架長撳：只睇同一行向右連續欄位，空位或者行尾即截斷，
-   唔會跳去下一行或者隔住空位亂選。 */
+/* 手牌架長撳：跟手牌架閱讀次序（上行左至右、再下行）
+   向後睇連續欄位，空位即截斷，唔隔住空位亂選。
+   黑5 喺上行尾、黑6 喺下行頭呢種跨行尾嘅一對都連得住，
+   照一齊揀；後邊嗰隻連唔住就停。 */
 function longPressStageIds(slots, cols, startIdx){
   if(!slots || !cols || startIdx<0 || startIdx>=slots.length || !slots[startIdx])
     return {first:[], full:[]};
-  var rowEnd=(Math.floor(startIdx/cols)+1)*cols, seq=[];
-  for(var i=startIdx;i<rowEnd && i<slots.length;i++){
+  var seq=[];
+  for(var i=startIdx;i<slots.length;i++){
     if(!slots[i]) break;
     seq.push(slots[i]);
   }
@@ -4713,7 +4810,9 @@ function adjustRackColsForViewport(){
 function tableBaseSize(){
   /* h 一律 = w*66/48，同手牌架槽位 aspect-ratio 一致，
      縮放係等比例，唔會淨縮一邊 */
-  if(window.innerWidth<=560) return {w:40,h:55,fs:20,minScale:0.36};
+  if(window.innerWidth<=560
+     || (window.innerHeight<=520 && window.innerWidth>window.innerHeight))
+    return {w:40,h:55,fs:20,minScale:0.36};
   /* 平板豎屏高度充裕：枱面牌放大，唔好成枱細細隻縮喺頂 */
   if(window.innerWidth>=700 && window.innerHeight>=1050
      && window.innerHeight>window.innerWidth)
@@ -4754,6 +4853,7 @@ function layoutTableMelds(table){
   /* 開新組合掣＋底內距；矮闊視窗（平板橫屏）掣同內距都壓縮咗，
      預留跟住減，騰返高度俾枱面行數 */
   var reserve=window.innerWidth<=560 ? 46
+    : (window.innerHeight<=520 && window.innerWidth>window.innerHeight) ? 42
     : (window.innerHeight<=880 ? 50 : 62);
   var availH=feltEl.clientHeight
     ? Math.max(0, feltEl.clientHeight-meldsEl.offsetTop-reserve) : 0;
@@ -5064,9 +5164,13 @@ function renderGame(view){
   $("rack-label").textContent="手牌 "+hand.length+" 隻";
   var handEl=$("hand");
   var rackW=handEl.clientWidth||window.innerWidth;
-  /* 槽位闊度上限跟 CSS：矮闊視窗 40、平板豎屏 54、其餘 46；
+  /* 槽位闊度上限跟 CSS：橫屏側欄佈局 iPad 46／手機 34、
+     矮闊視窗 40、平板豎屏 54、其餘 46；
      字體跟實際牌闊，唔好牌縮咗字仲咁大 */
-  var rackCap=(window.innerWidth>560 && window.innerHeight<=880) ? 40
+  var landscape=window.innerWidth>window.innerHeight;
+  var rackCap=(landscape && window.innerHeight<=520) ? 34
+    : (landscape && window.innerHeight<=880) ? 46
+    : (window.innerWidth>560 && window.innerHeight<=880) ? 40
     : (window.innerWidth>=700 && window.innerHeight>=1050
        && window.innerHeight>window.innerWidth) ? 54 : 46;
   var tileW=Math.min(rackCap,(rackW-(rackCols-1)*5)/rackCols);
