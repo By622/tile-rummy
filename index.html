@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>Rummikub Online</title>
+<title>Tile-Rummy</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
@@ -672,7 +672,7 @@ window.__peerJsReady=(function(){
         <div class="tile joker"><span class="joker-circle"></span><span class="jlabel">百搭</span></div>
         <div class="tile c-o">9</div><div class="tile c-k">10</div>
       </div>
-      <h1>Rummikub<span class="version-badge">b0.5</span></h1>
+      <h1>Tile-Rummy<span class="version-badge">b0.5</span></h1>
     </div>
 
     <div class="lobby-grid">
@@ -808,7 +808,7 @@ window.__peerJsReady=(function(){
 <script>
 "use strict";
 /* ================================================================
-   Rummikub Online — 房主主機模式
+   Tile-Rummy — 房主主機模式
    房主瀏覽器持有權威狀態，經 PeerJS / WebRTC 即時廣播俾朋友；
    信令伺服器連唔上嗰陣，自動改行免費公共 MQTT 中繼（加密傳送）。
    所有出牌驗證喺房主端做，唔信客戶端傳嚟嘅資料。
@@ -3519,7 +3519,7 @@ function toast(msg){
 var soundOn=true;
 try{
   var savedSound=window.localStorage
-    && window.localStorage.getItem("rummikub-sound");
+    && window.localStorage.getItem("tile-rummy-sound");
   if(savedSound==="off") soundOn=false;
 }catch(e){}
 var audioCtx=null, audioMaster=null, lastSoundAt={};
@@ -6239,7 +6239,7 @@ function bindEvents(){
     soundOn=!soundOn;
     try{
       if(window.localStorage)
-        window.localStorage.setItem("rummikub-sound", soundOn?"on":"off");
+        window.localStorage.setItem("tile-rummy-sound", soundOn?"on":"off");
     }catch(e){}
     updateSoundBtn();
     if(soundOn){ unlockAudio(); playSound("select"); }
