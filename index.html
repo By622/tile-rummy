@@ -317,6 +317,7 @@ window.__peerJsReady=(function(){
      ============================================================ */
   .wrap:has(#screen-game:not(.hidden)){max-width:1360px;padding:10px 10px 12px;}
   #screen-game:not(.hidden){
+    height:calc(100vh - 22px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     height:calc(100dvh - 22px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     min-height:0;}
   #screen-game .game-top{margin-bottom:7px;font-size:.92rem;}
@@ -396,7 +397,9 @@ window.__peerJsReady=(function(){
   }
   #screen-game .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:9px;}
   #screen-game .actions button{min-width:0;padding:12px 6px;font-size:.96rem;white-space:nowrap;}
-  @media (min-width:900px){ #screen-game .actions{grid-template-columns:repeat(8,1fr);} }
+  @media (min-width:900px){ #screen-game .actions{grid-template-columns:repeat(7,1fr);} }
+  /* 7 個掣：窄屏 4+3 排，確認掣佔兩格填滿第二行，唔留空位 */
+  @media (max-width:899px){ #screen-game #act-confirm{grid-column:span 2;} }
   #screen-game .rack{padding:12px 12px 10px;}
   #screen-game .rack-label{margin-bottom:8px;}
   #screen-game .hand{min-height:66px;}
@@ -527,6 +530,41 @@ window.__peerJsReady=(function(){
     #screen-game .rack-label{display:none;}
     #hand{gap:5px 4px;}
   }
+  /* ============================================================
+     平板橫屏／矮闊視窗（iPad 橫屏約 1180×730，Safari 連工具列）：
+     高度唔夠，頂部面板＋手牌架食晒，枱面俾壓到得一行高，
+     牌被迫縮到最細塞成一條。呢度壓縮周邊高度騰返俾枱面，
+     枱面先有幾行高、牌維持原大。手機（≤560）同高身桌面唔受影響。
+     ============================================================ */
+  @media (min-width:561px) and (max-height:880px){
+    .wrap:has(#screen-game:not(.hidden)){padding:6px 10px 8px;}
+    #screen-game:not(.hidden){
+      height:calc(100vh - 14px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      height:calc(100dvh - 14px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+    #screen-game .game-top{margin-bottom:4px;font-size:.86rem;}
+    #screen-game .game-top .btn-small{padding:4px 9px;font-size:.85rem;min-height:30px;}
+    #screen-game .players{gap:6px;margin-bottom:5px;}
+    #screen-game .pchip{display:flex;align-items:baseline;gap:9px;padding:5px 11px;}
+    #screen-game .pchip .pname{font-size:.9rem;}
+    #screen-game .pchip .pmeta{font-size:.78rem;margin-top:0;}
+    #screen-game .turn-banner{padding:6px 12px;margin-bottom:6px;font-size:.95rem;}
+    #screen-game .last-play{padding:3px 10px;margin-bottom:6px;font-size:.88rem;}
+    #screen-game .mini-tile{width:19px;height:26.125px;font-size:.8rem;}
+    #screen-game .felt{padding:10px 12px 11px;border-width:4px;border-radius:20px;}
+    #screen-game .felt-label{display:none;}
+    #screen-game .new-zone{margin-top:6px;padding:5px 12px;font-size:.84rem;}
+    #screen-game .hand-bar{margin-top:7px;}
+    #screen-game .actions{gap:6px;margin-bottom:7px;}
+    #screen-game .actions button{padding:8px 4px;min-height:38px;font-size:.92rem;}
+    #screen-game .rack{padding:8px 10px 7px;}
+    #screen-game .rack-label{margin-bottom:4px;font-size:.78rem;}
+    #hand{grid-template-columns:repeat(var(--cols,9),minmax(0,40px));gap:7px 5px;}
+  }
+  /* 平板豎屏（約 820×1180）：高度充裕，手牌架牌放大啲，
+     唔好成個畫面細細隻；枱面牌同步放大見 tableBaseSize */
+  @media (min-width:700px) and (min-height:1050px) and (orientation:portrait){
+    #hand{grid-template-columns:repeat(var(--cols,9),minmax(0,54px));}
+  }
   @media (prefers-reduced-motion: reduce){ *{transition:none !important;animation:none !important;} }
 </style>
 </head>
@@ -655,7 +693,6 @@ window.__peerJsReady=(function(){
         <button class="btn-ghost" id="act-sort">排序：顏色</button>
         <button class="btn-ghost" id="act-newmeld">出新組合</button>
         <button class="btn-ghost" id="act-addmeld">加入組合</button>
-        <button class="btn-ghost" id="act-return">拎返手牌</button>
         <button class="btn-ghost" id="act-undo-step">撤銷一步</button>
         <button class="btn-ghost" id="act-undo">還原回合</button>
         <button class="btn-gold" id="act-draw">抽一隻</button>
@@ -4641,12 +4678,37 @@ function resetTableScale(){
   tableScale=1; scaleForceDown=false;
   clearTimeout(tableScaleTimer); tableScaleTimer=null;
 }
+/* 轉屏／視窗大改之後，手牌架欄數跟返新闊度：
+   橫屏 15 欄轉豎屏收返 12 欄，牌唔好俾舊欄數壓細。
+   留得低嘅牌原行原列唔郁，超出新欄數嘅入第一個空位。 */
+function adjustRackColsForViewport(){
+  if(!rackCols || !rackSlots.length) return;
+  var target=Math.max(rackBaseCols(),
+    Math.ceil((currentHandIds().length+2)/2));
+  if(target===rackCols) return;
+  if(target>rackCols){ expandRackCols(target); return; }
+  var next=new Array(2*target).fill(null), displaced=[];
+  rackSlots.forEach(function(id,i){
+    if(!id) return;
+    var r=Math.floor(i/rackCols), c=i%rackCols;
+    if(c<target && !next[r*target+c]) next[r*target+c]=id;
+    else displaced.push(id);
+  });
+  displaced.forEach(function(id){
+    var idx=next.indexOf(null);
+    if(idx>=0) next[idx]=id;
+  });
+  rackSlots=next; rackCols=target;
+}
 function tableBaseSize(){
   /* h 一律 = w*66/48，同手牌架槽位 aspect-ratio 一致，
      縮放係等比例，唔會淨縮一邊 */
-  return window.innerWidth<=560
-    ? {w:40,h:55,fs:20,minScale:0.36}
-    : {w:46,h:63.25,fs:22.5,minScale:0.42};
+  if(window.innerWidth<=560) return {w:40,h:55,fs:20,minScale:0.36};
+  /* 平板豎屏高度充裕：枱面牌放大，唔好成枱細細隻縮喺頂 */
+  if(window.innerWidth>=700 && window.innerHeight>=1050
+     && window.innerHeight>window.innerWidth)
+    return {w:52,h:71.5,fs:25,minScale:0.38};
+  return {w:46,h:63.25,fs:22.5,minScale:0.42};
 }
 function scheduleTableScaleStep(){
   if(tableScaleTimer) return;
@@ -4679,7 +4741,10 @@ function packedTableRows(widths, heights, cols){
 function layoutTableMelds(table){
   var meldsEl=$("melds"), feltEl=$("felt"), base=tableBaseSize();
   var innerW=meldsEl.clientWidth || Math.max(280, window.innerWidth-60);
-  var reserve=window.innerWidth<=560 ? 46 : 62; /* 開新組合掣＋底內距 */
+  /* 開新組合掣＋底內距；矮闊視窗（平板橫屏）掣同內距都壓縮咗，
+     預留跟住減，騰返高度俾枱面行數 */
+  var reserve=window.innerWidth<=560 ? 46
+    : (window.innerHeight<=880 ? 50 : 62);
   var availH=feltEl.clientHeight
     ? Math.max(0, feltEl.clientHeight-meldsEl.offsetTop-reserve) : 0;
   var anchors=pendingDropAnchors; pendingDropAnchors=null;
@@ -4935,7 +5000,12 @@ function renderGame(view){
   $("rack-label").textContent="手牌 "+hand.length+" 隻";
   var handEl=$("hand");
   var rackW=handEl.clientWidth||window.innerWidth;
-  var tileW=Math.min(46,(rackW-(rackCols-1)*5)/rackCols);
+  /* 槽位闊度上限跟 CSS：矮闊視窗 40、平板豎屏 54、其餘 46；
+     字體跟實際牌闊，唔好牌縮咗字仲咁大 */
+  var rackCap=(window.innerWidth>560 && window.innerHeight<=880) ? 40
+    : (window.innerWidth>=700 && window.innerHeight>=1050
+       && window.innerHeight>window.innerWidth) ? 54 : 46;
+  var tileW=Math.min(rackCap,(rackW-(rackCols-1)*5)/rackCols);
   handEl.style.setProperty("--cols", rackCols);
   handEl.style.setProperty("--rfs", Math.max(13,tileW*0.44)+"px");
   handEl.innerHTML=rackSlots.map(function(id,si){
@@ -4949,12 +5019,10 @@ function renderGame(view){
   var st=workStats();
   var selCount = Object.keys(handSel).length
     + (work ? Object.keys(work.selTable).length : 0);
-  var returnable = work ? Object.keys(work.selTable).filter(function(id){return !work.startTableIds[id];}).length : 0;
   $("act-sort").textContent="排序："+(sortMode==="color"?"顏色":"數字");
   $("act-sort").disabled = view.phase!=="playing";
   $("act-newmeld").disabled = !(myTurn && selCount>=1);
   $("act-addmeld").disabled = !(myTurn && selCount>=1 && work && work.selMeld>=0);
-  $("act-return").disabled = !(myTurn && returnable>=1);
   $("act-undo-step").disabled = !(myTurn && work && work.undoStack && work.undoStack.length);
   $("act-undo").disabled = !(myTurn && st && (st.placed>0 || JSON.stringify(work.table)!==JSON.stringify(view.table)));
   $("act-draw").disabled = !myTurn;
@@ -5163,17 +5231,6 @@ function actAddMeld(){
   playSound("place");
   clearSelection(); refresh();
 }
-function actReturn(){
-  if(!work) return;
-  var ids=Object.keys(work.selTable).filter(function(id){ return !work.startTableIds[id]; });
-  if(!ids.length) return;
-  pushUndo();
-  removeFromWork(ids,-1);
-  work.hand=work.hand.concat(ids);
-  work.selMeld=-1;
-  markSplitGlow(null, false);
-  clearSelection(); refresh();
-}
 function actUndo(){
   if(!work || !me.view) return;
   pushUndo();
@@ -5335,9 +5392,6 @@ function syncSelectionUI(){
   $("act-addmeld").disabled=!(work && n>=1 && work.selMeld>=0);
   $("act-newmeld").classList.toggle("ready", !!(work && n>=1));
   $("act-addmeld").classList.toggle("ready", !!(work && n>=1 && work.selMeld>=0));
-  var returnable=work ? Object.keys(work.selTable)
-    .filter(function(id){return !work.startTableIds[id];}).length : 0;
-  $("act-return").disabled=returnable<1;
 }
 function beginDrag(){
   var d=drag; d.active=true;
@@ -6079,7 +6133,6 @@ function bindEvents(){
   $("sel-clear").onclick=function(){ clearSelection(); refresh(); };
   $("act-newmeld").onclick=actNewMeld;
   $("act-addmeld").onclick=actAddMeld;
-  $("act-return").onclick=actReturn;
   $("act-undo-step").onclick=actUndoStep;
   $("act-undo").onclick=actUndo;
   $("act-draw").onclick=actDraw;
@@ -6116,9 +6169,20 @@ function bindEvents(){
   };
 
   var resizeTimer=null;
+  var lastVpW=window.innerWidth, lastVpH=window.innerHeight;
   window.addEventListener("resize", function(){
     clearTimeout(resizeTimer);
     resizeTimer=setTimeout(function(){
+      var w=window.innerWidth, h=window.innerHeight;
+      /* 轉屏或者闊度大改：枱面縮放由原大重新計，唔好卡住
+         之前橫屏縮到最細嘅比例，轉豎屏成枱牌仲細細隻。
+         Safari 工具列收放嗰種淨高度細變唔重置，免閃爍。 */
+      var flipped=(lastVpW>lastVpH)!==(w>h);
+      if(flipped || Math.abs(w-lastVpW)>=80){
+        resetTableScale();
+        adjustRackColsForViewport();
+      }
+      lastVpW=w; lastVpH=h;
       if(me.view && me.view.phase!=="lobby"){ animMode="none"; renderGame(me.view); }
     }, 180);
   });
