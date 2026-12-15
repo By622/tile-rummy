@@ -1223,8 +1223,8 @@ function sortHand(ids, mode){
    連貫組合（純函數）：一組牌係咪同一個組合嘅一部分 ——
    順子（雙重佔兩格、轉色分顏色段）、同數字唔同色，
    或者未齊嘅鏡像組（左右對稱得返先算，見下）。
-   只用嚟整理手牌架分單位；長撳選取唔用呢個判斷，
-   每段必須係真正合法組合（見 longPressStagesFromSeq）。
+   用嚟整理手牌架分單位，同埋長撳選取判斷後邊嗰隻
+   連唔連得住（見 longPressStagesFromSeq）。
    ================================================================ */
 function isCoherentGroup(ids){
   if(!ids || !ids.length) return false;
@@ -1284,28 +1284,34 @@ function isCoherentGroup(ids){
   var span=sorted[sorted.length-1].n-sorted[0].n+1;
   return span<=representedLength(ids);
 }
-/* 長撳分段（純函數）：第一段係由撳嗰張開始向後連住嘅最細
-   合法組合（順子/同數字組最少 3 張，百搭補位同理）；繼續
-   hold 住去第二段，擴到最長合法連續組合。例：3-4-5-6-7-8
-   先選 3-4-5，再擴到 3-4-5-6-7-8；同數字四隻先選三隻再
-   擴到四隻；最長得 3 張嗰陣兩段一樣，第二段冇變化。
-   每段都必須係真正合法組合（特別牌照足規則：鏡像要正中
-   左右對稱、轉色要真係轉色、雙重當連續兩隻），用
-   arrangeMeld+meldInfo 驗證，唔合法就唔擴展。向後砌唔到
-   任何合法組合就淨係揀撳嗰一隻，唔會因為連住放或者有
-   特別牌就揀埋成行唔相關嘅牌（例：紅6 紅7 橙6 橙11
-   黑11 鏡像，長撳紅6 淨揀紅6）。 */
+/* 長撳分段（純函數）：只要後邊嗰隻同前面連得住就一齊揀，
+   唔使成組已經合法 —— 連住即係 isCoherentGroup：同色連續
+   數字、同數字唔同色、百搭接得上（雙重佔兩格、轉色分顏色
+   段、鏡像左右摺得埋先算）。例：黑5 黑6、紅7 橙7 未夠
+   3 隻都照揀埋後邊嗰隻，冇黑7／第三隻 7 都揀。
+   分段保留：第一段係最細可出組合（合法最少 3 張），砌唔到
+   合法組合就揀最細連住嗰組（通常一對）；繼續 hold 住去
+   第二段，擴到最長連住嗰組。例：3-4-5-6-7-8 先選 3-4-5，
+   再擴到 3-4-5-6-7-8；同數字四隻先選三隻再擴到四隻；
+   紅6 紅7 鏡像 紅7（未齊鏡像組）先選紅6 紅7，再擴到四隻。
+   後邊嗰隻完全唔連（唔同色又唔同數字、同色跳數、同數字
+   同色重複等）就唔擴展，唔會因為有特別牌就揀埋成行唔
+   相關嘅牌（例：紅6 紅7 橙6 橙11 黑11 鏡像，長撳紅6
+   只揀紅6 紅7，後邊唔連嘅唔揀）。 */
 function longPressStagesFromSeq(seq){
   if(!seq || !seq.length) return {first:[], full:[]};
-  var minValid=0, maxValid=0;
-  for(var len=3;len<=seq.length;len++){
-    if(meldInfo(arrangeMeld(seq.slice(0,len))).valid){
-      if(!minValid) minValid=len;
-      maxValid=len;
-    }
+  var minCoherent=0, maxCoherent=0, minValid=0;
+  for(var len=2;len<=seq.length;len++){
+    var prefix=seq.slice(0,len);
+    if(!isCoherentGroup(prefix)) continue;
+    if(!minCoherent) minCoherent=len;
+    maxCoherent=len;
+    if(!minValid && len>=3
+       && meldInfo(arrangeMeld(prefix)).valid) minValid=len;
   }
-  if(!minValid) return {first:[seq[0]], full:[seq[0]]};
-  return {first:seq.slice(0,minValid), full:seq.slice(0,maxValid)};
+  if(!maxCoherent) return {first:[seq[0]], full:[seq[0]]};
+  var firstLen=minValid || minCoherent;
+  return {first:seq.slice(0,firstLen), full:seq.slice(0,maxCoherent)};
 }
 /* 手牌架長撳：只睇同一行向右連續欄位，空位或者行尾即截斷，
    唔會跳去下一行或者隔住空位亂選。 */
@@ -5888,8 +5894,10 @@ function popGroup(ids){
   }, 380+ids.length*30);
 }
 /* 長撳分段：手牌揀同行連住嘅組合；枱面揀嗰張打後連住嘅
-   部分，方便成組搬走拆牌。第一段（約 0.42 秒）選最細合法
-   組合，繼續 hold 住約 0.6 秒去第二段，擴到最長合法組合；
+   部分，方便成組搬走拆牌。後邊連得住就揀埋，唔使成組
+   合法（黑5 黑6、紅7 橙7 都揀）。第一段（約 0.42 秒）選
+   最細可出組合，砌唔到就最細連住嗰組；繼續 hold 住約
+   0.6 秒去第二段，擴到最長連住嗰組；
    最長就係第一段嗰陣第二段冇變化。放手保留當段選擇，
    撳住拖走就用當段範圍成組拖。取代之前嘅選擇，之後點選
    可以微調。 */
