@@ -672,7 +672,7 @@ window.__peerJsReady=(function(){
         <div class="tile joker"><span class="joker-circle"></span><span class="jlabel">百搭</span></div>
         <div class="tile c-o">9</div><div class="tile c-k">10</div>
       </div>
-      <h1>Tile-Rummy<span class="version-badge">b0.5</span></h1>
+      <h1>Tile-Rummy<span class="version-badge">b0.6</span></h1>
     </div>
 
     <div class="lobby-grid">
@@ -3367,7 +3367,16 @@ function botTakeTurn(p){
   }
   step();
 }
-var BOT_NAMES=["電腦阿強","電腦小芬","電腦大舊"];
+/* 電腦玩家名：DSE 試卷人名，每次隨機抽一個未用過嘅，
+   唔同真人玩家撞名（避免 uniqueName 加數字尾） */
+var BOT_NAMES=["一心","允行","念慈","家寶","幼羚","有容","Chris Wong"];
+function pickBotName(){
+  var taken={};
+  if(host) host.players.forEach(function(p){ taken[p.name]=true; });
+  var free=BOT_NAMES.filter(function(n){ return !taken[n]; });
+  if(!free.length) return BOT_NAMES[0];
+  return free[Math.floor(Math.random()*free.length)];
+}
 
 /* ================================================================
    客戶端狀態 + 連線
@@ -4020,8 +4029,8 @@ function createRoom(solo){
     stopHostRelay();
     host=newHostState("", true, selectedDeckType);
     hostAddPlayer(name,{isHost:true});
-    hostAddPlayer(BOT_NAMES[0],{isBot:true});
-    hostAddPlayer(BOT_NAMES[1],{isBot:true});
+    hostAddPlayer(pickBotName(),{isBot:true});
+    hostAddPlayer(pickBotName(),{isBot:true});
     me.roomCode="";
     broadcast();
     return;
@@ -6272,8 +6281,7 @@ function bindEvents(){
   };
   $("btn-add-bot").onclick=function(){
     if(me.role!=="host" || !host || host.players.length>=4) return;
-    var used=host.players.filter(function(p){return p.isBot;}).length;
-    hostAddPlayer(BOT_NAMES[used%BOT_NAMES.length],{isBot:true});
+    hostAddPlayer(pickBotName(),{isBot:true});
     broadcast();
   };
   $("btn-start").onclick=function(){
