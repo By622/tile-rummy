@@ -111,6 +111,7 @@ window.__peerJsReady=(function(){
   .card .full{width:100%;margin-top:16px;}
   .code-input{text-transform:uppercase;letter-spacing:.35em;text-align:center;font-size:1.35rem;font-weight:900;}
   .deck-picker{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px;}
+  .bot-picker{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:7px;}
   .deck-option{background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);
     padding:10px 8px;border-radius:13px;line-height:1.25;}
   .deck-option small{display:block;color:var(--muted);font-weight:700;margin-top:3px;}
@@ -672,7 +673,7 @@ window.__peerJsReady=(function(){
         <div class="tile joker"><span class="joker-circle"></span><span class="jlabel">百搭</span></div>
         <div class="tile c-o">9</div><div class="tile c-k">10</div>
       </div>
-      <h1>Tile-Rummy<span class="version-badge">b0.6</span></h1>
+      <h1>Tile-Rummy<span class="version-badge">b0.7</span></h1>
     </div>
 
     <div class="lobby-grid">
@@ -684,6 +685,12 @@ window.__peerJsReady=(function(){
         <div class="deck-picker" id="home-deck-picker">
           <button type="button" class="deck-option" data-deck-scope="home" data-deck-type="normal" aria-pressed="true">普通<small>106 隻</small></button>
           <button type="button" class="deck-option" data-deck-scope="home" data-deck-type="twist" aria-pressed="false">Twist<small>112 隻 · 特別牌</small></button>
+        </div>
+        <label>電腦難度</label>
+        <div class="bot-picker" id="home-bot-picker">
+          <button type="button" class="deck-option" data-bot-scope="home" data-bot-level="easy" aria-pressed="false">簡單<small>只加牌、出組合</small></button>
+          <button type="button" class="deck-option" data-bot-scope="home" data-bot-level="normal" aria-pressed="true">中等<small>識拆枱面重組</small></button>
+          <button type="button" class="deck-option" data-bot-scope="home" data-bot-level="hard" aria-pressed="false">困難<small>拆得更盡、留百搭</small></button>
         </div>
         <button class="btn-primary full" id="btn-create">創建</button>
         <button class="btn-ghost full" id="btn-solo">單機對電腦</button>
@@ -712,6 +719,7 @@ window.__peerJsReady=(function(){
         <p><b>出牌方式：</b>同色順子（紅 4-5-6），或同數字不同顏色（三隻不同顏色的 9）。次序必須正確才合法。</p>
         <p><b>Twist 特別牌：</b>雙重一隻當作連續兩隻；轉色只用於順子，前後顏色必須不同，可放於順子末端；鏡像須放正中，左右完全對稱，本身 0 分。每組最少 3 隻實體牌。</p>
         <p><b>破冰：</b>第一次出牌，新組合合計須達 30 分或以上，且不可移動枱面已有的牌。破冰後可拆開枱面組合重新編排 —— 但回合結束時，枱面每個組合必須合法，且不可將枱面的牌取回手牌。</p>
+        <p><b>電腦難度：</b>簡單只識加牌同出自己組合，間中會錯過機會；中等識拆枱面重組；困難拆得更盡，識留百搭，對手就快出完時會出得更進取。開局前由房主選擇。</p>
         <p><b>回合：</b>每回合 90 秒。出牌後按「確認出牌」；無法或不想出牌則抽牌，輪到下一位。超時將自動抽牌。</p>
         <p><b>勝負與計分：</b>出完手牌即勝出。結算時普通牌每隻扣 1 分、百搭每隻扣 5 分，不計牌面大小；曾經可以出而未出的普通牌每隻額外扣 2 分；剩 5–8 隻每隻額外扣 1 分，剩 9 隻或以上每隻額外扣 2 分。贏家獲得其他玩家的總扣分。如牌堆抽完仍未有人出完手牌，則以扣分最少者勝出。</p>
       </div>
@@ -735,6 +743,12 @@ window.__peerJsReady=(function(){
       <div class="deck-picker" id="room-deck-picker">
         <button type="button" class="deck-option" data-deck-scope="room" data-deck-type="normal" aria-pressed="true">普通<small>106 隻</small></button>
         <button type="button" class="deck-option" data-deck-scope="room" data-deck-type="twist" aria-pressed="false">Twist<small>112 隻 · 特別牌</small></button>
+      </div>
+      <label style="display:block;font-weight:700;font-size:.92rem;margin:14px 0 0;">電腦難度</label>
+      <div class="bot-picker" id="room-bot-picker">
+        <button type="button" class="deck-option" data-bot-scope="room" data-bot-level="easy" aria-pressed="false">簡單<small>只加牌、出組合</small></button>
+        <button type="button" class="deck-option" data-bot-scope="room" data-bot-level="normal" aria-pressed="true">中等<small>識拆枱面重組</small></button>
+        <button type="button" class="deck-option" data-bot-scope="room" data-bot-level="hard" aria-pressed="false">困難<small>拆得更盡、留百搭</small></button>
       </div>
       <div class="player-list" id="room-players"></div>
       <div class="row-btns" id="room-host-btns">
@@ -842,6 +856,13 @@ function tileOf(id){
 function isSpecialTile(id){ return tileOf(id).special; }
 function normalizeDeckType(type){ return type==="twist" ? "twist" : "normal"; }
 function deckTypeLabel(type){ return normalizeDeckType(type)==="twist" ? "Twist" : "普通"; }
+function normalizeBotLevel(level){
+  return (level==="easy" || level==="hard") ? level : "normal";
+}
+function botLevelLabel(level){
+  level=normalizeBotLevel(level);
+  return level==="easy" ? "簡單" : level==="hard" ? "困難" : "中等";
+}
 function buildDeck(deckType){
   var deck=[];
   for(var copy=0;copy<2;copy++)
@@ -2631,9 +2652,10 @@ function sanitizeDraftDrag(drag){
    房主端遊戲引擎（權威狀態）
    ================================================================ */
 var host = null;   /* 只有房主有 */
-function newHostState(roomCode, solo, deckType){
+function newHostState(roomCode, solo, deckType, botLevel){
   return {
     roomCode:roomCode, solo:!!solo, deckType:normalizeDeckType(deckType),
+    botLevel:normalizeBotLevel(botLevel),
     phase:"lobby", /* lobby | playing | finished */
     players:[], /* {id,name,isHost,isBot,connected,hand,melded,score,conn,lastSeen} */
     deck:[], table:[], turnIdx:0, turnCounter:0, turnEndsAt:0,
@@ -2683,7 +2705,7 @@ function hostBeginTurn(){
     host.draft={playerIdx:host.turnIdx,
       table:host.table.map(function(m){return m.slice();}),
       turnCounter:host.turnCounter, drag:null};
-    host.botTimer=setTimeout(function(){ botTakeTurn(p); }, 650+Math.random()*350);
+    host.botTimer=setTimeout(function(){ botTakeTurn(p); }, 1150+Math.random()*550);
     /* 電腦同理有回合上限，萬一卡住都跟時間到規則處理 */
     var botCounter=host.turnCounter;
     host.turnTimer=setTimeout(function(){
@@ -2887,6 +2909,7 @@ function hostBackToLobby(){
 function viewFor(player){
   return {
     roomCode:host.roomCode, solo:host.solo, deckType:host.deckType,
+    botLevel:host.botLevel,
     phase:host.phase,
     myIdx:host.players.indexOf(player),
     players:host.players.map(function(p){
@@ -3113,7 +3136,7 @@ function botRelevantMelds(table, hand, includeJoker){
 }
 /* 搵一步最好嘅出法：唔拆枱面出新組合、拆一堆、拆兩堆，
    乜都出唔到先試拆三堆。回傳 null 即係呢步冇牌出得。 */
-function botFindMove(table, hand, deadline, jokerValue){
+function botFindMove(table, hand, deadline, jokerValue, hard){
   var chosen=packCandidates(meldCandidates(hand, null),
     {totalReal:realCountOf(hand)});
   var seedMelds=chosen.map(function(cand){
@@ -3150,14 +3173,15 @@ function botFindMove(table, hand, deadline, jokerValue){
   function done(){
     return best && best.placedIds.length===hand.length;
   }
-  var singleCap=relevant.length<=3 ? 260
-    : relevant.length<=6 ? 150 : 90;
+  var singleCap=hard
+    ? (relevant.length<=3 ? 520 : relevant.length<=6 ? 340 : 220)
+    : (relevant.length<=3 ? 260 : relevant.length<=6 ? 150 : 90);
   for(var i=0;i<relevant.length;i++){
     if(Date.now()>=deadline || done()) return best;
     trySubset([relevant[i].idx], singleCap);
   }
   var strong=relevant.filter(function(r){ return r.strength>=8; })
-    .slice(0,8);
+    .slice(0, hard ? 10 : 8);
   var pairs=[];
   for(var a=0;a<strong.length;a++)
     for(var b=a+1;b<strong.length;b++)
@@ -3166,10 +3190,11 @@ function botFindMove(table, hand, deadline, jokerValue){
   pairs.sort(function(x,y){ return y.strength-x.strength; });
   for(var pi=0;pi<pairs.length;pi++){
     if(Date.now()>=deadline || done()) return best;
-    trySubset(pairs[pi].idx, 160);
+    trySubset(pairs[pi].idx, hard ? 340 : 160);
   }
-  if(!best){
-    var top=strong.slice(0,6), triples=[];
+  /* 困難：就算已經有得出一部分，都試埋拆三堆睇下出唔出得更多 */
+  if(!best || (hard && best.placedIds.length<hand.length)){
+    var top=strong.slice(0, hard ? 8 : 6), triples=[];
     for(var x=0;x<top.length;x++)
       for(var y=x+1;y<top.length;y++)
         for(var z=y+1;z<top.length;z++)
@@ -3178,7 +3203,24 @@ function botFindMove(table, hand, deadline, jokerValue){
     triples.sort(function(p,q){ return q.strength-p.strength; });
     for(var ti=0;ti<triples.length;ti++){
       if(Date.now()>=deadline || done()) return best;
-      trySubset(triples[ti].idx, 180);
+      trySubset(triples[ti].idx, hard ? 400 : 180);
+    }
+  }
+  /* 困難最後一試：拆四堆重組（有時間上限，唔會卡死） */
+  if(hard && (!best || best.placedIds.length<hand.length)){
+    var top4=strong.slice(0,7), quads=[];
+    for(var q1=0;q1<top4.length;q1++)
+      for(var q2=q1+1;q2<top4.length;q2++)
+        for(var q3=q2+1;q3<top4.length;q3++)
+          for(var q4=q3+1;q4<top4.length;q4++)
+            quads.push({idx:[top4[q1].idx, top4[q2].idx,
+                             top4[q3].idx, top4[q4].idx],
+              strength:top4[q1].strength+top4[q2].strength
+                      +top4[q3].strength+top4[q4].strength});
+    quads.sort(function(x,y){ return y.strength-x.strength; });
+    for(var qi=0;qi<quads.length;qi++){
+      if(Date.now()>=deadline || done()) return best;
+      trySubset(quads[qi].idx, 420);
     }
   }
   return best;
@@ -3287,11 +3329,49 @@ function botMoveSteps(table, move){
 }
 /* 電腦先計好成個計劃，再逐步將草稿枱面播俾大家睇，
    一步一步拆/搬/放，最後先確認，唔會一下跳去結果。 */
+/* 簡單電腦：只識出自己手牌新組合、同加牌入現有組合，
+   唔拆枱面重組（additionCandidates 嘅 split 候選唔用）。
+   揀法唔追求最好：喺頭幾個候選入面隨機揀，出咗一組
+   有機會就收手，唔出到盡。 */
+function botEasyPlan(table, hand){
+  var steps=[], placed=0;
+  for(var iter=0;iter<4 && hand.length;iter++){
+    var cands=meldCandidates(hand, null).concat(
+      additionCandidates(hand, table).filter(function(c){
+        return !c.split;
+      }));
+    cands=cands.filter(function(c){
+      /* 淨出百搭唔出，除非出得晒成手牌 */
+      return c.real>0 || c.ids.length===hand.length;
+    });
+    if(!cands.length) break;
+    cands.sort(function(a,b){
+      return b.real-a.real || a.jokers-b.jokers
+        || b.ids.length-a.ids.length;
+    });
+    var pick=cands[Math.floor(Math.random()
+      *Math.min(3, cands.length))];
+    if(pick.meldIdx!=null)
+      table[pick.meldIdx]=pick.orderedIds.slice();
+    else
+      table=table.concat([arrangeMeld(pick.ids)]);
+    var used={};
+    pick.ids.forEach(function(id){ used[id]=true; });
+    hand=hand.filter(function(id){ return !used[id]; });
+    placed+=pick.ids.length;
+    steps.push(table.map(function(m){ return m.slice(); }));
+    if(!hand.length) break;
+    if(hand.length>2 && Math.random()<0.3) break;
+  }
+  return {steps:steps, table:table, hand:hand, placed:placed};
+}
 function botPlan(p, budgetMs){
+  var level=normalizeBotLevel(host && host.botLevel);
   var table=host.table.map(function(m){ return m.slice(); });
   var hand=p.hand.slice(), steps=[];
   if(!p.melded){
-    /* 破冰：只出自己手牌新組合，總分夠 30 先出，唔掂枱面 */
+    /* 破冰：三個難度一樣，只出自己手牌新組合，總分夠 30
+       先出，唔掂枱面，唔靠拆枱面破冰 */
     var chosen=packCandidates(meldCandidates(hand, null),
       {requirePoints:30, totalReal:realCountOf(hand)});
     var points=0;
@@ -3308,17 +3388,36 @@ function botPlan(p, budgetMs){
     }
     return {steps:steps, table:table, hand:hand, place:false};
   }
-  var deadline=Date.now()+(budgetMs||1150);
+  if(level==="easy"){
+    var easy=botEasyPlan(
+      table.map(function(m){ return m.slice(); }), hand.slice());
+    var allValid=easy.table.every(function(m){
+      return meldInfo(m).valid;
+    });
+    /* 間中錯過出牌機會直接抽牌；出得晒手牌嗰陣唔會錯過 */
+    if(!easy.placed || !allValid
+       || (easy.hand.length && Math.random()<0.16))
+      return {steps:[], table:table, hand:hand, place:false};
+    return {steps:easy.steps, table:easy.table, hand:easy.hand,
+            place:true};
+  }
+  var hard=level==="hard";
+  var deadline=Date.now()+(budgetMs||(hard ? 2400 : 1150));
   var opponentMin=99;
   if(host && host.players) host.players.forEach(function(q){
     if(q!==p && q.hand.length<opponentMin)
       opponentMin=q.hand.length;
   });
-  var jokerValue=opponentMin<=2 ? 100 : -40;
+  /* 百搭唔亂用：困難留得更實（要幫到出普通牌先肯用），
+     但對手剩好少牌嗰陣唔再留，盡出搶先出完 */
+  var jokerValue=hard
+    ? (opponentMin<=3 ? 100 : opponentMin<=4 ? -10 : -85)
+    : (opponentMin<=2 ? 100 : -40);
   for(var iter=0;iter<20 && hand.length;iter++){
     var move=botFindMove(table, hand,
-      Math.min(deadline, Date.now()+(iter===0 ? 780 : 420)),
-      jokerValue);
+      Math.min(deadline, Date.now()
+        +(iter===0 ? (hard ? 1500 : 780) : (hard ? 750 : 420))),
+      jokerValue, hard);
     if(!move || !move.placedIds.length) break;
     var moveSteps=botMoveSteps(table, move);
     steps=steps.concat(moveSteps);
@@ -3346,7 +3445,9 @@ function botTakeTurn(p){
   }
   if(!steps.length)
     steps=[host.table.map(function(m){ return m.slice(); })];
-  var interval=steps.length>5 ? 460 : 640;
+  /* 每一步停耐啲俾大家睇清邊個出咗乜；抽牌回合就快少少 */
+  var interval=!plan.place ? 650
+    : steps.length>5 ? 820 : steps.length>3 ? 950 : 1100;
   var idx=0;
   function step(){
     if(!host || host.phase!=="playing" || host.turnCounter!==counter
@@ -3359,11 +3460,17 @@ function botTakeTurn(p){
       host.botTimer=setTimeout(step, interval);
       return;
     }
-    if(plan.place){
-      var r=hostApplyPlace(p, plan.table, plan.hand);
-      if(r.ok) return;
-    }
-    hostApplyDraw(p);
+    /* 最後一步再停一停，先確認出牌／抽牌 */
+    host.botTimer=setTimeout(function(){
+      if(!host || host.phase!=="playing"
+         || host.turnCounter!==counter
+         || host.players[host.turnIdx]!==p) return;
+      if(plan.place){
+        var r=hostApplyPlace(p, plan.table, plan.hand);
+        if(r.ok) return;
+      }
+      hostApplyDraw(p);
+    }, plan.place ? 550 : 300);
   }
   step();
 }
@@ -3710,6 +3817,38 @@ function chooseDeckType(scope, type){
   updateDeckPickers(me.view);
 }
 
+/* 電腦難度選擇：同牌組一樣，首頁揀定開房/單機用邊個難度；
+   入房後房主喺大堂仲可以改，客人只睇到選擇，開局後唔改得。
+   成房電腦共用一個難度。 */
+var selectedBotLevel="normal";
+function updateBotPickers(view){
+  var roomLevel=view ? normalizeBotLevel(view.botLevel)
+                     : selectedBotLevel;
+  var btns=document.querySelectorAll("[data-bot-level]");
+  for(var i=0;i<btns.length;i++){
+    var scope=btns[i].getAttribute("data-bot-scope");
+    var level=btns[i].getAttribute("data-bot-level");
+    var active=scope==="room" ? roomLevel : selectedBotLevel;
+    btns[i].setAttribute("aria-pressed",
+      level===active ? "true" : "false");
+    if(scope==="room")
+      btns[i].disabled=!(me.role==="host" && view
+                         && view.phase==="lobby");
+  }
+}
+function chooseBotLevel(scope, level){
+  level=normalizeBotLevel(level);
+  if(scope==="room"){
+    if(me.role!=="host" || !host || host.phase!=="lobby") return;
+    host.botLevel=level;
+    selectedBotLevel=level;
+    broadcast(); /* 客人即時睇到房主揀咗邊個難度 */
+    return;
+  }
+  selectedBotLevel=level;
+  updateBotPickers(me.view);
+}
+
 /* ================================================================
    中繼後備通道：PeerJS 信令伺服器（0.peerjs.com）俾某啲網絡、
    VPN 或攔截器擋住嗰陣，開房入房會全部失敗（電腦開房彈
@@ -4027,7 +4166,7 @@ function createRoom(solo){
   me.name=name; me.role="host"; me.ended=false; me.transport=null;
   if(solo){
     stopHostRelay();
-    host=newHostState("", true, selectedDeckType);
+    host=newHostState("", true, selectedDeckType, selectedBotLevel);
     hostAddPlayer(name,{isHost:true});
     hostAddPlayer(pickBotName(),{isBot:true});
     hostAddPlayer(pickBotName(),{isBot:true});
@@ -4039,7 +4178,7 @@ function createRoom(solo){
      唔再等信令伺服器等到彈「連唔到連線伺服器」先知出事。 */
   var code=makeRoomCode();
   me.roomCode=code;
-  host=newHostState(code,false,selectedDeckType);
+  host=newHostState(code,false,selectedDeckType,selectedBotLevel);
   hostAddPlayer(name,{isHost:true});
   netStatus={peer:false, peerFailed:false, relayUp:0, announced:false};
   homeStatus("");
@@ -4462,6 +4601,7 @@ var finishShownKey="";
 
 function onView(view){
   view.deckType=normalizeDeckType(view.deckType);
+  view.botLevel=normalizeBotLevel(view.botLevel);
   var prevSnap=lastSnapshot, otherActionSound=null;
   /* 無論自己攞住、拖緊定揀住手牌，外來更新即時處理、即時顯示：
      人哋確認出牌、電腦逐步擺牌、回合切換都唔可以等放低先見到。
@@ -4493,7 +4633,7 @@ function onView(view){
         if(newIds.length){
           justPlayedIds=setOfIds(newIds); justPlayedAt=Date.now();
           newIds.forEach(function(id,i){
-            if(actorIdx!==view.myIdx) entryAnim[id]={kind:"above", delay:i*85};
+            if(actorIdx!==view.myIdx) entryAnim[id]={kind:"above", delay:i*110};
           });
           lastPlay={text:actorName+" 已出牌"+autoSuffix, ids:newIds, mine:actorIdx===view.myIdx};
           if(actorIdx!==view.myIdx) otherActionSound="other";
@@ -4586,7 +4726,7 @@ function onView(view){
     if(lastPlay && !lastPlay.mine && lastPlay.ids.length && !finishShownKey){
       setTimeout(function(){
         if(me.view && me.view.phase==="finished") renderFinish(me.view);
-      }, 1500);
+      }, 2200);
     } else renderFinish(view);
   }
   else if(finishShownKey){ finishShownKey=""; $("overlay-root").innerHTML=""; }
@@ -4633,13 +4773,16 @@ function playerTags(p, idx, view){
   var tags="";
   if(idx===view.myIdx) tags+='<span class="tag">你</span>';
   if(p.isHost) tags+='<span class="tag grey">房主</span>';
-  if(p.isBot) tags+='<span class="tag grey">電腦</span>';
+  if(p.isBot) tags+='<span class="tag grey">電腦 · '
+    +botLevelLabel(view.botLevel)+'</span>';
   if(!p.connected) tags+='<span class="tag off">離線</span>';
   return tags;
 }
 function renderRoom(view){
   selectedDeckType=normalizeDeckType(view.deckType);
   updateDeckPickers(view);
+  selectedBotLevel=normalizeBotLevel(view.botLevel);
+  updateBotPickers(view);
   $("room-code").textContent = view.solo ? "單機模式" : view.roomCode;
   $("room-code-label").textContent = view.solo ? "" : "房號";
   $("room-sub").textContent = view.solo ? "你正與電腦玩家對局" : netStatusText();
@@ -4718,7 +4861,7 @@ function orthogonalKeyframes(dx, dy, endT, scaleFrom){
    唔可以用枱面嗰種慢速。 */
 function orthogonalDuration(dx, dy){
   var d=Math.abs(dx)+Math.abs(dy);
-  return Math.max(480, Math.min(1600, 460+d*1.05));
+  return Math.max(450, Math.min(1150, 430+d*0.8));
 }
 function tileAnimDuration(isHand, isDrop, mode, dx, dy){
   if(isHand) return 190;          /* 自己手牌排序/執位 */
@@ -4764,7 +4907,7 @@ function animateTiles(before, mode){
              {transform:endT||"none",opacity:1}];
         el.style.zIndex="6";
         var anim2=el.animate(frames,
-          {duration:entry.kind==="deck"?300:entry.kind==="deal"?460:520,
+          {duration:entry.kind==="deck"?340:entry.kind==="deal"?460:650,
            delay:entry.delay||0, easing:"cubic-bezier(.22,.9,.28,1)", fill:"backwards"});
         anim2.onfinish=function(){ el.style.zIndex=""; };
       }
@@ -5065,7 +5208,9 @@ function renderGame(view){
   var mode=animMode; animMode="slow";
   $("game-roomtag").textContent = view.solo ? "單機模式" : "房號 "+view.roomCode;
   $("game-decktag").textContent = deckTypeLabel(view.deckType)
-    +" · 牌堆 "+view.deckCount+" 隻";
+    +" · 牌堆 "+view.deckCount+" 隻"
+    +(view.players.some(function(p){ return p.isBot; })
+      ? " · 電腦"+botLevelLabel(view.botLevel) : "");
   $("players").style.setProperty("--pcount", view.players.length);
   $("players").setAttribute("data-count", view.players.length);
   var myTurn = view.phase==="playing" && view.turnIdx===view.myIdx;
@@ -5124,7 +5269,7 @@ function renderGame(view){
     ? (layout.availH || layout.rows*layout.rowH) : 0)+"px";
   $("melds").innerHTML=table.map(function(meld,mi){
     var info=meldInfo(meld);
-    var showJust = Date.now()-justPlayedAt<4200;
+    var showJust = Date.now()-justPlayedAt<6500;
     var hasJust=showJust && meld.some(function(id){ return justPlayedIds[id]; });
     var isDraftMeld=draftActive && !officialKeys[meld.slice().sort().join(",")];
     var hasSplit=Date.now()-splitGlowAt<2600
@@ -6262,6 +6407,15 @@ function bindEvents(){
     };
   }
   updateDeckPickers(null);
+  var botBtns=document.querySelectorAll("[data-bot-level]");
+  for(var bb=0;bb<botBtns.length;bb++){
+    botBtns[bb].onclick=function(){
+      chooseBotLevel(this.getAttribute("data-bot-scope"),
+        this.getAttribute("data-bot-level"));
+      playSound("select");
+    };
+  }
+  updateBotPickers(null);
   $("btn-create").onclick=function(){ createRoom(false); };
   $("btn-solo").onclick=function(){ createRoom(true); };
   $("btn-join").onclick=joinRoom;
