@@ -112,6 +112,7 @@ window.__peerJsReady=(function(){
   .code-input{text-transform:uppercase;letter-spacing:.35em;text-align:center;font-size:1.35rem;font-weight:900;}
   .deck-picker{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px;}
   .bot-picker{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:7px;}
+  .bot-picker .deck-option{padding:12px 8px;font-size:1rem;}
   .deck-option{background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);
     padding:10px 8px;border-radius:13px;line-height:1.25;}
   .deck-option small{display:block;color:var(--muted);font-weight:700;margin-top:3px;}
@@ -139,7 +140,9 @@ window.__peerJsReady=(function(){
     border-radius:14px;padding:12px 16px;font-weight:700;}
   .avatar{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
     color:#fff;font-weight:900;font-size:1.05rem;}
-  .tag{font-size:.78rem;font-weight:900;padding:3px 9px;border-radius:999px;background:rgba(201,162,39,.2);
+  .player-name{white-space:nowrap;}
+  .player-row button{flex:none;white-space:nowrap;}
+  .tag{font-size:.78rem;font-weight:900;padding:3px 9px;border-radius:999px;white-space:nowrap;flex:none;background:rgba(201,162,39,.2);
     color:#8a6d10;border:1px solid rgba(201,162,39,.5);}
   @media (prefers-color-scheme: dark){ .tag{color:var(--gold2);} }
   .tag.grey{background:transparent;color:var(--muted);border-color:var(--line);}
@@ -149,9 +152,11 @@ window.__peerJsReady=(function(){
   .row-btns .grow{flex:1;}
 
   /* ---------- Game ---------- */
-  .game-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
-  .game-top .roomtag{font-weight:900;letter-spacing:.12em;}
-  .game-top .decktag{color:var(--muted);font-weight:700;font-size:.92rem;}
+  .game-top{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;margin-bottom:12px;min-width:0;}
+  .game-top .roomtag{font-weight:900;letter-spacing:.12em;flex:none;white-space:nowrap;}
+  .game-top .decktag{color:var(--muted);font-weight:700;font-size:.92rem;min-width:0;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .game-top button{flex:none;white-space:nowrap;}
   .players{display:grid;grid-template-columns:repeat(var(--pcount,3),1fr);gap:10px;margin-bottom:12px;}
   @media (max-width:560px){
     .players{gap:7px;margin-bottom:10px;}
@@ -601,7 +606,8 @@ window.__peerJsReady=(function(){
     #screen-game .side-panel .turn-banner{order:2;}
     #screen-game .side-panel .players{order:3;}
     #screen-game .side-panel .last-play{order:4;}
-    #screen-game .game-top{gap:6px;font-size:.88rem;}
+    #screen-game .game-top{gap:6px;font-size:.88rem;flex-wrap:wrap;}
+    #screen-game .game-top .decktag{overflow:visible;text-overflow:clip;}
     #screen-game .game-top .roomtag{letter-spacing:.04em;white-space:nowrap;}
     #screen-game .game-top .decktag{font-size:.82rem;white-space:nowrap;}
     #screen-game .game-top .spacer{display:none;}
@@ -673,7 +679,7 @@ window.__peerJsReady=(function(){
         <div class="tile joker"><span class="joker-circle"></span><span class="jlabel">百搭</span></div>
         <div class="tile c-o">9</div><div class="tile c-k">10</div>
       </div>
-      <h1>Tile-Rummy<span class="version-badge">b0.7</span></h1>
+      <h1>Tile-Rummy<span class="version-badge">b0.7.1</span></h1>
     </div>
 
     <div class="lobby-grid">
@@ -688,9 +694,9 @@ window.__peerJsReady=(function(){
         </div>
         <label>電腦難度</label>
         <div class="bot-picker" id="home-bot-picker">
-          <button type="button" class="deck-option" data-bot-scope="home" data-bot-level="easy" aria-pressed="false">簡單<small>只加牌、出組合</small></button>
-          <button type="button" class="deck-option" data-bot-scope="home" data-bot-level="normal" aria-pressed="true">中等<small>識拆枱面重組</small></button>
-          <button type="button" class="deck-option" data-bot-scope="home" data-bot-level="hard" aria-pressed="false">困難<small>拆得更盡、留百搭</small></button>
+          <button type="button" class="deck-option" data-bot-scope="home" data-bot-level="easy" aria-pressed="false">簡單</button>
+          <button type="button" class="deck-option" data-bot-scope="home" data-bot-level="normal" aria-pressed="true">中等</button>
+          <button type="button" class="deck-option" data-bot-scope="home" data-bot-level="hard" aria-pressed="false">困難</button>
         </div>
         <button class="btn-primary full" id="btn-create">創建</button>
         <button class="btn-ghost full" id="btn-solo">單機對電腦</button>
@@ -746,9 +752,9 @@ window.__peerJsReady=(function(){
       </div>
       <label style="display:block;font-weight:700;font-size:.92rem;margin:14px 0 0;">電腦難度</label>
       <div class="bot-picker" id="room-bot-picker">
-        <button type="button" class="deck-option" data-bot-scope="room" data-bot-level="easy" aria-pressed="false">簡單<small>只加牌、出組合</small></button>
-        <button type="button" class="deck-option" data-bot-scope="room" data-bot-level="normal" aria-pressed="true">中等<small>識拆枱面重組</small></button>
-        <button type="button" class="deck-option" data-bot-scope="room" data-bot-level="hard" aria-pressed="false">困難<small>拆得更盡、留百搭</small></button>
+        <button type="button" class="deck-option" data-bot-scope="room" data-bot-level="easy" aria-pressed="false">簡單</button>
+        <button type="button" class="deck-option" data-bot-scope="room" data-bot-level="normal" aria-pressed="true">中等</button>
+        <button type="button" class="deck-option" data-bot-scope="room" data-bot-level="hard" aria-pressed="false">困難</button>
       </div>
       <div class="player-list" id="room-players"></div>
       <div class="row-btns" id="room-host-btns">
@@ -769,7 +775,7 @@ window.__peerJsReady=(function(){
       <span class="roomtag" id="game-roomtag"></span>
       <span class="decktag" id="game-decktag"></span>
       <span class="spacer"></span>
-      <button class="btn-ghost btn-small" id="btn-sound" aria-pressed="true">音效開啟</button>
+      <button class="btn-ghost btn-small" id="btn-sound" aria-pressed="true">音效開</button>
       <button class="btn-ghost btn-small" id="btn-help">規則</button>
       <button class="btn-ghost btn-small" id="btn-leave-game">離開</button>
     </div>
@@ -3750,7 +3756,7 @@ function shouldRingMyTurn(prev, view, lastKey){
 }
 function updateSoundBtn(){
   var btn=$("btn-sound"); if(!btn) return;
-  btn.textContent=soundOn?"音效開啟":"音效關閉";
+  btn.textContent=soundOn?"音效開":"音效關";
   btn.setAttribute("aria-pressed", soundOn?"true":"false");
 }
 
@@ -4773,8 +4779,6 @@ function playerTags(p, idx, view){
   var tags="";
   if(idx===view.myIdx) tags+='<span class="tag">你</span>';
   if(p.isHost) tags+='<span class="tag grey">房主</span>';
-  if(p.isBot) tags+='<span class="tag grey">電腦 · '
-    +botLevelLabel(view.botLevel)+'</span>';
   if(!p.connected) tags+='<span class="tag off">離線</span>';
   return tags;
 }
@@ -4791,7 +4795,7 @@ function renderRoom(view){
   var isHost = me.role==="host";
   $("room-players").innerHTML=view.players.map(function(p,i){
     return '<div class="player-row"><div class="avatar" style="background:'+AVATAR_COLORS[i%4]+'">'
-      +esc(p.name.charAt(0))+'</div><span>'+esc(p.name)+'</span>'+playerTags(p,i,view)
+      +esc(p.name.charAt(0))+'</div><span class="player-name">'+esc(p.name)+'</span>'+playerTags(p,i,view)
       +(p.score?'<span class="tag grey">'+p.score+' 分</span>':"")
       +'<span class="spacer"></span>'
       +(isHost && p.isBot ? '<button class="btn-ghost btn-small" data-remove-bot="'+i+'">移除</button>' : "")
@@ -5208,9 +5212,7 @@ function renderGame(view){
   var mode=animMode; animMode="slow";
   $("game-roomtag").textContent = view.solo ? "單機模式" : "房號 "+view.roomCode;
   $("game-decktag").textContent = deckTypeLabel(view.deckType)
-    +" · 牌堆 "+view.deckCount+" 隻"
-    +(view.players.some(function(p){ return p.isBot; })
-      ? " · 電腦"+botLevelLabel(view.botLevel) : "");
+    +" · 牌堆 "+view.deckCount;
   $("players").style.setProperty("--pcount", view.players.length);
   $("players").setAttribute("data-count", view.players.length);
   var myTurn = view.phase==="playing" && view.turnIdx===view.myIdx;
