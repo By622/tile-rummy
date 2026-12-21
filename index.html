@@ -346,25 +346,58 @@ window.__peerJsReady=(function(){
   #emoji-layer{position:fixed;inset:0;z-index:46;pointer-events:none;}
   .emoji-bubble>span,.emoji-option>span{display:block;line-height:1;
     transform:translateY(-2px);}
-  .emoji-bubble{position:fixed;font-size:1.9rem;line-height:1.15;padding:5px 12px;
-    background:var(--panel2);border:1.5px solid var(--line);border-radius:999px;
+  .emoji-bubble>span{position:relative;z-index:1;}
+  .emoji-bubble{position:fixed;font-size:2.6rem;line-height:1.15;padding:7px 16px;
+    background:var(--panel2);border:2px solid var(--line);border-radius:999px;
     box-shadow:0 10px 26px rgba(0,0,0,.32);transform-origin:50% 100%;
     animation:emojiLife 3.2s ease forwards;white-space:nowrap;}
-  .emoji-bubble::after{content:"";position:absolute;left:50%;bottom:-6px;
-    width:10px;height:10px;background:var(--panel2);z-index:-1;
-    border-right:1.5px solid var(--line);border-bottom:1.5px solid var(--line);
-    transform:translateX(-50%) rotate(45deg);}
+  /* 箭頭用兩層三角形：外層邊框色、內層氣泡底色伸入氣泡，
+     覆蓋接駁位嘅橢圓邊框，令箭頭同橢圓連成同一個形狀，
+     中間唔留分隔線或者空隙；表情喺箭頭上面，唔會俾遮住 */
+  .emoji-bubble::before,.emoji-bubble::after{content:"";position:absolute;
+    width:0;height:0;z-index:0;}
+  .emoji-bubble::after{left:50%;bottom:-10px;transform:translateX(-50%);
+    border-left:7px solid transparent;border-right:7px solid transparent;
+    border-top:8px solid var(--line);}
+  .emoji-bubble::before{left:50%;bottom:-6px;transform:translateX(-50%);
+    border-left:6px solid transparent;border-right:6px solid transparent;
+    border-top:7px solid var(--panel2);}
+  /* 氣泡貼住名片面向牌桌嗰邊，錨點留喺名片邊緣，
+     向牌桌方向放大，唔向名片生長遮住人名 */
+  .emoji-bubble.dir-down{transform-origin:50% 0;}
+  .emoji-bubble.dir-down::after{top:-10px;bottom:auto;
+    border-top:0;border-bottom:8px solid var(--line);}
+  .emoji-bubble.dir-down::before{top:-6px;bottom:auto;
+    border-top:0;border-bottom:7px solid var(--panel2);}
+  .emoji-bubble.dir-right{transform-origin:0 50%;}
+  .emoji-bubble.dir-right::after{left:-10px;top:50%;bottom:auto;
+    transform:translateY(-50%);
+    border-left:0;border-right:8px solid var(--line);
+    border-top:7px solid transparent;border-bottom:7px solid transparent;}
+  .emoji-bubble.dir-right::before{left:-6px;top:50%;bottom:auto;
+    transform:translateY(-50%);
+    border-left:0;border-right:7px solid var(--panel2);
+    border-top:6px solid transparent;border-bottom:6px solid transparent;}
+  .emoji-bubble.dir-left{transform-origin:100% 50%;}
+  .emoji-bubble.dir-left::after{left:auto;right:-10px;top:50%;bottom:auto;
+    transform:translateY(-50%);
+    border-right:0;border-left:8px solid var(--line);
+    border-top:7px solid transparent;border-bottom:7px solid transparent;}
+  .emoji-bubble.dir-left::before{left:auto;right:-6px;top:50%;bottom:auto;
+    transform:translateY(-50%);
+    border-right:0;border-left:7px solid var(--panel2);
+    border-top:6px solid transparent;border-bottom:6px solid transparent;}
+  .emoji-bubble.lobby{font-size:1.9rem;padding:5px 12px;}
   @media (max-width:560px){
-    /* 手機豎版玩家列貼近畫面頂：氣泡縮細，成個放喺人名上面，
-       唔好俾 clamp 壓落嚟擋住人名 */
-    .emoji-bubble{font-size:1.45rem;padding:3px 9px;}
+    .emoji-bubble{font-size:2.25rem;padding:5px 13px;}
+    .emoji-bubble.lobby{font-size:1.45rem;padding:3px 9px;}
   }
   @keyframes emojiLife{
-    0%{opacity:0;transform:scale(.4) translateY(8px);}
-    12%{opacity:1;transform:scale(1.15) translateY(0);}
+    0%{opacity:0;transform:scale(.35);}
+    12%{opacity:1;transform:scale(1.18);}
     20%{transform:scale(1);}
-    85%{opacity:1;transform:scale(1) translateY(-4px);}
-    100%{opacity:0;transform:scale(.95) translateY(-10px);}
+    85%{opacity:1;transform:scale(1);}
+    100%{opacity:0;transform:scale(.95);}
   }
   /* ============================================================
      枱面優先佈局：縮減周邊面板，枱面佔最大比例；
@@ -726,7 +759,7 @@ window.__peerJsReady=(function(){
         <div class="tile joker"><span class="joker-circle"></span><span class="jlabel">百搭</span></div>
         <div class="tile c-o">9</div><div class="tile c-k">10</div>
       </div>
-      <h1>Tile-Rummy<span class="version-badge">b0.7.2</span></h1>
+      <h1>Tile-Rummy<span class="version-badge">b0.7.4</span></h1>
     </div>
 
     <div class="lobby-grid">
@@ -768,13 +801,30 @@ window.__peerJsReady=(function(){
     <details class="rules">
       <summary>玩法與規則</summary>
       <div class="body">
-        <p><b>牌組：</b>普通 106 隻（104 隻數字牌＋2 隻百搭）；Twist 112 隻（104 隻數字牌＋普通、雙重、轉色、鏡像百搭各 2 隻）。每位玩家獲派 14 隻。</p>
-        <p><b>出牌方式：</b>同色順子（紅 4-5-6），或同數字不同顏色（三隻不同顏色的 9）。次序必須正確才合法。</p>
-        <p><b>Twist 特別牌：</b>雙重一隻當作連續兩隻；轉色只用於順子，前後顏色必須不同，可放於順子末端；鏡像須放正中，左右完全對稱，本身 0 分。每組最少 3 隻實體牌。</p>
-        <p><b>破冰：</b>第一次出牌，新組合合計須達 30 分或以上，且不可移動枱面已有的牌。破冰後可拆開枱面組合重新編排 —— 但回合結束時，枱面每個組合必須合法，且不可將枱面的牌取回手牌。</p>
-        <p><b>電腦難度：</b>簡單只識加牌同出自己組合，間中會錯過機會；中等識拆枱面重組；困難拆得更盡，識留百搭，對手就快出完時會出得更進取。開局前由房主選擇。</p>
-        <p><b>回合：</b>每回合 90 秒。出牌後按「確認出牌」；無法或不想出牌則抽牌，輪到下一位。超時將自動抽牌。</p>
-        <p><b>勝負與計分：</b>出完手牌即勝出。結算時普通牌每隻扣 1 分、百搭每隻扣 5 分，不計牌面大小；曾經可以出而未出的普通牌每隻額外扣 2 分；剩 5–8 隻每隻額外扣 1 分，剩 9 隻或以上每隻額外扣 2 分。贏家獲得其他玩家的總扣分。如牌堆抽完仍未有人出完手牌，則以扣分最少者勝出。</p>
+        <p><b>牌組</b><br>
+        普通106隻：數字牌104隻＋百搭2隻<br>
+        Twist112隻：數字牌104隻＋普通、雙重、轉色、鏡像百搭各2隻<br>
+        每位玩家獲派14隻。</p>
+        <p><b>出牌</b><br>
+        同色順子：紅4-5-6<br>
+        同數字不同顏色：三隻不同顏色的9<br>
+        次序正確才合法。</p>
+        <p><b>Twist特別牌</b><br>
+        雙重：當作連續2隻。紅5、雙重、紅8，雙重代表6及7；同數字組合中代表缺少的2種顏色，紅9、藍9、雙重，雙重代表黃9及黑9。<br>
+        轉色：只可用於順子，當作順序中的1個數值並轉換顏色。紅4、紅5、轉色、藍7、藍8，轉色代表6。<br>
+        鏡像：放正中，左右完全對稱，左右各最少2隻，連同鏡像最少5隻實體牌。紅3、紅4、鏡像、紅4、紅3。鏡像沒有數值。<br>
+        一般每組最少3隻實體牌；特別牌不可代替普通百搭或其他特別牌。</p>
+        <p><b>破冰</b><br>
+        第一次出牌須達30分，不可移動枱面的牌。<br>
+        破冰後可拆開枱面組合重新編排；回合結束時每組必須合法，枱面的牌不可取回手牌。</p>
+        <p><b>電腦難度</b><br>
+        簡單：只加牌及出自己的組合<br>
+        中等：會拆開枱面重新編排<br>
+        困難：拆得更徹底，並會保留百搭<br>
+        由房主於開局前選擇。</p>
+        <p><b>回合</b><br>
+        每回合90秒。出牌後按「確認出牌」，不出牌則抽牌；超時自動抽牌。<br>
+        出完手牌即勝利。</p>
       </div>
     </details>
   </section>
@@ -6588,17 +6638,45 @@ function positionEmojiBubbles(){
     var r=anchor.getBoundingClientRect();
     if(!r.width){ b.el.style.display="none"; return; }
     b.el.style.display="";
+    b.el.classList.toggle("lobby", screen.id!=="screen-game");
     var w=b.el.offsetWidth, h=b.el.offsetHeight;
-    /* 貼住個人：氣泡中心對正人名，箭頭掂住玩家列頂邊，
-       唔好浮喺成格中間同個人冇關係 */
+    /* 貼住個人：氣泡中心對正人名。遊戲畫面按名片同牌桌
+       嘅實際相對位置，貼住面向牌桌嗰邊向牌桌放大；
+       大堂維持喺玩家列上面。 */
     var nameEl=screen.querySelector(
       '[data-player-name="'+key+'"]');
     var nr=nameEl ? nameEl.getBoundingClientRect() : r;
     var centreX=nr.width ? nr.left+Math.min(nr.width/2,44)
                          : r.left+r.width/2;
-    var left=centreX-w/2;
+    var dir="up";
+    if(screen.id==="screen-game"){
+      var felt=$("felt").getBoundingClientRect();
+      if(r.right<=felt.left+8) dir="right";
+      else if(r.bottom<=felt.top+8) dir="down";
+      else if(r.left>=felt.right-8) dir="left";
+      else if(r.top>=felt.bottom-8) dir="up";
+      else{
+        var dx=(felt.left+felt.width/2)-(r.left+r.width/2);
+        var dy=(felt.top+felt.height/2)-(r.top+r.height/2);
+        dir=Math.abs(dx)>Math.abs(dy)
+          ? (dx>0 ? "right" : "left")
+          : (dy>0 ? "down" : "up");
+      }
+    }
+    b.el.classList.remove("dir-down","dir-right","dir-left");
+    if(dir!=="up") b.el.classList.add("dir-"+dir);
+    var left, top;
+    if(dir==="down"){
+      left=centreX-w/2; top=r.bottom+8;
+    }else if(dir==="right"){
+      left=r.right+8; top=r.top+r.height/2-h/2;
+    }else if(dir==="left"){
+      left=r.left-w-8; top=r.top+r.height/2-h/2;
+    }else{
+      left=centreX-w/2; top=r.top-h-8;
+    }
     left=Math.max(4, Math.min(left, window.innerWidth-w-4));
-    var top=Math.max(2, r.top-h-4);
+    top=Math.max(2, Math.min(top, window.innerHeight-h-2));
     b.el.style.left=left+"px"; b.el.style.top=top+"px";
   });
 }
