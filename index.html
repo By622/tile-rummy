@@ -322,6 +322,50 @@ window.__peerJsReady=(function(){
   .score-table td:last-child,.score-table th:last-child{text-align:right;}
   .conn-dot{width:10px;height:10px;border-radius:50%;background:var(--good);display:inline-block;}
   .conn-dot.off{background:var(--bad);}
+  /* ---------- 即時表情（聯機房間，淨表情） ---------- */
+  /* 表情掣放頂欄／大堂按鈕列，唔浮喺牌桌上面擋牌 */
+  .btn-emoji{flex:none;width:38px;height:38px;min-height:38px;border-radius:50%;
+    padding:0;font-size:1.2rem;line-height:1;display:grid;place-items:center;
+    text-align:center;background:var(--panel2);border:1.5px solid var(--line);}
+  .btn-emoji>span{display:block;line-height:1;transform:translateY(-2px);}
+  /* 大堂底部兩掣：一行過，唔好俾「開始遊戲（N 人）」分兩行 */
+  #btn-add-bot{white-space:nowrap;padding-left:8px;padding-right:8px;}
+  #btn-start{white-space:nowrap;flex:1.3 1 0;
+    padding-left:8px;padding-right:8px;}
+  #screen-game .actions .btn-emoji{width:auto;height:auto;min-height:0;
+    border-radius:12px;font-size:1.05rem;}
+  #emoji-picker{position:fixed;z-index:47;display:grid;
+    grid-template-columns:repeat(6,44px);gap:4px;padding:10px;
+    background:var(--panel);border:1px solid var(--line);border-radius:18px;
+    box-shadow:0 16px 40px rgba(0,0,0,.35);max-width:calc(100vw - 16px);}
+  .emoji-option{width:44px;height:44px;min-height:44px;padding:0;line-height:1;
+    display:grid;place-items:center;text-align:center;
+    font-size:1.55rem;background:transparent;border-radius:12px;}
+  .emoji-option:hover,.emoji-option:active{background:rgba(201,162,39,.2);
+    transform:scale(1.12);}
+  #emoji-layer{position:fixed;inset:0;z-index:46;pointer-events:none;}
+  .emoji-bubble>span,.emoji-option>span{display:block;line-height:1;
+    transform:translateY(-2px);}
+  .emoji-bubble{position:fixed;font-size:1.9rem;line-height:1.15;padding:5px 12px;
+    background:var(--panel2);border:1.5px solid var(--line);border-radius:999px;
+    box-shadow:0 10px 26px rgba(0,0,0,.32);transform-origin:50% 100%;
+    animation:emojiLife 3.2s ease forwards;white-space:nowrap;}
+  .emoji-bubble::after{content:"";position:absolute;left:50%;bottom:-6px;
+    width:10px;height:10px;background:var(--panel2);z-index:-1;
+    border-right:1.5px solid var(--line);border-bottom:1.5px solid var(--line);
+    transform:translateX(-50%) rotate(45deg);}
+  @media (max-width:560px){
+    /* 手機豎版玩家列貼近畫面頂：氣泡縮細，成個放喺人名上面，
+       唔好俾 clamp 壓落嚟擋住人名 */
+    .emoji-bubble{font-size:1.45rem;padding:3px 9px;}
+  }
+  @keyframes emojiLife{
+    0%{opacity:0;transform:scale(.4) translateY(8px);}
+    12%{opacity:1;transform:scale(1.15) translateY(0);}
+    20%{transform:scale(1);}
+    85%{opacity:1;transform:scale(1) translateY(-4px);}
+    100%{opacity:0;transform:scale(.95) translateY(-10px);}
+  }
   /* ============================================================
      枱面優先佈局：縮減周邊面板，枱面佔最大比例；
      組合之間留足間距，拖放感應範圍同視覺分開（見 JS 磁吸判定）
@@ -408,9 +452,11 @@ window.__peerJsReady=(function(){
   }
   #screen-game .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:9px;}
   #screen-game .actions button{min-width:0;padding:12px 6px;font-size:.96rem;white-space:nowrap;}
-  @media (min-width:900px){ #screen-game .actions{grid-template-columns:repeat(7,1fr);} }
+  @media (min-width:900px){ #screen-game .actions{grid-template-columns:repeat(7,1fr);}
+    #screen-game .actions:has(.btn-emoji:not(.hidden)){grid-template-columns:repeat(8,1fr);} }
   /* 7 個掣：窄屏 4+3 排，確認掣佔兩格填滿第二行，唔留空位 */
-  @media (max-width:899px){ #screen-game #act-confirm{grid-column:span 2;} }
+  @media (max-width:899px){
+    #screen-game .actions:has(.btn-emoji.hidden) #act-confirm{grid-column:span 2;} }
   #screen-game .rack{padding:12px 12px 10px;}
   #screen-game .rack-label{margin-bottom:8px;}
   #screen-game .hand{min-height:66px;}
@@ -632,6 +678,7 @@ window.__peerJsReady=(function(){
     #screen-game .felt{grid-area:felt;min-height:0;padding:12px 13px 13px;}
     #screen-game .hand-bar{grid-area:hand;margin-top:0;min-width:0;}
     #screen-game .actions{grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:7px;}
+    #screen-game .actions:has(.btn-emoji:not(.hidden)){grid-template-columns:repeat(8,1fr);}
     #screen-game #act-confirm{grid-column:auto;}
     #screen-game .actions button{padding:9px 3px;min-height:38px;font-size:.92rem;}
     #screen-game .rack{padding:8px 10px 7px;}
@@ -679,7 +726,7 @@ window.__peerJsReady=(function(){
         <div class="tile joker"><span class="joker-circle"></span><span class="jlabel">百搭</span></div>
         <div class="tile c-o">9</div><div class="tile c-k">10</div>
       </div>
-      <h1>Tile-Rummy<span class="version-badge">b0.7.1</span></h1>
+      <h1>Tile-Rummy<span class="version-badge">b0.7.2</span></h1>
     </div>
 
     <div class="lobby-grid">
@@ -812,6 +859,7 @@ window.__peerJsReady=(function(){
         <button class="btn-ghost" id="act-undo">還原回合</button>
         <button class="btn-gold" id="act-draw">抽牌</button>
         <button class="btn-primary" id="act-confirm">確認出牌</button>
+        <button type="button" class="btn-ghost btn-emoji hidden" aria-label="表情" aria-haspopup="true" aria-expanded="false"><span aria-hidden="true">😀</span></button>
       </div>
       <div class="rack">
         <div class="rack-label"><span id="rack-label">手牌</span></div>
@@ -822,6 +870,8 @@ window.__peerJsReady=(function(){
   </section>
 </div>
 
+<div id="emoji-picker" class="hidden" role="menu" aria-label="表情"></div>
+<div id="emoji-layer" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status"></div>
 <div id="overlay-root"></div>
 
@@ -4315,6 +4365,8 @@ function hostOnData(conn, data){
   } else if(data.t==="draw"){
     var r2=hostApplyDraw(p);
     if(!r2.ok){ try{ conn.send({t:"reject", msg:r2.error}); }catch(e){} }
+  } else if(data.t==="emoji"){
+    handleEmojiFrom(p, data.emoji);
   } else if(data.t==="leave"){
     hostOnGuestGone(conn, true);
   }
@@ -4517,6 +4569,7 @@ function guestOnData(data){
   if(data.t==="welcome"){ me.name=data.name; }
   else if(data.t==="view"){ onView(data.view); }
   else if(data.t==="draft"){ applyDraftLocal(data.draft||null); }
+  else if(data.t==="emoji"){ receiveEmoji(data.fromIdx, data.emoji); }
   else if(data.t==="error"){ homeStatus(data.msg, true); toast(data.msg); leaveRoom(true); }
   else if(data.t==="reject"){ playSound("invalid"); toast(data.msg); }
   else if(data.t==="ended"){ showEnded(data.msg||"房主已離開，本局結束。"); }
@@ -4554,6 +4607,7 @@ function showEnded(msg){
     '</div></div>';
 }
 function leaveRoom(silent){
+  hideEmojiUi();
   netAttemptSeq++; /* 取消進行中嘅開房／入房重試 */
   setNetBusy(false);
   if(me.role==="host" && host && !host.solo){
@@ -4794,10 +4848,12 @@ function renderRoom(view){
   $("room-count").textContent="（"+view.players.length+" / 4）";
   var isHost = me.role==="host";
   $("room-players").innerHTML=view.players.map(function(p,i){
-    return '<div class="player-row"><div class="avatar" style="background:'+AVATAR_COLORS[i%4]+'">'
-      +esc(p.name.charAt(0))+'</div><span class="player-name">'+esc(p.name)+'</span>'+playerTags(p,i,view)
+    return '<div class="player-row" data-player-idx="'+i+'"><div class="avatar" style="background:'+AVATAR_COLORS[i%4]+'">'
+      +esc(p.name.charAt(0))+'</div><span class="player-name" data-player-name="'+i+'">'+esc(p.name)+'</span>'+playerTags(p,i,view)
       +(p.score?'<span class="tag grey">'+p.score+' 分</span>':"")
       +'<span class="spacer"></span>'
+      +(i===view.myIdx && !view.solo
+        ? '<button type="button" class="btn-emoji" aria-label="表情" aria-haspopup="true" aria-expanded="false"><span aria-hidden="true">😀</span></button>' : "")
       +(isHost && p.isBot ? '<button class="btn-ghost btn-small" data-remove-bot="'+i+'">移除</button>' : "")
       +'</div>';
   }).join("");
@@ -4810,6 +4866,7 @@ function renderRoom(view){
   } else {
     $("room-wait").textContent="等待房主開始遊戲…";
   }
+  updateEmojiUi(); positionEmojiBubbles();
 }
 function workStats(){
   if(!work) return null;
@@ -5220,8 +5277,8 @@ function renderGame(view){
     && view.draft.turnCounter===view.turnCounter
     && view.draft.playerIdx===view.turnIdx;
   $("players").innerHTML=view.players.map(function(p,i){
-    return '<div class="pchip'+(view.phase==="playing"&&view.turnIdx===i?" turn":"")+'">'
-      +'<div class="pname"><span class="conn-dot'+(p.connected?"":" off")+'"></span>'
+    return '<div class="pchip'+(view.phase==="playing"&&view.turnIdx===i?" turn":"")+'" data-player-idx="'+i+'">'
+      +'<div class="pname" data-player-name="'+i+'"><span class="conn-dot'+(p.connected?"":" off")+'"></span>'
       +esc(p.name)+playerTags(p,i,view)
       +(draftActive&&i===view.turnIdx ? '<span class="tag acting-tag">操作中</span>'
         : p.melded?'<span class="tag melded-tag">已破冰</span>':'<span class="tag grey melded-tag">未破冰</span>')
@@ -5371,6 +5428,7 @@ function renderGame(view){
   animateTiles(beforeRects, mode);
   /* 重繪唔可以整唔見拖緊嘅牌：還原鬼影、來源牌狀態同落點預覽 */
   restoreDragAfterRender();
+  updateEmojiUi(); positionEmojiBubbles();
 }
 function updateTimer(){
   var view=me.view;
@@ -6379,6 +6437,184 @@ function onPointerCancel(e){
   }
 }
 
+
+/* ================================================================
+   即時表情（聯機房間）：淨表情、唔要文字、唔加預設短句。
+   經現有連線（直連／免費公共中繼）傳，房主驗證白名單同
+   約 2 秒冷卻先廣播俾全房；氣泡彈喺發送者個名上面，
+   幾秒消失。單機模式冇真人對手，唔顯示表情掣。
+   ================================================================ */
+/* EMOJI-MODULE-START */
+var EMOJIS=["😀","😂","😅","😎","🤔","😮","😱","😭","😡","🥳",
+  "👍","👏","🙏","💪","🔥","🎉","👀","🫡"];
+var EMOJI_COOLDOWN_MS=2000, EMOJI_SHOW_MS=3200;
+var emojiLastSentAt=0, emojiCooldownTimer=null, emojiActiveBtn=null;
+function emojiButtons(){
+  return Array.prototype.slice.call(
+    document.querySelectorAll(".btn-emoji"));
+}
+var emojiBubbles={}, emojiLastShownAt={};
+function isValidEmoji(emoji){ return EMOJIS.indexOf(emoji)>=0; }
+function emojiEnabled(){
+  return !!(me.view && !me.view.solo
+    && (me.view.phase==="lobby" || me.view.phase==="playing"));
+}
+function updateEmojiUi(){
+  var picker=$("emoji-picker");
+  if(!picker) return;
+  var on=emojiEnabled()
+    && $("screen-home").classList.contains("hidden");
+  emojiButtons().forEach(function(btn){
+    btn.classList.toggle("hidden", !on);
+    btn.disabled=Date.now()-emojiLastSentAt<EMOJI_COOLDOWN_MS;
+    if(!on) btn.setAttribute("aria-expanded","false");
+  });
+  if(!on) picker.classList.add("hidden");
+  else if(!picker.classList.contains("hidden"))
+    positionEmojiPicker();
+}
+function positionEmojiPicker(){
+  var btn=emojiActiveBtn, picker=$("emoji-picker");
+  if(!btn || !picker || picker.classList.contains("hidden")) return;
+  var br=btn.getBoundingClientRect();
+  var w=picker.offsetWidth, h=picker.offsetHeight;
+  var left=Math.max(8, Math.min(br.right-w, window.innerWidth-w-8));
+  var top=br.top-h-8;
+  if(top<8) top=Math.min(br.bottom+8, window.innerHeight-h-8);
+  picker.style.left=left+"px"; picker.style.top=Math.max(8,top)+"px";
+}
+function toggleEmojiPicker(force, btn){
+  var picker=$("emoji-picker");
+  if(!picker) return;
+  if(btn) emojiActiveBtn=btn;
+  var open=typeof force==="boolean" ? force
+    : picker.classList.contains("hidden");
+  if(open && !emojiEnabled()) open=false;
+  picker.classList.toggle("hidden", !open);
+  emojiButtons().forEach(function(b){
+    b.setAttribute("aria-expanded",
+      open && b===emojiActiveBtn ? "true" : "false");
+  });
+  if(open) positionEmojiPicker();
+}
+function buildEmojiPicker(){
+  var picker=$("emoji-picker");
+  if(!picker) return;
+  picker.innerHTML=EMOJIS.map(function(emoji){
+    return '<button type="button" class="emoji-option" role="menuitem"'
+      +' data-emoji="'+emoji+'" aria-label="'+emoji+'">'
+      +'<span aria-hidden="true">'+emoji+'</span></button>';
+  }).join("");
+  picker.addEventListener("click", function(e){
+    var opt=e.target.closest ? e.target.closest("[data-emoji]") : null;
+    if(opt) sendEmoji(opt.getAttribute("data-emoji"));
+  });
+}
+function sendEmoji(emoji){
+  if(!isValidEmoji(emoji) || !emojiEnabled()) return;
+  var now=Date.now();
+  if(now-emojiLastSentAt<EMOJI_COOLDOWN_MS) return;
+  emojiLastSentAt=now;
+  toggleEmojiPicker(false);
+  updateEmojiUi();
+  clearTimeout(emojiCooldownTimer);
+  emojiCooldownTimer=setTimeout(updateEmojiUi, EMOJI_COOLDOWN_MS+30);
+  if(me.role==="host" && host){
+    handleEmojiFrom(host.players[me.view.myIdx], emoji);
+  } else if(me.conn){
+    showEmoji(me.view.myIdx, emoji);
+    try{ me.conn.send({t:"emoji", emoji:emoji}); }catch(e){}
+  }
+}
+/* 房主把關：白名單＋每位玩家約 2 秒冷卻，改過嘅客戶端
+   都唔可以洗版或者傳任意文字入嚟。 */
+function handleEmojiFrom(player, emoji){
+  if(!host || host.solo || !player || player.isBot
+     || (host.phase!=="lobby" && host.phase!=="playing")
+     || !isValidEmoji(emoji)) return;
+  var now=Date.now();
+  if(player.lastEmojiAt && now-player.lastEmojiAt<EMOJI_COOLDOWN_MS)
+    return;
+  player.lastEmojiAt=now;
+  var idx=host.players.indexOf(player);
+  if(idx<0) return;
+  showEmoji(idx, emoji);
+  host.players.forEach(function(p){
+    if(p===player || p.isBot || p.isHost) return;
+    if(p.conn && p.connected){
+      try{ p.conn.send({t:"emoji", fromIdx:idx, emoji:emoji}); }
+      catch(e){}
+    }
+  });
+}
+function receiveEmoji(fromIdx, emoji){
+  var idx=Math.floor(Number(fromIdx));
+  if(!(idx>=0 && idx<4) || !isValidEmoji(emoji)) return;
+  if(!emojiEnabled()) return;
+  if(me.view && idx===me.view.myIdx) return;
+  var now=Date.now();
+  if(emojiLastShownAt[idx] && now-emojiLastShownAt[idx]<900) return;
+  emojiLastShownAt[idx]=now;
+  showEmoji(idx, emoji);
+}
+function showEmoji(idx, emoji){
+  idx=Math.floor(Number(idx));
+  if(!(idx>=0 && idx<4) || !isValidEmoji(emoji)) return;
+  removeEmojiBubble(idx);
+  var el=document.createElement("div");
+  el.className="emoji-bubble";
+  el.innerHTML='<span aria-hidden="true">'+emoji+'</span>';
+  $("emoji-layer").appendChild(el);
+  emojiBubbles[idx]={el:el, timer:setTimeout(function(){
+    removeEmojiBubble(idx);
+  }, EMOJI_SHOW_MS+60)};
+  positionEmojiBubbles();
+}
+function removeEmojiBubble(idx){
+  var b=emojiBubbles[idx];
+  if(!b) return;
+  clearTimeout(b.timer);
+  if(b.el && b.el.parentNode) b.el.parentNode.removeChild(b.el);
+  delete emojiBubbles[idx];
+}
+function positionEmojiBubbles(){
+  var screen=!$("screen-game").classList.contains("hidden")
+    ? $("screen-game") : $("screen-room");
+  Object.keys(emojiBubbles).forEach(function(key){
+    var b=emojiBubbles[key];
+    var anchor=screen.querySelector(
+      '[data-player-idx="'+key+'"]');
+    if(!anchor){ b.el.style.display="none"; return; }
+    var r=anchor.getBoundingClientRect();
+    if(!r.width){ b.el.style.display="none"; return; }
+    b.el.style.display="";
+    var w=b.el.offsetWidth, h=b.el.offsetHeight;
+    /* 貼住個人：氣泡中心對正人名，箭頭掂住玩家列頂邊，
+       唔好浮喺成格中間同個人冇關係 */
+    var nameEl=screen.querySelector(
+      '[data-player-name="'+key+'"]');
+    var nr=nameEl ? nameEl.getBoundingClientRect() : r;
+    var centreX=nr.width ? nr.left+Math.min(nr.width/2,44)
+                         : r.left+r.width/2;
+    var left=centreX-w/2;
+    left=Math.max(4, Math.min(left, window.innerWidth-w-4));
+    var top=Math.max(2, r.top-h-4);
+    b.el.style.left=left+"px"; b.el.style.top=top+"px";
+  });
+}
+function hideEmojiUi(){
+  var picker=$("emoji-picker");
+  emojiButtons().forEach(function(btn){
+    btn.classList.add("hidden");
+    btn.setAttribute("aria-expanded","false");
+  });
+  if(picker) picker.classList.add("hidden");
+  Object.keys(emojiBubbles).forEach(function(key){
+    removeEmojiBubble(key);
+  });
+}
+/* EMOJI-MODULE-END */
+
 /* ---------- 事件綁定 ---------- */
 function bindEvents(){
   /* 第一次互動解鎖音效；若解鎖嗰陣已經係自己回合，補響一次 */
@@ -6391,6 +6627,23 @@ function bindEvents(){
   document.addEventListener("pointerdown", unlockOnce);
   document.addEventListener("keydown", unlockOnce);
   updateSoundBtn();
+  buildEmojiPicker();
+  document.addEventListener("click", function(e){
+    var btn=e.target.closest ? e.target.closest(".btn-emoji") : null;
+    if(btn) toggleEmojiPicker(undefined, btn);
+  });
+  document.addEventListener("pointerdown", function(e){
+    if($("emoji-picker").classList.contains("hidden")) return;
+    if(e.target.closest
+       && e.target.closest("#emoji-picker, .btn-emoji")) return;
+    toggleEmojiPicker(false);
+  });
+  document.addEventListener("scroll", function(){
+    positionEmojiBubbles();
+  }, true);
+  window.addEventListener("resize", function(){
+    positionEmojiPicker(); positionEmojiBubbles();
+  });
   $("btn-sound").onclick=function(){
     soundOn=!soundOn;
     try{
@@ -6554,6 +6807,9 @@ function bindEvents(){
   window.addEventListener("pointercancel", onPointerCancel);
   document.addEventListener("keydown", function(e){
     if(e.key!=="Escape") return;
+    if(!$("emoji-picker").classList.contains("hidden")){
+      toggleEmojiPicker(false); return;
+    }
     if(drag && drag.active) endDrag(true);
     else if(me.view && me.view.phase==="playing"){
       if(drag) clearTimeout(drag.longTimer);
