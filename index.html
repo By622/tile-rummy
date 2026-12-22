@@ -759,7 +759,7 @@ window.__peerJsReady=(function(){
         <div class="tile joker"><span class="joker-circle"></span><span class="jlabel">百搭</span></div>
         <div class="tile c-o">9</div><div class="tile c-k">10</div>
       </div>
-      <h1>Tile-Rummy<span class="version-badge">b0.7.4</span></h1>
+      <h1>Tile-Rummy<span class="version-badge">b0.7.5</span></h1>
     </div>
 
     <div class="lobby-grid">
@@ -3845,6 +3845,96 @@ function playSound(name){
     return true;
   }catch(e){ return false; }
 }
+/* 即時表情音效：每個表情一個卡通式合成短音，唔外連音檔；
+   send 同收到嘅人都響一次，跟現有音效開關。 */
+function playEmojiSound(emoji){
+  if(!soundOn || !audioCtx) return false;
+  try{
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    switch(emoji){
+      case "😀":
+        soundTone(659.3,0,0.12,"triangle",0.13);
+        soundTone(880,0.10,0.20,"triangle",0.14);
+        break;
+      case "😂":
+        [1046.5,880,1046.5,783.99].forEach(function(f,i){
+          soundTone(f,i*0.075,0.085,"sine",0.10,f*0.82);
+        });
+        break;
+      case "😅":
+        soundTone(587.3,0,0.18,"sine",0.10,440);
+        soundTone(493.9,0.17,0.16,"sine",0.09,587.3);
+        break;
+      case "😎":
+        soundTone(196,0,0.24,"sawtooth",0.045,146.8);
+        soundTone(293.7,0.17,0.20,"triangle",0.11);
+        break;
+      case "🤔":
+        soundTone(392,0,0.18,"sine",0.10);
+        soundTone(440,0.18,0.30,"sine",0.10,587.3);
+        break;
+      case "😮":
+        soundTone(440,0,0.30,"triangle",0.12,880);
+        break;
+      case "😱":
+        soundTone(1568,0,0.34,"sawtooth",0.040,783.99);
+        break;
+      case "😭":
+        soundTone(587.3,0,0.24,"sine",0.10,440);
+        soundTone(523.3,0.25,0.28,"sine",0.10,392);
+        break;
+      case "😡":
+        soundTone(98,0,0.38,"square",0.055,82.4);
+        soundTone(104,0.05,0.32,"square",0.035,87.3);
+        break;
+      case "🥳":
+        soundNoise(0,0.10,0.07,1000,2600);
+        [523.3,659.3,783.99,1046.5].forEach(function(f,i){
+          soundTone(f,0.03+i*0.075,0.22,"triangle",0.12);
+        });
+        break;
+      case "👍":
+        soundTone(523.3,0,0.12,"triangle",0.12);
+        soundTone(783.99,0.11,0.22,"triangle",0.13);
+        break;
+      case "👏":
+        [0,0.13,0.26].forEach(function(delay){
+          soundNoise(delay,0.075,0.13,1900,900);
+        });
+        break;
+      case "🙏":
+        soundTone(880,0,0.48,"sine",0.085);
+        soundTone(1318.5,0.02,0.38,"sine",0.035);
+        break;
+      case "💪":
+        soundTone(98,0,0.30,"triangle",0.18,196);
+        soundNoise(0,0.08,0.06,500,180);
+        break;
+      case "🔥":
+        soundNoise(0,0.55,0.085,500,2600);
+        soundNoise(0.16,0.08,0.045,2400,1200);
+        soundNoise(0.32,0.07,0.04,2800,1400);
+        break;
+      case "🎉":
+        soundNoise(0,0.20,0.13,900,2800);
+        [783.99,987.8,1174.7,1568].forEach(function(f,i){
+          soundTone(f,0.05+i*0.07,0.24,"triangle",0.11);
+        });
+        break;
+      case "👀":
+        soundTone(1174.7,0,0.07,"sine",0.09);
+        soundTone(1174.7,0.14,0.07,"sine",0.09);
+        break;
+      case "🫡":
+        soundTone(392,0,0.14,"triangle",0.12);
+        soundTone(523.3,0.13,0.14,"triangle",0.12);
+        soundTone(783.99,0.26,0.30,"triangle",0.13);
+        break;
+      default: return false;
+    }
+    return true;
+  }catch(e){ return false; }
+}
 /* 到自己回合只響一次：同一 turnCounter 重複收到 view 唔再響 */
 function myTurnSoundKey(view){
   return (view && view.phase==="playing" && view.turnIdx===view.myIdx)
@@ -6619,6 +6709,7 @@ function showEmoji(idx, emoji){
     removeEmojiBubble(idx);
   }, EMOJI_SHOW_MS+60)};
   positionEmojiBubbles();
+  playEmojiSound(emoji);
 }
 function removeEmojiBubble(idx){
   var b=emojiBubbles[idx];
