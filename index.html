@@ -144,7 +144,7 @@ window.__peerJsReady=(function(){
     border-radius:14px;padding:12px 16px;font-weight:700;}
   .avatar{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
     color:#fff;font-weight:900;font-size:1.05rem;}
-  .player-name{white-space:nowrap;}
+  .player-name{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;}
   .player-row button{flex:none;white-space:nowrap;}
   .tag{font-size:.78rem;font-weight:900;padding:3px 9px;border-radius:999px;white-space:nowrap;flex:none;background:rgba(201,162,39,.2);
     color:#8a6d10;border:1px solid rgba(201,162,39,.5);}
@@ -743,6 +743,32 @@ window.__peerJsReady=(function(){
     #screen-game .rack-label{display:none;}
     #hand{grid-template-columns:repeat(var(--cols,9),minmax(0,34px));gap:6px 4px;}
   }
+
+  /* 四人手機：2x2，人名第一行完整顯示，太長橫向移動；牌數分數第二行細字 */
+  .pname-text{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;}
+  .pname-scroll{display:inline-block;white-space:nowrap;}
+  .pname-scroll.marquee{animation:pname-marquee var(--marquee-duration,6s) ease-in-out infinite alternate;}
+  @keyframes pname-marquee{0%,18%{transform:translateX(0);}82%,100%{transform:translateX(calc(-1 * var(--marquee-shift,0px)));}}
+  @media (max-width:560px){
+    #screen-game .players[data-count="4"]{grid-template-columns:repeat(4,1fr);gap:3px;margin-bottom:3px;}
+    #screen-game .players[data-count="4"] .pchip{display:block;padding:3px 7px;border-radius:10px;}
+    #screen-game .players[data-count="4"] .pname{font-size:.78rem;gap:2px;line-height:1.15;}
+    #screen-game .players[data-count="4"] .pmeta{font-size:.55rem;margin-top:0;line-height:1.1;}
+    #screen-game .players[data-count="4"] .conn-dot,
+    #screen-game .players[data-count="4"] .melded-tag,
+    #screen-game .players[data-count="4"] .tag{display:none;}
+  }
+
+  #screen-game .pmeta{display:flex;justify-content:space-between;gap:8px;}
+  @media (max-width:560px){
+    #screen-game .game-top{margin-bottom:3px;}
+    #screen-game .players{gap:3px;margin-bottom:3px;}
+    #screen-game .pchip{padding:2px 6px;}
+    #screen-game .pchip .pname{line-height:1.15;}
+    #screen-game .pchip .pmeta{font-size:.58rem;line-height:1.1;margin-top:0;}
+    #screen-game .turn-banner{padding:4px 8px;margin-bottom:3px;line-height:1.15;}
+    #screen-game .last-play{margin-bottom:3px;line-height:1.15;}
+  }
   @media (prefers-reduced-motion: reduce){ *{transition:none !important;animation:none !important;} }
 </style>
 </head>
@@ -757,7 +783,7 @@ window.__peerJsReady=(function(){
         <div class="tile joker"><span class="joker-circle"></span><span class="jlabel">百搭</span></div>
         <div class="tile c-o">9</div><div class="tile c-k">10</div>
       </div>
-      <h1>Tile-Rummy<span class="version-badge">b0.7.8</span></h1>
+      <h1>Tile-Rummy<span class="version-badge">b0.7.9</span></h1>
     </div>
 
     <div class="lobby-grid">
@@ -886,6 +912,7 @@ window.__peerJsReady=(function(){
       <span class="roomtag" id="game-roomtag"></span>
       <span class="decktag" id="game-decktag"></span>
       <span class="spacer"></span>
+      <button class="btn-ghost btn-small hidden" id="btn-fullscreen" aria-label="全屏" title="全屏">⛶</button>
       <button class="btn-ghost btn-small" id="btn-sound" aria-pressed="true">音效開</button>
       <button class="btn-ghost btn-small" id="btn-help">規則</button>
       <button class="btn-ghost btn-small" id="btn-leave-game">離開</button>
@@ -3828,6 +3855,8 @@ var audioCtx=null, audioMaster=null, lastSoundAt={};
 var lastTurnSoundKey="", lastFinishSoundKey="";
 function unlockAudio(){
   try{
+    /* iOS：將 WebAudio 切去媒體播放通道，靜音掣唔再 mute 遊戲音效 */
+    if(navigator.audioSession) navigator.audioSession.type="playback";
     if(!audioCtx){
       var AC=window.AudioContext||window.webkitAudioContext;
       if(!AC) return false;
@@ -3836,7 +3865,7 @@ function unlockAudio(){
       audioMaster.gain.value=0.9;
       audioMaster.connect(audioCtx.destination);
     }
-    if(audioCtx.state==="suspended") audioCtx.resume();
+    if(audioCtx.state!=="running"){ var rp=audioCtx.resume(); if(rp&&rp.catch) rp.catch(function(){}); }
     return true;
   }catch(e){ return false; }
 }
@@ -3879,7 +3908,7 @@ function playSound(name){
     return true;
   lastSoundAt[name]=now;
   try{
-    if(audioCtx.state==="suspended") audioCtx.resume();
+    if(audioCtx.state!=="running"){ var rp=audioCtx.resume(); if(rp&&rp.catch) rp.catch(function(){}); }
     switch(name){
       case "myTurn": /* 三音上行，最清楚嗰個 */
         soundTone(880,0,0.16,"triangle",0.20);
@@ -3930,7 +3959,7 @@ function playSound(name){
 function playEmojiSound(emoji){
   if(!soundOn || !audioCtx) return false;
   try{
-    if(audioCtx.state==="suspended") audioCtx.resume();
+    if(audioCtx.state!=="running"){ var rp=audioCtx.resume(); if(rp&&rp.catch) rp.catch(function(){}); }
     switch(emoji){
       case "😀":
         soundTone(659.3,0,0.12,"triangle",0.13);
@@ -5112,7 +5141,7 @@ function renderRoom(view){
   var isHost = me.role==="host";
   $("room-players").innerHTML=view.players.map(function(p,i){
     return '<div class="player-row" data-player-idx="'+i+'"><div class="avatar" style="background:'+AVATAR_COLORS[i%4]+'">'
-      +esc(p.name.charAt(0))+'</div><span class="player-name" data-player-name="'+i+'">'+esc(p.name)+'</span>'+playerTags(p,i,view)
+      +esc(p.name.charAt(0))+'</div><span class="player-name pname-text" data-player-name="'+i+'"><span class="pname-scroll">'+esc(p.name)+'</span></span>'+playerTags(p,i,view)
       +(p.score?'<span class="tag grey">'+p.score+' 分</span>':"")
       +'<span class="spacer"></span>'
       +(i===view.myIdx && !view.solo
@@ -5120,6 +5149,17 @@ function renderRoom(view){
       +(isHost && p.isBot ? '<button class="btn-ghost btn-small" data-remove-bot="'+i+'">移除</button>' : "")
       +'</div>';
   }).join("");
+  requestAnimationFrame(function(){
+    document.querySelectorAll("#room-players .pname-text").forEach(function(box){
+      var inner=box.querySelector(".pname-scroll"); if(!inner) return;
+      var shift=inner.scrollWidth-box.clientWidth;
+      if(shift>2){
+        inner.style.setProperty("--marquee-shift",shift+"px");
+        inner.style.setProperty("--marquee-duration",Math.max(4,shift/18+3)+"s");
+        inner.classList.add("marquee");
+      }
+    });
+  });
   $("room-host-btns").classList.toggle("hidden", !isHost);
   if(isHost){
     $("btn-add-bot").disabled = view.players.length>=4;
@@ -5542,11 +5582,21 @@ function renderGame(view){
   $("players").innerHTML=view.players.map(function(p,i){
     return '<div class="pchip'+(view.phase==="playing"&&view.turnIdx===i?" turn":"")+'" data-player-idx="'+i+'">'
       +'<div class="pname" data-player-name="'+i+'"><span class="conn-dot'+(p.connected?"":" off")+'"></span>'
-      +esc(p.name)+playerTags(p,i,view)
-      +(draftActive&&i===view.turnIdx ? '<span class="tag acting-tag">操作中</span>'
-        : p.melded?'<span class="tag melded-tag">已破冰</span>':'<span class="tag grey melded-tag">未破冰</span>')
-      +'</div><div class="pmeta">'+p.count+' 隻 · '+p.score+' 分</div></div>';
+      + '<span class="pname-text"><span class="pname-scroll">'+esc(p.name)+'</span></span>'+playerTags(p,i,view)
+      +(p.melded?'<span class="tag melded-tag">已破冰</span>':'<span class="tag grey melded-tag">未破冰</span>')
+      +'</div><div class="pmeta"><span>'+p.count+'隻</span><span>'+p.score+'分</span></div></div>';
   }).join("");
+  requestAnimationFrame(function(){
+    document.querySelectorAll(".pname-text").forEach(function(box){
+      var inner=box.querySelector(".pname-scroll"); if(!inner) return;
+      var shift=inner.scrollWidth-box.clientWidth;
+      if(shift>2){
+        inner.style.setProperty("--marquee-shift",shift+"px");
+        inner.style.setProperty("--marquee-duration",Math.max(4,shift/18+3)+"s");
+        inner.classList.add("marquee");
+      }
+    });
+  });
 
   var turnPlayer=view.players[view.turnIdx];
   $("turn-text").textContent = view.phase==="finished" ? "本局結束"
@@ -6974,6 +7024,35 @@ function bindEvents(){
   window.addEventListener("resize", function(){
     positionEmojiPicker(); positionEmojiBubbles();
   });
+  (function(){
+    var fsBtn=$("btn-fullscreen"); if(!fsBtn) return;
+    var root=document.documentElement;
+    var canFs=location.hostname==="by622.github.io"&&!!(root.requestFullscreen||root.webkitRequestFullscreen);
+    if(!canFs) return;
+    fsBtn.classList.remove("hidden");
+    function fsElement(){ return document.fullscreenElement||document.webkitFullscreenElement||null; }
+    function updateFsBtn(){
+      var on=!!fsElement();
+      fsBtn.textContent=on?"⛶":"⛶";
+      fsBtn.setAttribute("aria-label",on?"退出全屏":"全屏");
+      fsBtn.title=on?"退出全屏":"全屏";
+      setTimeout(function(){ window.dispatchEvent(new Event("resize")); },60);
+    }
+    fsBtn.onclick=function(){
+      try{
+        if(fsElement()){
+          var exit=document.exitFullscreen||document.webkitExitFullscreen;
+          if(exit) exit.call(document);
+        }else if(root.requestFullscreen){
+          var pr=root.requestFullscreen(); if(pr&&pr.catch) pr.catch(function(){});
+        }else if(root.webkitRequestFullscreen){
+          root.webkitRequestFullscreen();
+        }
+      }catch(e){}
+    };
+    document.addEventListener("fullscreenchange",updateFsBtn);
+    document.addEventListener("webkitfullscreenchange",updateFsBtn);
+  })();
   $("btn-sound").onclick=function(){
     soundOn=!soundOn;
     try{
