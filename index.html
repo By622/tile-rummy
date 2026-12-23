@@ -8,7 +8,7 @@
 <title>Tile-Rummy</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@700&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 <script>
 /* PeerJS 連線元件：三個 CDN 逐個試，邊個載到用邊個；
    唔好俾單一 CDN 慢／被攔截就成頁開唔到房。 */
@@ -98,7 +98,7 @@ window.__peerJsReady=(function(){
   @media (prefers-color-scheme: dark){ .version-badge{color:var(--gold2);} }
   .hero p{color:var(--muted);margin:10px auto 0;max-width:560px;line-height:1.65;}
   .fan{display:flex;justify-content:center;gap:6px;margin:22px 0 6px;perspective:600px;}
-  .fan .tile{width:52px;height:71.5px;font-size:1.7rem;}
+  .fan .tile{width:52px;height:71.5px;font-size:1.96rem;}
   .fan .tile:nth-child(1){transform:rotate(-9deg) translateY(6px);}
   .fan .tile:nth-child(2){transform:rotate(-4deg);}
   .fan .tile:nth-child(3){transform:translateY(-5px);}
@@ -216,9 +216,12 @@ window.__peerJsReady=(function(){
     background:linear-gradient(180deg,#fffdf4,#f1ead6);
     box-shadow:0 3px 0 #cfc4a4, 0 6px 12px rgba(0,0,0,.28);
     display:flex;flex-direction:column;align-items:center;justify-content:center;
-    font-weight:900;font-size:1.45rem;line-height:1;user-select:none;-webkit-user-select:none;
+    font-weight:900;font-size:1.90rem;line-height:1;user-select:none;-webkit-user-select:none;
     border:1px solid #ddd2b2;transition:transform .12s ease, box-shadow .12s ease;
   }
+  /* 牌面數字：窄身粗體再拉高18%，牌形同中文介面不變 */
+  .tnum{display:block;font-family:"Barlow Semi Condensed","Arial Narrow",sans-serif;
+    font-weight:700;letter-spacing:-.02em;transform:scaleY(1.18);}
   .tile.c-r{color:var(--red);} .tile.c-b{color:var(--blue);}
   .tile.c-o{color:var(--orange);} .tile.c-k{color:var(--black);}
   .tile.joker{color:var(--joker);font-size:1.5rem;}
@@ -270,7 +273,7 @@ window.__peerJsReady=(function(){
   .last-play{display:flex;align-items:center;gap:7px;flex-wrap:wrap;background:rgba(201,162,39,.16);
     border:1.5px solid rgba(201,162,39,.55);border-radius:14px;padding:8px 12px;margin-bottom:12px;font-weight:800;}
   .mini-tile{display:inline-flex;align-items:center;justify-content:center;width:26px;height:35.75px;border-radius:5px;
-    background:linear-gradient(180deg,#fffdf4,#f1ead6);font-weight:900;box-shadow:0 2px 0 #cfc4a4;font-size:1rem;}
+    background:linear-gradient(180deg,#fffdf4,#f1ead6);font-weight:900;box-shadow:0 2px 0 #cfc4a4;font-size:1.29rem;}
   .mini-tile.c-r{color:var(--red);} .mini-tile.c-b{color:var(--blue);}
   .mini-tile.c-o{color:var(--orange);} .mini-tile.c-k{color:var(--black);}
   .mini-tile.joker{color:var(--joker);}
@@ -287,11 +290,11 @@ window.__peerJsReady=(function(){
     border:2px solid var(--gold);color:#4a3a05;}
   .turn-banner.my-turn .timer-wrap{background:rgba(74,58,5,.18);}
   #btn-sound[aria-pressed="false"]{opacity:.55;}
-  .tile.small{width:40px;height:55px;font-size:1.28rem;}
+  .tile.small{width:40px;height:55px;font-size:1.67rem;}
   @media (max-width:560px){
-    .tile{width:41px;height:56.375px;font-size:1.26rem;border-radius:8px;}
-    .tile.small{width:35px;height:48.125px;font-size:1.1rem;}
-    .fan .tile{width:46px;height:63.25px;font-size:1.5rem;}
+    .tile{width:41px;height:56.375px;font-size:1.63rem;border-radius:8px;}
+    .tile.small{width:35px;height:48.125px;font-size:1.43rem;}
+    .fan .tile{width:46px;height:63.25px;font-size:1.73rem;}
     .felt{padding:16px 10px 18px;border-width:4px;}
     .meld{gap:2px;padding:5px;}
   }
@@ -355,42 +358,30 @@ window.__peerJsReady=(function(){
     background:var(--panel2);border:2px solid var(--line);border-radius:999px;
     box-shadow:0 10px 26px rgba(0,0,0,.32);transform-origin:50% 100%;
     animation:emojiLife 3.2s ease forwards;white-space:nowrap;}
-  /* 箭頭用兩層三角形：外層邊框色、內層氣泡底色伸入氣泡，
-     覆蓋接駁位嘅橢圓邊框，令箭頭同橢圓連成同一個形狀，
-     中間唔留分隔線或者空隙；表情喺箭頭上面，唔會俾遮住 */
-  .emoji-bubble::before,.emoji-bubble::after{content:"";position:absolute;
-    width:0;height:0;z-index:0;}
-  .emoji-bubble::after{left:50%;bottom:-10px;transform:translateX(-50%);
-    border-left:7px solid transparent;border-right:7px solid transparent;
-    border-top:8px solid var(--line);}
-  .emoji-bubble::before{left:50%;bottom:-6px;transform:translateX(-50%);
-    border-left:6px solid transparent;border-right:6px solid transparent;
-    border-top:7px solid var(--panel2);}
+  /* 箭頭用旋轉正方形：一半伸入氣泡覆蓋接駁位邊框，
+     同氣泡同一塊白色填充，唔會喺接駁位兩邊缺白色；
+     邊框只留外露兩邊，表情喺箭頭上面，唔會俾遮住 */
+  .emoji-bubble::before{content:"";position:absolute;z-index:0;
+    width:12px;height:12px;background:var(--panel2);
+    left:50%;bottom:-8px;margin-left:-6px;
+    transform:rotate(45deg);
+    border-right:2px solid var(--line);border-bottom:2px solid var(--line);}
   /* 氣泡貼住名片面向牌桌嗰邊，錨點留喺名片邊緣，
      向牌桌方向放大，唔向名片生長遮住人名 */
   .emoji-bubble.dir-down{transform-origin:50% 0;}
-  .emoji-bubble.dir-down::after{top:-10px;bottom:auto;
-    border-top:0;border-bottom:8px solid var(--line);}
-  .emoji-bubble.dir-down::before{top:-6px;bottom:auto;
-    border-top:0;border-bottom:7px solid var(--panel2);}
+  .emoji-bubble.dir-down::before{top:-8px;bottom:auto;
+    border-right:0;border-bottom:0;
+    border-left:2px solid var(--line);border-top:2px solid var(--line);}
   .emoji-bubble.dir-right{transform-origin:0 50%;}
-  .emoji-bubble.dir-right::after{left:-10px;top:50%;bottom:auto;
-    transform:translateY(-50%);
-    border-left:0;border-right:8px solid var(--line);
-    border-top:7px solid transparent;border-bottom:7px solid transparent;}
-  .emoji-bubble.dir-right::before{left:-6px;top:50%;bottom:auto;
-    transform:translateY(-50%);
-    border-left:0;border-right:7px solid var(--panel2);
-    border-top:6px solid transparent;border-bottom:6px solid transparent;}
+  .emoji-bubble.dir-right::before{left:-8px;top:50%;bottom:auto;
+    margin-left:0;margin-top:-6px;
+    border-right:0;border-bottom:2px solid var(--line);
+    border-left:2px solid var(--line);border-top:0;}
   .emoji-bubble.dir-left{transform-origin:100% 50%;}
-  .emoji-bubble.dir-left::after{left:auto;right:-10px;top:50%;bottom:auto;
-    transform:translateY(-50%);
-    border-right:0;border-left:8px solid var(--line);
-    border-top:7px solid transparent;border-bottom:7px solid transparent;}
-  .emoji-bubble.dir-left::before{left:auto;right:-6px;top:50%;bottom:auto;
-    transform:translateY(-50%);
-    border-right:0;border-left:7px solid var(--panel2);
-    border-top:6px solid transparent;border-bottom:6px solid transparent;}
+  .emoji-bubble.dir-left::before{left:auto;right:-8px;top:50%;bottom:auto;
+    margin-left:0;margin-top:-6px;
+    border-right:2px solid var(--line);border-bottom:0;
+    border-left:0;border-top:2px solid var(--line);}
   .emoji-bubble.lobby{font-size:1.9rem;padding:5px 12px;}
   @media (max-width:560px){
     .emoji-bubble{font-size:2.25rem;padding:5px 13px;}
@@ -763,7 +754,7 @@ window.__peerJsReady=(function(){
         <div class="tile joker"><span class="joker-circle"></span><span class="jlabel">百搭</span></div>
         <div class="tile c-o">9</div><div class="tile c-k">10</div>
       </div>
-      <h1>Tile-Rummy<span class="version-badge">b0.7.6</span></h1>
+      <h1>Tile-Rummy<span class="version-badge">b0.7.7</span></h1>
     </div>
 
     <div class="lobby-grid">
@@ -5015,7 +5006,7 @@ function jokerIconHtml(kind){
 function tileInnerHtml(t){
   return t.joker
     ? jokerIconHtml(t.kind)+'<span class="jlabel">'+JOKER_LABELS[t.kind]+'</span>'
-    : String(t.n);
+    : '<span class="tnum">'+t.n+'</span>';
 }
 function tileKindClass(t){
   return t.joker ? " joker kind-"+t.kind : " c-"+t.c;
@@ -5181,7 +5172,7 @@ function miniTileHtml(id){
   var t=tileOf(id);
   var label=t.joker ? JOKER_LABELS[t.kind]+"百搭" : COLOR_NAMES[t.c]+t.n;
   return '<span class="mini-tile'+tileKindClass(t)+'" title="'+esc(label)+'">'
-    +(t.joker ? jokerIconHtml(t.kind) : t.n)+'</span>';
+    +(t.joker ? jokerIconHtml(t.kind) : '<span class="tnum">'+t.n+'</span>')+'</span>';
 }
 /* ================================================================
    枱面連續縮放排版：成枱永遠一個畫面顯示曬，唔捲動。
