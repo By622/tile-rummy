@@ -277,6 +277,9 @@ window.__peerJsReady=(function(){
   .mini-tile.c-r{color:var(--red);} .mini-tile.c-b{color:var(--blue);}
   .mini-tile.c-o{color:var(--orange);} .mini-tile.c-k{color:var(--black);}
   .mini-tile.joker{color:var(--joker);}
+  .mini-tile.joker.kind-double{color:#0f766e;}
+  .mini-tile.joker.kind-change{color:#b4237a;}
+  .mini-tile.joker.kind-mirror{color:#334155;}
   .sel-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--panel);
     border:1.5px solid var(--gold);border-radius:14px;padding:8px 10px;margin-bottom:10px;font-weight:900;}
   .sel-bar button{padding:8px 12px;font-size:.9rem;}
@@ -754,7 +757,7 @@ window.__peerJsReady=(function(){
         <div class="tile joker"><span class="joker-circle"></span><span class="jlabel">百搭</span></div>
         <div class="tile c-o">9</div><div class="tile c-k">10</div>
       </div>
-      <h1>Tile-Rummy<span class="version-badge">b0.7.7</span></h1>
+      <h1>Tile-Rummy<span class="version-badge">b0.7.8</span></h1>
     </div>
 
     <div class="lobby-grid">
@@ -1604,29 +1607,39 @@ function rackUnits(ids){
 function packRackUnits(units, frontCount, cols){
   if(!cols || cols<1) return null;
   var slots=new Array(2*cols).fill(null), row=0, col=0;
-  for(var u=0;u<units.length;u++){
-    var unit=units[u];
-    if(u>0 && u<=frontCount){
-      if(col>0 && col<cols) col++; /* 空位分開可出組合 */
-      if(col>=cols){ row++; col=0; if(row>1) return null; }
+  var pending=units.map(function(unit,u){
+    return {ids:unit.slice(), front:u<frontCount,
+      originalLength:unit.length,
+      sepBefore:u>0 && u<=frontCount};
+  });
+  function place(ids){
+    ids.forEach(function(id){ slots[row*cols+col++]=id; });
+  }
+  while(pending.length){
+    if(col>=cols){ row++; col=0; }
+    if(row>1) return null;
+    var item=pending[0];
+    if(item.front && item.originalLength>cols) return null;
+    var sep=(item.sepBefore && col>0 && col<cols-1) ? 1 : 0;
+    var space=cols-col-sep;
+    if(item.ids.length<=space){
+      col+=sep; place(item.ids); pending.shift(); continue;
     }
-    var offset=0;
-    while(offset<unit.length){
-      if(col>=cols){ row++; col=0; if(row>1) return null; }
-      var remain=unit.length-offset, space=cols-col;
-      if(remain<=space){
-        for(var m=0;m<remain;m++) slots[row*cols+col++]=unit[offset+m];
-        offset=unit.length;
-      } else if(u<frontCount){
-        if(unit.length>cols) return null;
-        row++; col=0; if(row>1) return null;
-      } else if(unit.length>cols){
-        for(var k=0;k<space;k++) slots[row*cols+col++]=unit[offset+k];
-        offset+=space;
-      } else {
-        row++; col=0; if(row>1) return null;
-      }
+    if(space<=0){ row++; col=0; continue; }
+    /* 普通單位放唔入剩餘格都唔跳後面嘅牌填位，免打亂
+       排序次序；按原次序填滿行尾，單位跨行順延。
+       可出組合唔拆：放唔入就搵其餘放得入嘅單位填行尾，
+       冇就成組去下一行。 */
+    if(item.front){
+      /* 真空格優先：可出組連分隔空格放唔入就成組去下一行，
+         唔抽普通牌填行尾；第二行都放唔入就回 null 加欄。 */
+      if(row>0) return null;
+      row++; col=0; continue;
     }
+    col+=sep;
+    place(item.ids.slice(0,space));
+    item.ids=item.ids.slice(space);
+    item.sepBefore=false;
   }
   return slots;
 }
@@ -2351,7 +2364,7 @@ function markMissedOpportunities(player, hand, table, melded){
    ================================================================ */
 function splitCountText(n){
   var names={2:"兩",3:"三",4:"四",5:"五",6:"六",7:"七",8:"八",9:"九",10:"十"};
-  return "自動分成"+(names[n]||n)+"組";
+  return "分成"+(names[n]||n)+"組";
 }
 var smartSplitCache={}, smartSplitCacheCount=0;
 function smartSplitMeld(ids, sequence, opts){
@@ -3624,10 +3637,12 @@ var handSel = {};
 /* 手牌架：上下兩層欄位格，rackSlots[i]=牌id 或 null（空位）。
    牌放邊格留邊格；抽新牌入第一個空位；欄位唔夠自動加（保留行列位置）。 */
 var rackSlots = [], rackCols = 0, slotTap = null;
+var lastAuthoritativeHandCount = null;
 function currentHandIds(){
   return work ? work.hand : (me.view ? me.view.myHand : []);
 }
-function resetRack(){ rackSlots=[]; rackCols=0; handSel={}; slotTap=null; }
+function resetRack(){ rackSlots=[]; rackCols=0; handSel={}; slotTap=null;
+  lastAuthoritativeHandCount=null; }
 function rackBaseCols(){
   var w=($("hand") && $("hand").clientWidth) || window.innerWidth || 360;
   return w>=1000 ? 15 : w>=700 ? 12 : w>=520 ? 10 : 9;
@@ -3640,6 +3655,16 @@ function expandRackCols(newCols){
     next[r*newCols+c]=rackSlots[i];
   }
   rackSlots=next; rackCols=newCols;
+}
+/* 權威手牌減少後收返欄數去默認／剛好夠用：按原有
+   左至右、上行至下行次序壓返入新欄數，唔遺失或跳亂次序。 */
+function shrinkRackForHand(handCount){
+  var target=Math.max(rackBaseCols(), Math.ceil((handCount+2)/2));
+  if(!rackCols || rackCols<=target) return;
+  var sequence=rackSlots.filter(function(id){ return !!id; });
+  var next=new Array(2*target).fill(null);
+  sequence.forEach(function(id,i){ if(i<next.length) next[i]=id; });
+  rackSlots=next; rackCols=target;
 }
 /* 整理手牌架。frontGroups 只喺用戶主動撳排序嗰陣傳入：
    可出組合放最前、組間留空位，其餘牌按排序方式排喺後面。
@@ -3663,10 +3688,12 @@ function distributeRack(ids, frontGroups){
 }
 /* 同權威手牌同步：出咗嘅牌留空位，新牌（抽/派/拎返）入第一個空位，
    其餘位置一律唔郁 —— 用戶自己排嘅位唔會俾同步破壞。 */
-function syncRack(hand){
+function syncRack(hand, authoritativeCount){
   if(!rackCols){
     rackCols=Math.max(rackBaseCols(), Math.ceil((hand.length+4)/2));
     distributeRack(sortHand(hand,sortMode));
+    lastAuthoritativeHandCount=(authoritativeCount==null
+      ? hand.length : authoritativeCount);
     return;
   }
   while(2*rackCols < hand.length+2) expandRackCols(rackCols+1);
@@ -3682,37 +3709,74 @@ function syncRack(hand){
     if(idx<0){ expandRackCols(rackCols+1); idx=rackSlots.indexOf(null); }
     rackSlots[idx]=id; seen[id]=true;
   });
-}
-/* 將一組牌放入欄位：單張放去有牌嘅格＝交換；成組由目標格開始
-   順序入空位（自己原本嘅格會先騰空）。 */
-function placeGroupInRack(ids, startIdx){
-  if(!rackCols) return;
-  startIdx=Math.max(0, Math.min(rackSlots.length-1, startIdx));
-  if(ids.length===1){
-    var origin=rackSlots.indexOf(ids[0]);
-    var occupant=rackSlots[startIdx];
-    if(origin>=0 && occupant && occupant!==ids[0]){
-      rackSlots[origin]=occupant; rackSlots[startIdx]=ids[0]; return;
-    }
+  if(authoritativeCount!=null){
+    if(lastAuthoritativeHandCount!=null
+       && authoritativeCount<lastAuthoritativeHandCount)
+      shrinkRackForHand(authoritativeCount);
+    lastAuthoritativeHandCount=authoritativeCount;
   }
-  ids.forEach(function(id){
-    var i=rackSlots.indexOf(id); if(i>=0) rackSlots[i]=null;
+}
+/* 將一組牌放入欄位：放去有牌嘅位置唔交換，改為插入目標牌
+   之前，目標同之後所有牌整體向後移 X 格（X=插入牌數），
+   跨行尾順延下一行。單張放去空位就直接放空位。 */
+function placeGroupInRack(ids, startIdx){
+  if(!rackCols || !ids.length) return;
+  startIdx=Math.max(0, Math.min(rackSlots.length-1, startIdx));
+  var occupant=rackSlots[startIdx];
+  var moving={};
+  ids.forEach(function(id){ moving[id]=true; });
+  if(occupant && moving[occupant]){
+    var pos=ids.map(function(id){return rackSlots.indexOf(id);})
+      .filter(function(i){return i>=0;}).sort(function(a,b){return a-b;});
+    var contiguous=pos.length===ids.length
+      && pos.every(function(v,i){return v===pos[0]+i;});
+    if(contiguous && startIdx===pos[0]) return;
+  }
+  if(ids.length===1 && !occupant){
+    var origin=rackSlots.indexOf(ids[0]);
+    if(origin>=0) rackSlots[origin]=null;
+    rackSlots[startIdx]=ids[0];
+    return;
+  }
+  /* 枱面牌放返嚟而空位唔夠移位，先加欄，唔好推走任何牌 */
+  var emptyCount=rackSlots.filter(function(id){ return !id; }).length;
+  var incoming=ids.filter(function(id){
+    return rackSlots.indexOf(id)<0;
+  }).length;
+  while(emptyCount<incoming){
+    var oldCols=rackCols, r=Math.floor(startIdx/oldCols),
+        c=startIdx%oldCols;
+    expandRackCols(rackCols+1);
+    startIdx=r*rackCols+c;
+    emptyCount=rackSlots.filter(function(id){ return !id; }).length;
+  }
+  /* 插入組第一張就放喺落點格，成組連續佔 X 格；落點同之後
+     原有牌整體順移，緊貼插入組後面。順移途中嘅空格先吸收
+     移位，溢出嘅原有牌先去其他空格（包括原位），唔加欄。 */
+  var cap=rackSlots.length;
+  var base=rackSlots.map(function(id){
+    return (id && moving[id]) ? null : id;
   });
-  var cursor=startIdx;
-  ids.forEach(function(id){
-    var placed=false;
-    for(var k=0;k<rackSlots.length;k++){
-      var idx=(cursor+k)%rackSlots.length;
-      if(!rackSlots[idx]){ rackSlots[idx]=id; cursor=idx+1; placed=true; break; }
-    }
-    if(!placed){ expandRackCols(rackCols+1); placeGroupInRack([id], startIdx); }
+  var expanded=base.slice(0,startIdx).concat(ids, base.slice(startIdx));
+  var remove=ids.length;
+  for(var i=startIdx+ids.length;i<expanded.length && remove>0;i++){
+    if(!expanded[i]){ expanded.splice(i,1); i--; remove--; }
+  }
+  var overflow=expanded.slice(cap).filter(function(id){ return !!id; });
+  var next=expanded.slice(0,cap);
+  overflow.forEach(function(id){
+    var idx=next.indexOf(null);
+    if(idx>=0) next[idx]=id;
   });
+  while(next.length<cap) next.push(null);
+  rackSlots=next;
 }
 function rearrangeRack(ids, slotIdx){
   placeGroupInRack(ids, slotIdx);
   refresh();
 }
 var drawArmed = false;
+var pendingTurnAction = null; /* {turnCounter,t} 已送出、等新回合 */
 /* 動畫 / 上一手追蹤 */
 var lastSnapshot = null;   /* 上一個 view 嘅摘要，用嚟計邊啲牌係新出 */
 var lastPlay = null;       /* {text, ids, mine} 顯示邊個出咗咩 */
@@ -4550,9 +4614,11 @@ function hostOnData(conn, data){
   if(data.t==="draft"){
     handleDraftFrom(p, data);
   } else if(data.t==="place"){
+    if(data.turnCounter!=null && data.turnCounter!==host.turnCounter) return;
     var r=hostApplyPlace(p, data.table, data.hand);
     if(!r.ok){ try{ conn.send({t:"reject", msg:r.error}); }catch(e){} broadcast(); }
   } else if(data.t==="draw"){
+    if(data.turnCounter!=null && data.turnCounter!==host.turnCounter) return;
     var r2=hostApplyDraw(p);
     if(!r2.ok){ try{ conn.send({t:"reject", msg:r2.error}); }catch(e){} }
   } else if(data.t==="emoji"){
@@ -4761,7 +4827,7 @@ function guestOnData(data){
   else if(data.t==="draft"){ applyDraftLocal(data.draft||null); }
   else if(data.t==="emoji"){ receiveEmoji(data.fromIdx, data.emoji); }
   else if(data.t==="error"){ homeStatus(data.msg, true); toast(data.msg); leaveRoom(true); }
-  else if(data.t==="reject"){ playSound("invalid"); toast(data.msg); }
+  else if(data.t==="reject"){ pendingTurnAction=null; playSound("invalid"); toast(data.msg); if(me.view) renderGame(me.view); }
   else if(data.t==="ended"){ showEnded(data.msg||"房主已離開，本局結束。"); }
 }
 function guestOnDisconnect(){
@@ -4818,7 +4884,7 @@ function leaveRoom(silent){
     try{ if(guestRelayClient) guestRelayClient.close(); }catch(e){}
     host=null; me.view=null; me.role=null; me.conn=null; me.peer=null; work=null;
     slotMemory=[]; resetTableScale(); pendingDropAnchors=null; lastPhaseSeen=""; lastDraftJson=""; resetRack();
-    lastTurnSoundKey=""; lastFinishSoundKey="";
+    lastTurnSoundKey=""; lastFinishSoundKey=""; pendingTurnAction=null;
     clearTimeout(draftSyncTimer); draftSyncTimer=null;
     $("overlay-root").innerHTML="";
     homeStatus(silent?"":"");
@@ -4928,6 +4994,10 @@ function onView(view){
     myHand:setOfIds(view.myHand), turnIdx:view.turnIdx,
     turnCounter:view.turnCounter, counts:counts};
 
+  if(pendingTurnAction
+     && (view.turnCounter!==pendingTurnAction.turnCounter
+         || view.phase!=="playing"))
+    pendingTurnAction=null;
   me.view=view;
   /* 音效判定：到自己回合優先過人哋出牌聲，同一回合只響一次 */
   var ringMyTurn=shouldRingMyTurn(prevSnap, view, lastTurnSoundKey);
@@ -5515,7 +5585,7 @@ function renderGame(view){
   feltStyle.setProperty("--tw", (layout.base.w*layout.scale)+"px");
   feltStyle.setProperty("--th", (layout.base.w*layout.scale*66/48)+"px");
   feltStyle.setProperty("--tfs",
-    Math.max(9.5, layout.base.fs*layout.scale)+"px");
+    Math.max(9.5, layout.base.fs*layout.scale*1.15)+"px");
   /* 枱面區高度固定，開新組合掣位置唔跳，成枱唔捲動 */
   $("melds").style.height=(table.length
     ? (layout.availH || layout.rows*layout.rowH) : 0)+"px";
@@ -5564,7 +5634,7 @@ function renderGame(view){
 
   /* 手牌架：上下兩層欄位，位置跟用戶自己排嘅，唔自動排滿 */
   var hand = work ? work.hand : view.myHand;
-  syncRack(hand);
+  syncRack(hand, view.myHand.length);
   var inHandNow={}; hand.forEach(function(id){ inHandNow[id]=true; });
   Object.keys(handSel).forEach(function(id){ if(!inHandNow[id]) delete handSel[id]; });
   $("rack-label").textContent="手牌 "+hand.length+" 隻";
@@ -5581,7 +5651,7 @@ function renderGame(view){
        && window.innerHeight>window.innerWidth) ? 54 : 46;
   var tileW=Math.min(rackCap,(rackW-(rackCols-1)*5)/rackCols);
   handEl.style.setProperty("--cols", rackCols);
-  handEl.style.setProperty("--rfs", Math.max(13,tileW*0.44)+"px");
+  handEl.style.setProperty("--rfs", (tileW*layout.base.fs/layout.base.w*1.15)+"px");
   handEl.innerHTML=rackSlots.map(function(id,si){
     return '<div class="slot" data-slot="'+si+'">'
       +(id ? tileHtml(id,{src:"hand",clickable:view.phase==="playing",
@@ -5599,13 +5669,13 @@ function renderGame(view){
   $("act-addmeld").disabled = !(myTurn && selCount>=1 && work && work.selMeld>=0);
   $("act-undo-step").disabled = !(myTurn && work && work.undoStack && work.undoStack.length);
   $("act-undo").disabled = !(myTurn && st && (st.placed>0 || JSON.stringify(work.table)!==JSON.stringify(view.table)));
-  $("act-draw").disabled = !myTurn;
+  $("act-draw").disabled = !myTurn || !!pendingTurnAction;
   $("act-draw").textContent = drawArmed ? "確定抽牌？" : "抽牌";
   $("act-newmeld").classList.toggle("ready", myTurn && selCount>=1);
   $("act-addmeld").classList.toggle("ready",
     myTurn && selCount>=1 && !!(work && work.selMeld>=0));
   var confirmBtn=$("act-confirm");
-  confirmBtn.disabled = !(myTurn && st && st.canConfirm);
+  confirmBtn.disabled = !(myTurn && st && st.canConfirm) || !!pendingTurnAction;
   confirmBtn.textContent = (myTurn && !view.myMelded && st)
     ? "確認 "+st.newPoints+"/30" : "確認出牌";
 
@@ -5815,16 +5885,38 @@ function actUndo(){
   clearSelection(); refresh();
 }
 function sendAction(action){
+  if(!me.view || me.view.phase!=="playing"
+     || me.view.turnIdx!==me.view.myIdx) return false;
+  if(pendingTurnAction
+     && pendingTurnAction.turnCounter===me.view.turnCounter)
+    return false;
+  action.turnCounter=me.view.turnCounter;
+  pendingTurnAction={turnCounter:action.turnCounter, t:action.t};
   if(me.role==="host" && host){
     var p=host.players[me.view.myIdx];
     var r = action.t==="place" ? hostApplyPlace(p, action.table, action.hand)
                                 : hostApplyDraw(p);
-    if(!r.ok){ playSound("invalid"); toast(r.error); }
+    if(!r.ok){
+      pendingTurnAction=null;
+      playSound("invalid"); toast(r.error);
+      return false;
+    }
   } else if(me.conn){
-    try{ me.conn.send(action); }catch(e){ toast("傳送失敗，連線可能已中斷。"); }
+    try{ me.conn.send(action); }
+    catch(e){
+      pendingTurnAction=null;
+      toast("傳送失敗，連線可能已中斷。");
+      return false;
+    }
+  } else {
+    pendingTurnAction=null;
+    return false;
   }
+  refresh();
+  return true;
 }
 function actConfirm(){
+  if(pendingTurnAction) return;
   var st=workStats();
   if(!st || !st.canConfirm) return;
   playSound("confirm");
@@ -5832,6 +5924,7 @@ function actConfirm(){
   sendAction({t:"place", table:work.table, hand:work.hand});
 }
 function actDraw(){
+  if(pendingTurnAction) return;
   var st=workStats();
   if(st && st.placed>0 && !drawArmed){
     drawArmed=true; refresh();
@@ -5971,6 +6064,7 @@ function syncSelectionUI(){
 function beginDrag(){
   var d=drag; d.active=true;
   d.ids = (isSelected(d.srcId) && selectedIds().length>1) ? orderedSelectedIds() : [d.srcId];
+  d.grabIdx=Math.max(0,d.ids.indexOf(d.srcId));
   var srcEl=tileElById(d.srcId);
   var r=srcEl ? srcEl.getBoundingClientRect() : {width:44,height:60.5};
   d.tileW=r.width; d.tileH=r.width*66/48;
@@ -6139,7 +6233,14 @@ function slotTargetAt(){
     var d=dx*dx+dy*dy;
     if(d<bestD){ bestD=d; best=gs; }
   });
-  return best ? {kind:"slot", idx:best.idx,
+  var targetIdx=best ? best.idx : 0;
+  if(best && drag.ids.length>1 && rackCols>=drag.ids.length){
+    var row=Math.floor(targetIdx/rackCols), col=targetIdx%rackCols;
+    col=Math.max(0,Math.min(rackCols-drag.ids.length,
+      col-(drag.grabIdx||0)));
+    targetIdx=row*rackCols+col;
+  }
+  return best ? {kind:"slot", idx:targetIdx,
     el:document.querySelector('#hand [data-slot="'+best.idx+'"]')} : null;
 }
 function dragTargetAt(){
@@ -6211,7 +6312,7 @@ function targetInfo(t){
     var parts=smartSplitMeld(target.concat(toAdd), sequence,
       {addedIds:toAdd, originalIds:target});
     if(parts.length>1)
-      return {label:"放入呢組 · "+splitCountText(parts.length), cls:"",
+      return {label:splitCountText(parts.length), cls:"",
         ok:true, ph:toAdd.length, valid:true};
     var valid=meldInfo(parts[0]).valid;
     return {label:"放入此組合", cls:"", ok:true, ph:toAdd.length, valid:valid};
@@ -6219,7 +6320,7 @@ function targetInfo(t){
   if(t.kind==="new"){
     var parts2=smartSplitMeld(ids, ids, {addedIds:ids});
     if(parts2.length>1)
-      return {label:"新增組合 · "+splitCountText(parts2.length), cls:"",
+      return {label:splitCountText(parts2.length), cls:"",
         ok:true, ph:ids.length, valid:true};
     var valid2=meldInfo(parts2[0]).valid;
     return {label:"新增組合", cls:"", ok:true, ph:ids.length, valid:valid2};
@@ -6234,7 +6335,9 @@ function targetInfo(t){
   if(ids.length===1 && occupant===ids[0])
     return {label:"放回原位", cls:"", ok:true, ph:0};
   if(ids.length===1 && occupant)
-    return {label:"交換位置", cls:"", ok:true, ph:0};
+    return {label:"插入此處", cls:"", ok:true, ph:0};
+  if(ids.length>1 && occupant)
+    return {label:"插入此處", cls:"", ok:true, ph:0};
   if(ids.length>1)
     return {label:"放入手牌架", cls:"", ok:true, ph:0};
   return {label:"放入欄位", cls:"", ok:true, ph:0};
@@ -6273,7 +6376,12 @@ function applyPreview(t,info){
     $("new-zone").classList.add("over");
     if(info.ph>0) addDropBadge($("new-zone"), info.ph, !info.valid);
   } else if(t.kind==="slot" && t.el){
-    t.el.classList.add(info.cls==="bad" ? "drop-warn" : "drop-over");
+    for(var si=0;si<drag.ids.length;si++){
+      var slotEl=document.querySelector(
+        '#hand [data-slot="'+(t.idx+si)+'"]');
+      if(slotEl) slotEl.classList.add(
+        info.cls==="bad" ? "drop-warn" : "drop-over");
+    }
     if(info.ph>0) addDropBadge(t.el, info.ph, false);
   }
 }
