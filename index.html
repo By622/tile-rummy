@@ -783,7 +783,7 @@ window.__peerJsReady=(function(){
         <div class="tile joker"><span class="joker-circle"></span><span class="jlabel">百搭</span></div>
         <div class="tile c-o">9</div><div class="tile c-k">10</div>
       </div>
-      <h1>Tile-Rummy<span class="version-badge">b0.7.9</span></h1>
+      <h1>Tile-Rummy<span class="version-badge">b0.7.10</span></h1>
     </div>
 
     <div class="lobby-grid">
@@ -2838,7 +2838,8 @@ function hostAddPlayer(name, opts){
   var p={ id:"p"+Math.random().toString(36).slice(2,9),
     name:uniqueName(name), isHost:!!opts.isHost, isBot:!!opts.isBot,
     connected:true, hand:[], melded:false, score:0, missed:{},
-    conn:opts.conn||null, lastSeen:Date.now() };
+    conn:opts.conn||null, lastSeen:Date.now(),
+    seatKey:opts.conn?Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2):"" };
   host.players.push(p);
   return p;
 }
@@ -2862,6 +2863,7 @@ function hostBeginTurn(){
   host.turnStartTable=host.table.map(function(m){return m.slice();});
   var p=host.players[host.turnIdx];
   host.turnEndsAt=Date.now()+host.turnSeconds*1000;
+  host.offlineSkip=false;
   if(p.isBot){
     /* 電腦一開始就顯示「操作中」，之後逐步擺牌俾大家睇 */
     host.draft={playerIdx:host.turnIdx,
@@ -2875,6 +2877,7 @@ function hostBeginTurn(){
         hostTurnTimeout(p);
     }, host.turnSeconds*1000);
   } else if(!p.connected && !p.isHost){
+    host.offlineSkip=true;
     /* 離線玩家：5 秒後跟時間到規則處理，唔好卡住成局 */
     host.turnTimer=setTimeout(function(){
       if(host.phase==="playing" && host.players[host.turnIdx]===p){
@@ -4609,11 +4612,12 @@ function hostOnData(conn, data){
     /* 重連：同名而且離線中嘅玩家重新綁定 */
     var existing=null;
     host.players.forEach(function(pl){
-      if(!pl.isHost && !pl.isBot && pl.name===wantName) existing=pl;
+      if(!pl.isHost && !pl.isBot && pl.name===wantName &&
+         pl.seatKey && data.seatKey===pl.seatKey) existing=pl;
     });
     if(existing){
       existing.conn=conn; existing.connected=true; existing.lastSeen=Date.now();
-      try{ conn.send({t:"welcome", name:existing.name}); }catch(e){}
+      try{ conn.send({t:"welcome", name:existing.name, seatKey:existing.seatKey}); }catch(e){}
       broadcast();
       return;
     }
@@ -4626,7 +4630,7 @@ function hostOnData(conn, data){
       return;
     }
     var np=hostAddPlayer(wantName,{conn:conn});
-    try{ conn.send({t:"welcome", name:np.name}); }catch(e){}
+    try{ conn.send({t:"welcome", name:np.name, seatKey:np.seatKey}); }catch(e){}
     toast("「"+np.name+"」已加入房間。");
     broadcast();
     return;
@@ -4639,7 +4643,28 @@ function hostOnData(conn, data){
   }
   if(!p) return;
   p.lastSeen=Date.now();
-  if(data.t==="ping") return;
+  /* 客人轉畫面返嚟：任何訊息都當復活，改返在線並同步最新畫面。
+     回合時間照原來剩餘，唔重計。 */
+  var revived=!p.connected && data.t!=="leave";
+  if(revived){
+    p.connected=true;
+    /* 輪到佢而未俾離線跳過：取消5秒跳過，用返原來剩餘時間 */
+    if(host.phase==="playing" && host.offlineSkip &&
+       host.players[host.turnIdx]===p && host.turnEndsAt>Date.now()){
+      host.offlineSkip=false;
+      clearTimeout(host.turnTimer);
+      var counter=host.turnCounter;
+      host.turnTimer=setTimeout(function(){
+        if(host && host.phase==="playing" && host.turnCounter===counter)
+          hostTurnTimeout(p);
+      }, host.turnEndsAt-Date.now());
+    }
+  }
+  if(data.t==="ping" || data.t==="resync"){
+    if(revived) broadcast();
+    else if(data.t==="resync"){ try{ conn.send({t:"view",view:viewFor(p)}); }catch(e){} }
+    return;
+  }
   if(data.t==="draft"){
     handleDraftFrom(p, data);
   } else if(data.t==="place"){
@@ -4756,7 +4781,7 @@ function guestPeerConnect(first, seq, onFail){
       me.transport="peer"; me.reconnecting=false;
       setNetBusy(false);
       me.lastMsgAt=Date.now(); me.reconnectTries=0;
-      conn.send({t:"join", name:me.name});
+      conn.send({t:"join", name:me.name, seatKey:me.seatKey||""});
       if(!first) toast("重新連線成功！");
       homeStatus("");
     });
@@ -4810,7 +4835,7 @@ function guestRelayConnect(first, seq, onFail){
         topics:[guestTopic],
         onUp:function(){
           if(done || stale()) return;
-          conn.send({t:"join", name:me.name});
+          conn.send({t:"join", name:me.name, seatKey:me.seatKey||""});
         },
         onDown:function(wasUp){
           if(stale()) return;
@@ -4851,7 +4876,7 @@ function guestRelayConnect(first, seq, onFail){
 function guestOnData(data){
   if(!data || typeof data!=="object") return;
   me.lastMsgAt=Date.now();
-  if(data.t==="welcome"){ me.name=data.name; }
+  if(data.t==="welcome"){ me.name=data.name; if(data.seatKey) me.seatKey=data.seatKey; }
   else if(data.t==="view"){ onView(data.view); }
   else if(data.t==="draft"){ applyDraftLocal(data.draft||null); }
   else if(data.t==="emoji"){ receiveEmoji(data.fromIdx, data.emoji); }
@@ -4869,11 +4894,8 @@ function guestOnDisconnect(){
 function guestScheduleReconnect(){
   if(me.ended || me.role!=="guest") return;
   me.reconnectTries++;
-  if(me.reconnectTries>8){
-    me.reconnecting=false;
-    showEnded("無法重新連接房主，本局可能已經結束（房主或已關閉頁面）。");
-    return;
-  }
+  /* 房主可能只係轉去第二個畫面，唔好試幾次就放棄彈結束；
+     一直重試到房主返嚟或者自己離開。 */
   var seq=netAttemptSeq;
   setTimeout(function(){
     if(me.ended || seq!==netAttemptSeq) return;
@@ -4881,7 +4903,7 @@ function guestScheduleReconnect(){
     try{ if(me.relayClient) me.relayClient.close(); }catch(e){}
     me.peer=null; me.relayClient=null;
     guestConnect(false, seq);
-  }, 3000);
+  }, Math.min(10000, 3000+me.reconnectTries*500));
 }
 function showEnded(msg){
   me.ended=true;
@@ -4927,6 +4949,45 @@ window.addEventListener("beforeunload", function(){
     });
   }
 });
+/* 轉畫面返嚟：
+   客人即刻要求同步（房主會改返在線），唔使等心跳；
+   房主將回合截止順延返離開咗幾耐（暫停，剩餘不變，唔重計），
+   俾客人寬限期，重連信令並廣播最新畫面。 */
+var hiddenAt=0;
+function onReturnToForeground(){
+  if(me.role==="guest" && me.conn && !me.ended && me.view){
+    me.lastMsgAt=Date.now(); /* 寬限：俾房主回應，唔好即刻當斷線 */
+    try{ me.conn.send({t:"resync"}); }catch(e){}
+  }
+  if(me.role==="host" && host && !me.ended){
+    var now=Date.now();
+    var away=hiddenAt?now-hiddenAt:0;
+    hiddenAt=0;
+    host.players.forEach(function(pl){ if(!pl.isHost && !pl.isBot) pl.lastSeen=now; });
+    if(host.phase==="playing" && away>0 && host.turnEndsAt){
+      host.turnEndsAt+=away;
+      var cur=host.players[host.turnIdx];
+      var remain=Math.max(0,host.turnEndsAt-now);
+      clearTimeout(host.turnTimer); clearTimeout(host.botTimer);
+      var counter=host.turnCounter;
+      if(cur && cur.isBot && JSON.stringify(host.draft&&host.draft.table)===JSON.stringify(host.turnStartTable)){
+        host.botTimer=setTimeout(function(){ botTakeTurn(cur); }, 900);
+      }
+      host.turnTimer=setTimeout(function(){
+        if(host && host.phase==="playing" && host.turnCounter===counter)
+          hostTurnTimeout(cur);
+      }, remain);
+    }
+    try{ if(me.peer && me.peer.disconnected) me.peer.reconnect(); }catch(e){}
+    broadcast();
+  }
+}
+document.addEventListener("visibilitychange", function(){
+  if(document.hidden){ hiddenAt=Date.now(); }
+  else onReturnToForeground();
+});
+window.addEventListener("pageshow", onReturnToForeground);
+window.addEventListener("focus", onReturnToForeground);
 /* 客人心跳：定期 ping 房主，太耐冇消息就當斷線 */
 setInterval(function(){
   if(me.role==="guest" && me.conn && !me.ended){
@@ -7033,7 +7094,9 @@ function bindEvents(){
     function fsElement(){ return document.fullscreenElement||document.webkitFullscreenElement||null; }
     function updateFsBtn(){
       var on=!!fsElement();
-      fsBtn.textContent=on?"⛶":"⛶";
+      fsBtn.innerHTML=on
+        ?'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v5H3"/><path d="M21 8h-5V3"/><path d="M3 16h5v5"/><path d="M16 21v-5h5"/></svg>'
+        :'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
       fsBtn.setAttribute("aria-label",on?"退出全屏":"全屏");
       fsBtn.title=on?"退出全屏":"全屏";
       setTimeout(function(){ window.dispatchEvent(new Event("resize")); },60);
@@ -7052,6 +7115,7 @@ function bindEvents(){
     };
     document.addEventListener("fullscreenchange",updateFsBtn);
     document.addEventListener("webkitfullscreenchange",updateFsBtn);
+    updateFsBtn();
   })();
   $("btn-sound").onclick=function(){
     soundOn=!soundOn;
