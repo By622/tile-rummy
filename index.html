@@ -87,6 +87,17 @@ window.__peerJsReady=(function(){
   .btn-ghost{background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);padding:11px 16px;}
   .btn-small{padding:8px 13px;font-size:.92rem;border-radius:10px;}
   .hidden{display:none !important;}
+  #btn-fullscreen{display:inline-flex;align-items:center;justify-content:center;line-height:0;font-size:0;align-self:stretch;padding-top:0;padding-bottom:0;}
+  #btn-fullscreen svg{display:block;}
+  #screen-game .pchip .pname{height:1.4em;align-items:center;}
+  #screen-game .pchip .tag{font-size:.62rem;padding:1px 6px;line-height:1.2;}
+  #new-zone{display:none!important;}
+  .score-table{font-size:clamp(.8rem,3.7vw,.95rem);table-layout:fixed;}
+  .score-table td,.score-table th{padding:10px 4px;white-space:nowrap;overflow:hidden;}
+  .score-table th:nth-child(1),.score-table td:nth-child(1){width:30%;}
+  .score-table th:nth-child(2),.score-table td:nth-child(2){width:43%;}
+  .score-table .tag{font-size:.62rem;padding:1px 6px;}
+  .deck-cell{display:flex;align-items:center;justify-content:center;gap:5px;line-height:1;padding:0;font-weight:800;color:var(--ink);white-space:nowrap;}
 
   /* ---------- Lobby ---------- */
   .hero{text-align:center;padding:26px 10px 8px;}
@@ -96,6 +107,11 @@ window.__peerJsReady=(function(){
     color:#8a6d10;background:rgba(201,162,39,.18);border:1.5px solid rgba(201,162,39,.55);
     border-radius:999px;padding:3px 11px;}
   @media (prefers-color-scheme: dark){ .version-badge{color:var(--gold2);} }
+.version-badge{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .changelog{text-align:left;max-height:62vh;overflow-y:auto;line-height:1.7;font-size:.94rem;color:var(--muted);padding-right:4px;}
+  .changelog h3{color:var(--ink);font-size:1.02rem;margin:16px 0 4px;}
+  .changelog h3:first-child{margin-top:2px;}
+  .changelog ul{margin:0;padding-left:18px;}
   .hero p{color:var(--muted);margin:10px auto 0;max-width:560px;line-height:1.65;}
   .fan{display:flex;justify-content:center;gap:6px;margin:22px 0 6px;perspective:600px;}
   .fan .tile{width:52px;height:71.5px;font-size:1.96rem;}
@@ -783,7 +799,7 @@ window.__peerJsReady=(function(){
         <div class="tile joker"><span class="joker-circle"></span><span class="jlabel">百搭</span></div>
         <div class="tile c-o">9</div><div class="tile c-k">10</div>
       </div>
-      <h1>Tile-Rummy<span class="version-badge">b0.7.10</span></h1>
+      <h1>Tile-Rummy<span class="version-badge" id="version-badge">b0.7.11</span></h1>
     </div>
 
     <div class="lobby-grid">
@@ -938,19 +954,15 @@ window.__peerJsReady=(function(){
 
 
     <div class="hand-bar">
-      <div class="sel-bar hidden" id="sel-bar">
-        <span id="sel-count"></span>
-        <button class="btn-ghost" id="sel-clear">取消</button>
-      </div>
       <div class="actions" id="actions">
         <button class="btn-ghost" id="act-sort">排序：顏色</button>
         <button class="btn-ghost" id="act-newmeld">出新組合</button>
-        <button class="btn-ghost" id="act-addmeld">加入組合</button>
         <button class="btn-ghost" id="act-undo-step">撤銷一步</button>
         <button class="btn-ghost" id="act-undo">還原回合</button>
         <button class="btn-gold" id="act-draw">抽牌</button>
         <button class="btn-primary" id="act-confirm">確認出牌</button>
         <button type="button" class="btn-ghost btn-emoji hidden" aria-label="表情" aria-haspopup="true" aria-expanded="false"><span aria-hidden="true">😀</span></button>
+        <div class="deck-cell" id="deck-cell" aria-label="牌堆餘量"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="7" y="3" width="13" height="17" rx="2.5" fill="rgba(201,162,39,.35)"/><rect x="4" y="5" width="13" height="17" rx="2.5" fill="var(--panel2)" stroke="var(--gold)" stroke-width="1.6"/></svg><span id="deck-count"></span></div>
       </div>
       <div class="rack">
         <div class="rack-label"><span id="rack-label">手牌</span></div>
@@ -3327,7 +3339,7 @@ function botFindMove(table, hand, deadline, jokerValue, hard){
             placedIds:seedPlaced, contained:0});
   if(best && best.placedIds.length===hand.length) return best;
   var relevant=botRelevantMelds(table, hand,
-    jokerValue>0 || hand.length===1);
+    jokerValue>0 || hard || hand.length===1);
   function trySubset(subsetIdx, capMs){
     var subsetMelds=subsetIdx.map(function(i){ return table[i]; });
     var solved=botSolvePool(subsetMelds, hand, seedMelds, seedPlaced,
@@ -3576,8 +3588,8 @@ function botPlan(p, budgetMs){
   /* 百搭唔亂用：困難留得更實（要幫到出普通牌先肯用），
      但對手剩好少牌嗰陣唔再留，盡出搶先出完 */
   var jokerValue=hard
-    ? (opponentMin<=3 ? 100 : opponentMin<=4 ? -10 : -85)
-    : (opponentMin<=2 ? 100 : -40);
+    ? (opponentMin<=3 ? 100 : opponentMin<=4 ? 20 : -20)
+    : (opponentMin<=2 ? 100 : -70);
   for(var iter=0;iter<20 && hand.length;iter++){
     var move=botFindMove(table, hand,
       Math.min(deadline, Date.now()
@@ -3611,8 +3623,8 @@ function botTakeTurn(p){
   if(!steps.length)
     steps=[host.table.map(function(m){ return m.slice(); })];
   /* 每一步停耐啲俾大家睇清邊個出咗乜；抽牌回合就快少少 */
-  var interval=!plan.place ? 650
-    : steps.length>5 ? 820 : steps.length>3 ? 950 : 1100;
+  var interval=!plan.place ? 900
+    : steps.length>5 ? 1400 : steps.length>3 ? 1600 : 1800;
   var idx=0;
   function step(){
     if(!host || host.phase!=="playing" || host.turnCounter!==counter
@@ -3635,7 +3647,7 @@ function botTakeTurn(p){
         if(r.ok) return;
       }
       hostApplyDraw(p);
-    }, plan.place ? 550 : 300);
+    }, plan.place ? 900 : 400);
   }
   step();
 }
@@ -4064,13 +4076,15 @@ function homeStatus(msg, isErr){
   var el=$("home-status"); el.textContent=msg||"";
   el.className="status-line"+(isErr?" err":"");
 }
+var currentScreen="";
 function showScreen(name){
+  var changed=currentScreen!==name; currentScreen=name;
   ["home","room","game"].forEach(function(s){
     $("screen-"+s).classList.toggle("hidden", s!==name);
   });
   document.documentElement.classList.toggle("in-game", name==="game");
   document.body.classList.toggle("in-game", name==="game");
-  window.scrollTo(0,0);
+  if(changed) window.scrollTo(0,0);
 }
 function peerIdFor(code){ return "rummi-by-"+code.toLowerCase(); }
 function makeRoomCode(){
@@ -5632,8 +5646,8 @@ function renderGame(view){
   pendingBefore=null;
   var mode=animMode; animMode="slow";
   $("game-roomtag").textContent = view.solo ? "單機模式" : "房號 "+view.roomCode;
-  $("game-decktag").textContent = deckTypeLabel(view.deckType)
-    +" · 牌堆 "+view.deckCount;
+  $("game-decktag").textContent = deckTypeLabel(view.deckType);
+  $("deck-count").textContent = view.deckCount+"隻";
   $("players").style.setProperty("--pcount", view.players.length);
   $("players").setAttribute("data-count", view.players.length);
   var myTurn = view.phase==="playing" && view.turnIdx===view.myIdx;
@@ -5777,25 +5791,17 @@ function renderGame(view){
   $("act-sort").textContent="排序："+(sortMode==="color"?"顏色":"數字");
   $("act-sort").disabled = view.phase!=="playing";
   $("act-newmeld").disabled = !(myTurn && selCount>=1);
-  $("act-addmeld").disabled = !(myTurn && selCount>=1 && work && work.selMeld>=0);
   $("act-undo-step").disabled = !(myTurn && work && work.undoStack && work.undoStack.length);
   $("act-undo").disabled = !(myTurn && st && (st.placed>0 || JSON.stringify(work.table)!==JSON.stringify(view.table)));
   $("act-draw").disabled = !myTurn || !!pendingTurnAction;
   $("act-draw").textContent = drawArmed ? "確定抽牌？" : "抽牌";
   $("act-newmeld").classList.toggle("ready", myTurn && selCount>=1);
-  $("act-addmeld").classList.toggle("ready",
     myTurn && selCount>=1 && !!(work && work.selMeld>=0));
   var confirmBtn=$("act-confirm");
   confirmBtn.disabled = !(myTurn && st && st.canConfirm) || !!pendingTurnAction;
   confirmBtn.textContent = (myTurn && !view.myMelded && st)
     ? "確認 "+st.newPoints+"/30" : "確認出牌";
 
-  /* 選擇列 */
-  var selBar=$("sel-bar");
-  if(view.phase==="playing" && selCount>0){
-    selBar.classList.remove("hidden");
-    $("sel-count").textContent="已選 "+selCount+" 張";
-  } else selBar.classList.add("hidden");
 
 
   updateTimer();
@@ -5822,8 +5828,8 @@ function renderFinish(view){
   finishShownKey=key;
   var iWon = view.players[view.myIdx] && view.players[view.myIdx].name===info.winner;
   var rows=info.rows.map(function(r){
-    return "<tr><td>"+esc(r.name)+(r.name===info.winner?' <span class="tag">勝出</span>':"")+"</td><td>剩 "+r.handCount+" 隻（扣 "+r.penalty+" 分）</td><td>"
-      +(r.delta>=0?"+":"")+r.delta+" → 總分 "+r.score+"</td></tr>";
+    return "<tr><td>"+esc(r.name)+(r.name===info.winner?' <span class="tag">勝出</span>':"")+"</td><td>剩"+r.handCount+"隻（扣"+r.penalty+"分）</td><td>"
+      +(r.delta>=0?"+":"")+r.delta+"→"+r.score+"</td></tr>";
   }).join("");
   var btns = me.role==="host"
     ? '<div class="row-btns"><button class="btn-primary grow" id="btn-rematch">再來一局</button>'
@@ -5834,7 +5840,7 @@ function renderFinish(view){
     '<div class="overlay"><div class="box"><h2>'+(iWon?"你獲勝了！":"「"+esc(info.winner)+"」勝出")+'</h2>'
     +(info.reason==="out" ? ""
       : '<p style="text-align:center;color:var(--muted);margin:8px 0 0;">牌堆已抽完，扣分最少者勝出。</p>')
-    +'<table class="score-table"><tr><th>玩家</th><th>手牌</th><th>本局 / 總分</th></tr>'+rows+'</table>'
+    +'<table class="score-table"><tr><th>玩家</th><th>手牌</th><th>本局/總分</th></tr>'+rows+'</table>'
     +btns+'</div></div>';
   var rematch=$("btn-rematch"), lobby=$("btn-to-lobby");
   if(rematch) rematch.onclick=function(){ var e=hostStartGame(); if(e) toast(e); };
@@ -6165,12 +6171,9 @@ function syncSelectionUI(){
   var n=selectedIds().length;
   var selBar=$("sel-bar");
   selBar.classList.toggle("hidden", n===0);
-  if(n>0) $("sel-count").textContent="已選 "+n+" 張";
   /* 出牌掣淨係自己回合先著；預選唔會令佢哋提早可用 */
   $("act-newmeld").disabled=!(work && n>=1);
-  $("act-addmeld").disabled=!(work && n>=1 && work.selMeld>=0);
   $("act-newmeld").classList.toggle("ready", !!(work && n>=1));
-  $("act-addmeld").classList.toggle("ready", !!(work && n>=1 && work.selMeld>=0));
 }
 function beginDrag(){
   var d=drag; d.active=true;
@@ -7199,9 +7202,7 @@ function bindEvents(){
     playSound("select");
     refresh();
   };
-  $("sel-clear").onclick=function(){ clearSelection(); refresh(); };
   $("act-newmeld").onclick=actNewMeld;
-  $("act-addmeld").onclick=actAddMeld;
   $("act-undo-step").onclick=actUndoStep;
   $("act-undo").onclick=actUndo;
   $("act-draw").onclick=actDraw;
@@ -7218,6 +7219,31 @@ function bindEvents(){
     }
     leaveRoom();
   };
+  var CHANGELOG=[
+    ["b0.7.11（2026年12月27日）",["新增：版本更新頁，連續點擊版本號8次開啟","調整：操作列移除「加入組合」，牌堆餘量改於操作列末端顯示","調整：電腦玩家難度平衡及出牌速度","修正：結算表、玩家名片及全屏按鈕顯示","修正：大堂操作後畫面捲動位置異常","修正：規則速覽內容","調整：移除已選提示列"]],
+    ["b0.7.10（2026年12月24日）",["修正：全屏按鈕圖示未能隨狀態切換","修正：客人切換畫面後返回遊戲時未能恢復操作","修正：房主切換畫面後返回遊戲時回合及連線同步","調整：回合時間於切換畫面後維持原有剩餘時間"]],
+    ["b0.7.9（2026年12月24日）",["新增：全屏按鈕（支援的裝置及瀏覽器）","調整：四人對局玩家名片改為兩行顯示，長名稱橫向移動完整顯示","調整：大堂長名稱顯示方式","修正：iOS裝置音效播放"]],
+    ["b0.7.8（2026年12月24日）",["修正：手牌排序後組合分隔及行尾空位","修正：抽牌或確認後出現錯誤提示","修正：手牌架未能隨手牌數量調整大小","調整：手牌架移動改為插入方式，組合保持完整","修正：手牌數字大小及上一手提示顏色"]],
+    ["b0.7.7（2026年12月23日）",["修正：表情氣泡箭頭顯示及位置","調整：牌面數字字體及大小"]],
+    ["b0.7.6（2026年12月23日）",["新增：回合時間設定，可選30至150秒","新增：防止遊戲畫面下拉重新整理","調整：表情內容及對應音效"]],
+    ["b0.7.5（2026年12月22日）",["新增：18個表情各自對應音效，發送及接收時播放"]],
+    ["b0.7.4（2026年12月22日）",["調整：簡化玩法與規則說明","調整：表情氣泡貼近玩家名片並向牌桌方向放大"]],
+    ["b0.7.2（2026年12月21日）",["新增：即時表情，可於大堂及遊戲中發送","新增：表情冷卻時間，避免連續發送"]],
+    ["b0.7.1（2026年12月17日）",["調整：大堂玩家列表及難度選項顯示","修正：遊戲畫面頂部按鈕超出畫面範圍"]],
+    ["b0.7（2026年12月17日）",["新增：電腦玩家簡單、中等及困難三種難度","調整：電腦玩家出牌速度及名稱"]]
+  ];
+  var versionTapCount=0, versionTapAt=0;
+  $("version-badge").onclick=function(){
+    var now=Date.now();
+    if(now-versionTapAt>3000) versionTapCount=0;
+    versionTapAt=now; versionTapCount++;
+    if(versionTapCount<8) return;
+    versionTapCount=0;
+    $("overlay-root").innerHTML='<div class="overlay"><div class="box"><h2>版本更新</h2><div class="changelog">'
+      +CHANGELOG.map(function(v){return '<h3>'+v[0]+'</h3><ul>'+v[1].map(function(x){return '<li>'+x+'</li>';}).join("")+'</ul>';}).join("")
+      +'</div><button class="btn-primary" style="width:100%;margin-top:14px;" id="btn-close-changelog">關閉</button></div></div>';
+    $("btn-close-changelog").onclick=function(){ $("overlay-root").innerHTML=""; };
+  };
   $("btn-help").onclick=function(){
     var twist=me.view && normalizeDeckType(me.view.deckType)==="twist";
     $("overlay-root").innerHTML=
@@ -7228,11 +7254,11 @@ function bindEvents(){
         : '普通 106 隻，2 隻百搭。')+'</p>'
       +'<p><b style="color:var(--ink);">合法組合：</b>同色順子（紅 4-5-6），或同數字不同顏色（三隻不同顏色的 9）。次序必須正確。</p>'
       +(twist
-        ? '<p><b style="color:var(--ink);">特別牌：</b>雙重一隻當作連續兩隻；轉色只用於順子，前後顏色必須不同，可放於順子末端；鏡像須放正中，左右完全對稱，本身 0 分。每組最少 3 隻實體牌。</p>'
+        ? '<p><b style="color:var(--ink);">特別牌：</b>雙重一隻當作連續兩隻；轉色只用於順子，當作順序中的一個數值並轉換顏色；鏡像須放正中，左右完全對稱，左右各最少2隻，連同鏡像最少5隻實體牌，鏡像本身沒有數值。</p>'
         : '')
       +'<p><b style="color:var(--ink);">破冰：</b>第一次出牌，新組合須達 30 分或以上，不可移動枱面的牌。之後可拆開枱面重新編排，但確認時每個組合必須合法，枱面的牌不可取回手牌。</p>'
-      +'<p><b style="color:var(--ink);">回合：</b>每回合 90 秒。確認出牌，或抽牌結束回合；超時時如枱面合法將自動確認，否則自動抽牌。</p>'
-      +'<p><b style="color:var(--ink);">勝負：</b>出完手牌勝出。結算時普通牌每隻扣 1 分、百搭每隻扣 5 分；曾經可以出而未出的普通牌每隻額外扣 2 分；剩 5–8 隻每隻額外扣 1 分，剩 9 隻或以上每隻額外扣 2 分。贏家獲得其他玩家的總扣分。牌堆抽完則扣分最少者勝。</p>'
+      +'<p><b style="color:var(--ink);">回合：</b>每回合'+normalizeTurnSeconds(me.view&&me.view.turnSeconds)+'秒。確認出牌，或抽牌結束回合；超時時如枱面合法將自動確認，否則自動抽牌。</p>'
+      +'<p><b style="color:var(--ink);">勝負：</b>出完手牌勝出。</p>'
       +'</div><button class="btn-primary" style="width:100%;margin-top:10px;" id="btn-close-help">關閉</button></div></div>';
     $("btn-close-help").onclick=function(){ $("overlay-root").innerHTML=""; };
   };
