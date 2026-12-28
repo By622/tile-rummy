@@ -56,8 +56,6 @@ window.__peerJsReady=(function(){
       --line:#334036; --felt:#14532d; --felt2:#0a2f1a; --shadow:0 10px 30px rgba(0,0,0,.45); }
   }
   html,body{margin:0;padding:0;}
-  /* 遊戲畫面停用下拉重新整理，避免誤觸下滑reload退回首頁 */
-  html.in-game,body.in-game{overscroll-behavior-y:none;}
   body{
     font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;
     background:
@@ -87,17 +85,13 @@ window.__peerJsReady=(function(){
   .btn-ghost{background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);padding:11px 16px;}
   .btn-small{padding:8px 13px;font-size:.92rem;border-radius:10px;}
   .hidden{display:none !important;}
-  #btn-fullscreen{display:inline-flex;align-items:center;justify-content:center;line-height:0;font-size:0;align-self:stretch;padding-top:0;padding-bottom:0;}
-  #btn-fullscreen svg{display:block;}
-  #screen-game .pchip .pname{height:1.4em;align-items:center;}
-  #screen-game .pchip .tag{font-size:.62rem;padding:1px 6px;line-height:1.2;}
-  #new-zone{display:none!important;}
-  .score-table{font-size:clamp(.8rem,3.7vw,.95rem);table-layout:fixed;}
-  .score-table td,.score-table th{padding:10px 4px;white-space:nowrap;overflow:hidden;}
-  .score-table th:nth-child(1),.score-table td:nth-child(1){width:30%;}
-  .score-table th:nth-child(2),.score-table td:nth-child(2){width:43%;}
-  .score-table .tag{font-size:.62rem;padding:1px 6px;}
-  .deck-cell{display:flex;align-items:center;justify-content:center;gap:5px;line-height:1;padding:0;font-weight:800;color:var(--ink);white-space:nowrap;}
+  /* 遊戲畫面停用下拉重新整理：showScreen 入遊戲嗰陣俾 html/body
+     加 .in-game，overscroll-behavior-y:none 令頁面頂部向下滑
+     唔觸發瀏覽器 pull-to-refresh（亦冇彈跳）；呢個設定只管
+     捲到邊界之後嘅 overscroll，唔鎖正常捲動，拖牌（牌本身
+     touch-action:none）、多選、長撳、按鈕同表情盤照常。
+     返首頁／大堂即刻移除 class，恢復正常捲動同下拉。 */
+  html.in-game, body.in-game{overscroll-behavior-y:none;}
 
   /* ---------- Lobby ---------- */
   .hero{text-align:center;padding:26px 10px 8px;}
@@ -107,14 +101,9 @@ window.__peerJsReady=(function(){
     color:#8a6d10;background:rgba(201,162,39,.18);border:1.5px solid rgba(201,162,39,.55);
     border-radius:999px;padding:3px 11px;}
   @media (prefers-color-scheme: dark){ .version-badge{color:var(--gold2);} }
-.version-badge{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;}
-  .changelog{text-align:left;max-height:62vh;overflow-y:auto;line-height:1.7;font-size:.94rem;color:var(--muted);padding-right:4px;}
-  .changelog h3{color:var(--ink);font-size:1.02rem;margin:16px 0 4px;}
-  .changelog h3:first-child{margin-top:2px;}
-  .changelog ul{margin:0;padding-left:18px;}
   .hero p{color:var(--muted);margin:10px auto 0;max-width:560px;line-height:1.65;}
   .fan{display:flex;justify-content:center;gap:6px;margin:22px 0 6px;perspective:600px;}
-  .fan .tile{width:52px;height:71.5px;font-size:1.96rem;}
+  .fan .tile{width:52px;height:71.5px;font-size:1.7rem;}
   .fan .tile:nth-child(1){transform:rotate(-9deg) translateY(6px);}
   .fan .tile:nth-child(2){transform:rotate(-4deg);}
   .fan .tile:nth-child(3){transform:translateY(-5px);}
@@ -131,8 +120,11 @@ window.__peerJsReady=(function(){
   .deck-picker{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px;}
   .bot-picker{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:7px;}
   .bot-picker .deck-option{padding:12px 8px;font-size:1rem;}
-  .time-picker{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:7px;}
-  .time-picker .deck-option{padding:11px 2px;font-size:.92rem;white-space:nowrap;}
+  /* 回合時間五個選項一行排好，手機唔溢出 */
+  .time-picker{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:7px;}
+  .time-picker .deck-option{padding:11px 2px;font-size:.95rem;white-space:nowrap;min-width:0;}
+  @media (max-width:380px){ .time-picker{gap:5px;}
+    .time-picker .deck-option{padding:10px 1px;font-size:.86rem;} }
   .deck-option{background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);
     padding:10px 8px;border-radius:13px;line-height:1.25;}
   .deck-option small{display:block;color:var(--muted);font-weight:700;margin-top:3px;}
@@ -145,8 +137,10 @@ window.__peerJsReady=(function(){
   .warn svg{flex:none;margin-top:2px;}
   details.rules{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:6px 22px;}
   details.rules summary{font-weight:900;padding:14px 0;cursor:pointer;font-size:1.02rem;}
-  details.rules .body{color:var(--muted);line-height:1.75;font-size:.95rem;padding-bottom:16px;}
-  details.rules b{color:var(--ink);}
+  details.rules .body{color:var(--muted);line-height:1.75;font-size:.95rem;padding-bottom:16px;overflow-wrap:anywhere;}
+  details.rules h3{color:var(--ink);font-size:1rem;line-height:1.4;margin:18px 0 4px;}
+  details.rules h3:first-child{margin-top:2px;}
+  details.rules p{margin:0;}
   .status-line{text-align:center;margin-top:16px;font-weight:700;min-height:1.5em;}
   .status-line.err{color:var(--bad);}
 
@@ -160,7 +154,21 @@ window.__peerJsReady=(function(){
     border-radius:14px;padding:12px 16px;font-weight:700;}
   .avatar{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
     color:#fff;font-weight:900;font-size:1.05rem;}
-  .player-name{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;}
+  .player-name{white-space:nowrap;}
+  /* 大堂長人名：只用中間剩低嘅位（可縮、min-width:0、overflow
+     hidden），太長喺嗰個位入面橫向移動完整顯示（JS setupNameMarquees，
+     同遊戲名片同一套）；頭像、標籤、表情掣、移除掣全部 flex:none
+     固定，唔俾長名推走出界。短名容器只佔人名本身闊度，標籤照舊
+     貼住人名，唔郁 */
+  .player-row .pname-scroll{flex:0 1 auto;min-width:0;
+    overflow:hidden;white-space:nowrap;}
+  .player-row .pname-text{display:inline-block;white-space:nowrap;
+    will-change:transform;}
+  .player-row .spacer{min-width:0;}
+  @media (prefers-reduced-motion: reduce){
+    .player-row .pname-scroll{overflow-x:auto;scrollbar-width:none;}
+    .player-row .pname-scroll::-webkit-scrollbar{display:none;}
+  }
   .player-row button{flex:none;white-space:nowrap;}
   .tag{font-size:.78rem;font-weight:900;padding:3px 9px;border-radius:999px;white-space:nowrap;flex:none;background:rgba(201,162,39,.2);
     color:#8a6d10;border:1px solid rgba(201,162,39,.5);}
@@ -170,6 +178,14 @@ window.__peerJsReady=(function(){
   .spacer{flex:1;}
   .row-btns{display:flex;gap:10px;flex-wrap:wrap;}
   .row-btns .grow{flex:1;}
+  /* 大堂底部兩掣一行過：「開始遊戲（N 人）」唔好分兩行，
+     左右 padding 收窄，開始掣佔闊啲；「等待玩家加入」同樣一行 */
+  #room-host-btns{flex-wrap:nowrap;}
+  #room-host-btns button{white-space:nowrap;padding-left:8px;padding-right:8px;min-width:0;}
+  #room-host-btns #btn-start{flex:1.3;}
+  @media (max-width:360px){
+    #room-host-btns button{font-size:.92rem;}
+  }
 
   /* ---------- Game ---------- */
   .game-top{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;margin-bottom:12px;min-width:0;}
@@ -190,8 +206,6 @@ window.__peerJsReady=(function(){
     .rack{padding:11px 10px 9px;}
     .pchip .tag.grey{display:none;}
     .hand{gap:5px;min-height:55px;}
-    #screen-game .sel-bar{flex-wrap:nowrap;overflow-x:auto;padding:6px 8px;margin-bottom:8px;}
-    #screen-game .sel-bar button{flex:none;padding:7px 10px;}
     #screen-game .last-play{padding:6px 10px;margin-bottom:8px;font-size:.92rem;gap:5px;}
     #screen-game .mini-tile{width:22px;height:30.25px;font-size:.88rem;}
     #screen-game .lp-note{display:none;}
@@ -222,9 +236,6 @@ window.__peerJsReady=(function(){
   .meld.invalid{border-color:rgba(255,120,120,.85);border-style:dashed;}
   .meld.locked{cursor:default;}
   .felt-empty{color:rgba(255,255,255,.65);text-align:center;padding:16px 10px;line-height:1.7;font-weight:500;}
-  .new-zone{margin-top:16px;border:2px dashed rgba(255,255,255,.4);border-radius:14px;color:rgba(255,255,255,.85);
-    text-align:center;padding:13px;font-weight:700;font-size:.93rem;}
-  .new-zone.over{border-color:var(--gold2);background:rgba(201,162,39,.16);}
 
   /* Tiles */
   .tile{
@@ -232,18 +243,30 @@ window.__peerJsReady=(function(){
     background:linear-gradient(180deg,#fffdf4,#f1ead6);
     box-shadow:0 3px 0 #cfc4a4, 0 6px 12px rgba(0,0,0,.28);
     display:flex;flex-direction:column;align-items:center;justify-content:center;
-    font-weight:900;font-size:1.90rem;line-height:1;user-select:none;-webkit-user-select:none;
+    font-weight:900;font-size:1.45rem;line-height:1;user-select:none;-webkit-user-select:none;
     border:1px solid #ddd2b2;transition:transform .12s ease, box-shadow .12s ease;
   }
-  /* 牌面數字：窄身粗體再拉高18%，牌形同中文介面不變 */
-  .tnum{display:block;font-family:"Barlow Semi Condensed","Arial Narrow",sans-serif;
-    font-weight:700;letter-spacing:-.02em;transform:scaleY(1.18);}
   .tile.c-r{color:var(--red);} .tile.c-b{color:var(--blue);}
   .tile.c-o{color:var(--orange);} .tile.c-k{color:var(--black);}
+  /* 牌面數字專用：Barlow Semi Condensed Bold 窄身粗體，
+     字號比牌本身字號大 15%（1.15em），數字再垂直拉高 18%
+     （牌大小不變）。手牌、牌桌、拖動鬼影、last-play 小牌
+     同首頁扇形牌共用 .tnum，全部一致加大；中文介面、百搭
+     圖示同標籤唔受影響。字體載入失敗時退用窄身／系統粗體，
+     display=swap 令數字即刻顯示，牌尺寸固定所以唔會跳版。 */
+  .tnum{display:inline-block;font-size:1.15em;
+    font-family:"Barlow Semi Condensed","Arial Narrow",
+      "Liberation Sans Narrow","HelveticaNeue-CondensedBold",
+      "Roboto Condensed",system-ui,-apple-system,sans-serif;
+    font-weight:700;line-height:1;letter-spacing:0;
+    transform:scaleY(1.18);transform-origin:center;}
   .tile.joker{color:var(--joker);font-size:1.5rem;}
-  .tile.kind-double,.mini-tile.kind-double{color:#0f766e;}
-  .tile.kind-change,.mini-tile.kind-change{color:#b4237a;}
-  .tile.kind-mirror,.mini-tile.kind-mirror{color:#334155;}
+  /* 功能牌專屬色加 .joker 提高權重：.mini-tile.joker 寫喺
+     後面、權重相同會覆蓋，令上一手提示條所有功能牌變紫色；
+     加咗之後提示條同牌架／檯面一致，唔再受次序影響 */
+  .tile.joker.kind-double,.mini-tile.joker.kind-double{color:#0f766e;}
+  .tile.joker.kind-change,.mini-tile.joker.kind-change{color:#b4237a;}
+  .tile.joker.kind-mirror,.mini-tile.joker.kind-mirror{color:#334155;}
   .joker-circle{width:52%;aspect-ratio:1;border-radius:50%;border:3.5px solid currentColor;display:block;}
   .tile.small .joker-circle{border-width:3px;}
   .joker-icon{width:62%;height:auto;display:block;overflow:visible;}
@@ -289,16 +312,10 @@ window.__peerJsReady=(function(){
   .last-play{display:flex;align-items:center;gap:7px;flex-wrap:wrap;background:rgba(201,162,39,.16);
     border:1.5px solid rgba(201,162,39,.55);border-radius:14px;padding:8px 12px;margin-bottom:12px;font-weight:800;}
   .mini-tile{display:inline-flex;align-items:center;justify-content:center;width:26px;height:35.75px;border-radius:5px;
-    background:linear-gradient(180deg,#fffdf4,#f1ead6);font-weight:900;box-shadow:0 2px 0 #cfc4a4;font-size:1.29rem;}
+    background:linear-gradient(180deg,#fffdf4,#f1ead6);font-weight:900;box-shadow:0 2px 0 #cfc4a4;font-size:1rem;}
   .mini-tile.c-r{color:var(--red);} .mini-tile.c-b{color:var(--blue);}
   .mini-tile.c-o{color:var(--orange);} .mini-tile.c-k{color:var(--black);}
   .mini-tile.joker{color:var(--joker);}
-  .mini-tile.joker.kind-double{color:#0f766e;}
-  .mini-tile.joker.kind-change{color:#b4237a;}
-  .mini-tile.joker.kind-mirror{color:#334155;}
-  .sel-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--panel);
-    border:1.5px solid var(--gold);border-radius:14px;padding:8px 10px;margin-bottom:10px;font-weight:900;}
-  .sel-bar button{padding:8px 12px;font-size:.9rem;}
   .turn-banner.pulse{animation:turnPulse 1.15s ease-out;}
   @keyframes turnPulse{0%{box-shadow:0 0 0 0 rgba(201,162,39,.65);}
     35%{box-shadow:0 0 0 15px rgba(201,162,39,0);}
@@ -309,11 +326,11 @@ window.__peerJsReady=(function(){
     border:2px solid var(--gold);color:#4a3a05;}
   .turn-banner.my-turn .timer-wrap{background:rgba(74,58,5,.18);}
   #btn-sound[aria-pressed="false"]{opacity:.55;}
-  .tile.small{width:40px;height:55px;font-size:1.67rem;}
+  .tile.small{width:40px;height:55px;font-size:1.28rem;}
   @media (max-width:560px){
-    .tile{width:41px;height:56.375px;font-size:1.63rem;border-radius:8px;}
-    .tile.small{width:35px;height:48.125px;font-size:1.43rem;}
-    .fan .tile{width:46px;height:63.25px;font-size:1.73rem;}
+    .tile{width:41px;height:56.375px;font-size:1.26rem;border-radius:8px;}
+    .tile.small{width:35px;height:48.125px;font-size:1.1rem;}
+    .fan .tile{width:46px;height:63.25px;font-size:1.5rem;}
     .felt{padding:16px 10px 18px;border-width:4px;}
     .meld{gap:2px;padding:5px;}
   }
@@ -341,78 +358,45 @@ window.__peerJsReady=(function(){
   .overlay{position:fixed;inset:0;background:rgba(10,18,13,.62);z-index:50;display:flex;align-items:center;
     justify-content:center;padding:18px;}
   .overlay .box{background:var(--panel);border-radius:22px;padding:28px 24px;max-width:520px;width:100%;
-    box-shadow:var(--shadow);max-height:88dvh;overflow:auto;}
+    box-shadow:var(--shadow);max-height:88dvh;overflow:auto;overscroll-behavior:contain;}
   .overlay h2{font-size:1.6rem;text-align:center;}
-  .score-table{width:100%;border-collapse:collapse;margin:18px 0;font-weight:700;}
-  .score-table td,.score-table th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;}
-  .score-table td:last-child,.score-table th:last-child{text-align:right;}
+  /* 版本更新頁：連續點擊首頁版本號 8 次開啟，平時無入口。
+     標題同關閉掣固定，版本列表喺中間捲動，手機唔橫向溢出 */
+  .overlay .box.changelog-box{display:flex;flex-direction:column;
+    overflow:hidden;text-align:left;}
+  .changelog-box h2{flex:none;}
+  .changelog-list{flex:1 1 auto;min-height:0;overflow-y:auto;
+    overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    margin:14px 0;padding-right:4px;overflow-wrap:anywhere;}
+  .changelog-list h3{font-size:1.05rem;margin:18px 0 6px;
+    color:var(--ink);}
+  .changelog-list h3:first-child{margin-top:0;}
+  .changelog-list ul{margin:0;padding-left:1.25em;
+    color:var(--muted);line-height:1.7;font-size:.95rem;}
+  .changelog-list li{margin:2px 0;}
+  .changelog-box .btn-primary{flex:none;width:100%;}
+  /* 結算表：每位玩家一行，欄位唔准換行、唔准省略號。
+     手牌欄加闊、玩家欄收窄、字體跟屏闊縮，手機都一行過
+     （「剩10隻（扣44分）」完整顯示、Chris Wong 完整一行、
+     「勝出」標籤縮小跟人名同一行） */
+  .score-table{width:100%;border-collapse:collapse;margin:18px 0;font-weight:700;
+    table-layout:fixed;font-size:clamp(.72rem,3.3vw,.9rem);}
+  .score-table td,.score-table th{padding:9px 2px;border-bottom:1px solid var(--line);
+    text-align:left;white-space:nowrap;overflow:hidden;text-overflow:clip;}
+  .score-table th:nth-child(1),.score-table td:nth-child(1){width:30%;}
+  .score-table th:nth-child(2),.score-table td:nth-child(2){width:43%;}
+  .score-table th:nth-child(3),.score-table td:nth-child(3){width:27%;text-align:right;}
+  .score-table .tag{font-size:.58rem;padding:0 5px;margin-left:3px;vertical-align:middle;}
+  @media (max-width:480px){
+    .overlay{padding:12px;}
+    .overlay .box{padding:22px 16px;}
+  }
+  @media (max-width:380px){
+    .overlay{padding:10px;}
+    .overlay .box{padding:18px 12px;}
+  }
   .conn-dot{width:10px;height:10px;border-radius:50%;background:var(--good);display:inline-block;}
   .conn-dot.off{background:var(--bad);}
-  /* ---------- 即時表情（聯機房間，淨表情） ---------- */
-  /* 表情掣放頂欄／大堂按鈕列，唔浮喺牌桌上面擋牌 */
-  .btn-emoji{flex:none;width:38px;height:38px;min-height:38px;border-radius:50%;
-    padding:0;font-size:1.2rem;line-height:1;display:grid;place-items:center;
-    text-align:center;background:var(--panel2);border:1.5px solid var(--line);}
-  .btn-emoji>span{display:block;line-height:1;transform:translateY(-2px);}
-  /* 大堂底部兩掣：一行過，唔好俾「開始遊戲（N 人）」分兩行 */
-  #btn-add-bot{white-space:nowrap;padding-left:8px;padding-right:8px;}
-  #btn-start{white-space:nowrap;flex:1.3 1 0;
-    padding-left:8px;padding-right:8px;}
-  #screen-game .actions .btn-emoji{width:auto;height:auto;min-height:0;
-    border-radius:12px;font-size:1.05rem;}
-  #emoji-picker{position:fixed;z-index:47;display:grid;
-    grid-template-columns:repeat(6,44px);gap:4px;padding:10px;
-    background:var(--panel);border:1px solid var(--line);border-radius:18px;
-    box-shadow:0 16px 40px rgba(0,0,0,.35);max-width:calc(100vw - 16px);}
-  .emoji-option{width:44px;height:44px;min-height:44px;padding:0;line-height:1;
-    display:grid;place-items:center;text-align:center;
-    font-size:1.55rem;background:transparent;border-radius:12px;}
-  .emoji-option:hover,.emoji-option:active{background:rgba(201,162,39,.2);
-    transform:scale(1.12);}
-  #emoji-layer{position:fixed;inset:0;z-index:46;pointer-events:none;}
-  .emoji-bubble>span,.emoji-option>span{display:block;line-height:1;
-    transform:translateY(-2px);}
-  .emoji-bubble>span{position:relative;z-index:1;}
-  .emoji-bubble{position:fixed;font-size:2.6rem;line-height:1.15;padding:7px 16px;
-    background:var(--panel2);border:2px solid var(--line);border-radius:999px;
-    box-shadow:0 10px 26px rgba(0,0,0,.32);transform-origin:50% 100%;
-    animation:emojiLife 3.2s ease forwards;white-space:nowrap;}
-  /* 箭頭用旋轉正方形：一半伸入氣泡覆蓋接駁位邊框，
-     同氣泡同一塊白色填充，唔會喺接駁位兩邊缺白色；
-     邊框只留外露兩邊，表情喺箭頭上面，唔會俾遮住 */
-  .emoji-bubble::before{content:"";position:absolute;z-index:0;
-    width:12px;height:12px;background:var(--panel2);
-    left:50%;bottom:-8px;margin-left:-6px;
-    transform:rotate(45deg);
-    border-right:2px solid var(--line);border-bottom:2px solid var(--line);}
-  /* 氣泡貼住名片面向牌桌嗰邊，錨點留喺名片邊緣，
-     向牌桌方向放大，唔向名片生長遮住人名 */
-  .emoji-bubble.dir-down{transform-origin:50% 0;}
-  .emoji-bubble.dir-down::before{top:-8px;bottom:auto;
-    border-right:0;border-bottom:0;
-    border-left:2px solid var(--line);border-top:2px solid var(--line);}
-  .emoji-bubble.dir-right{transform-origin:0 50%;}
-  .emoji-bubble.dir-right::before{left:-8px;top:50%;bottom:auto;
-    margin-left:0;margin-top:-6px;
-    border-right:0;border-bottom:2px solid var(--line);
-    border-left:2px solid var(--line);border-top:0;}
-  .emoji-bubble.dir-left{transform-origin:100% 50%;}
-  .emoji-bubble.dir-left::before{left:auto;right:-8px;top:50%;bottom:auto;
-    margin-left:0;margin-top:-6px;
-    border-right:2px solid var(--line);border-bottom:0;
-    border-left:0;border-top:2px solid var(--line);}
-  .emoji-bubble.lobby{font-size:1.9rem;padding:5px 12px;}
-  @media (max-width:560px){
-    .emoji-bubble{font-size:2.25rem;padding:5px 13px;}
-    .emoji-bubble.lobby{font-size:1.45rem;padding:3px 9px;}
-  }
-  @keyframes emojiLife{
-    0%{opacity:0;transform:scale(.35);}
-    12%{opacity:1;transform:scale(1.18);}
-    20%{transform:scale(1);}
-    85%{opacity:1;transform:scale(1);}
-    100%{opacity:0;transform:scale(.95);}
-  }
   /* ============================================================
      枱面優先佈局：縮減周邊面板，枱面佔最大比例；
      組合之間留足間距，拖放感應範圍同視覺分開（見 JS 磁吸判定）
@@ -422,13 +406,16 @@ window.__peerJsReady=(function(){
     height:calc(100vh - 22px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     height:calc(100dvh - 22px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     min-height:0;}
-  #screen-game .game-top{margin-bottom:7px;font-size:.92rem;}
-  #screen-game .players{gap:7px;margin-bottom:7px;}
-  #screen-game .pchip{padding:7px 11px;border-radius:13px;min-width:0;}
-  #screen-game .pchip .pname{font-size:.95rem;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;}
-  #screen-game .pchip .pmeta{font-size:.8rem;margin-top:2px;white-space:nowrap;}
-  #screen-game .turn-banner{padding:8px 13px;margin-bottom:8px;border-radius:13px;}
-  #screen-game .last-play{padding:5px 11px;margin-bottom:8px;border-radius:12px;
+  #screen-game .game-top{margin-bottom:5px;font-size:.92rem;}
+  #screen-game .players{gap:5px;margin-bottom:5px;}
+  #screen-game .pchip{padding:5px 10px;border-radius:13px;min-width:0;}
+  #screen-game .pchip .pname{font-size:.95rem;line-height:1.15;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;}
+  #screen-game .pchip .tag{font-size:.68rem;padding:1px 7px;line-height:1.3;}
+  /* 牌數左、分數右，數字貼住中文字 */
+  #screen-game .pchip .pmeta{display:flex;justify-content:space-between;gap:12px;
+    font-size:.72rem;line-height:1.15;margin-top:1px;white-space:nowrap;}
+  #screen-game .turn-banner{padding:6px 12px;margin-bottom:6px;border-radius:13px;}
+  #screen-game .last-play{padding:4px 11px;margin-bottom:6px;border-radius:12px;
     flex-wrap:nowrap;overflow:hidden;white-space:nowrap;font-size:.93rem;}
   #screen-game .mini-tile{width:23px;height:31.625px;font-size:.9rem;flex:none;}
   #screen-game .felt{padding:14px 15px 16px;border-width:5px;min-height:0;}
@@ -453,15 +440,9 @@ window.__peerJsReady=(function(){
     margin-top:calc(3px*var(--ts,1));}
   #screen-game .tile.small .joker-circle{
     border-width:max(1.5px,calc(3.5px*var(--ts,1)));}
-  /* 開新組合只係一個細提示牌，唔再霸一整行；空白位本身就係落點 */
-  #screen-game .new-zone{margin-top:9px;width:fit-content;max-width:100%;padding:8px 15px;
-    border-radius:12px;font-size:.88rem;text-align:left;opacity:.88;
-    transition:opacity .15s ease, background .15s ease, box-shadow .15s ease;}
-  body.dragging #screen-game .new-zone{opacity:1;border-color:rgba(255,255,255,.65);}
-  /* 邊框粗幼保持不變：預覽出現/消失唔可以令任何元素改尺寸 */
-  #screen-game .new-zone.over{border-color:var(--gold2);border-style:solid;background:rgba(201,162,39,.28);
-    box-shadow:0 0 0 4px rgba(232,200,90,.35),0 10px 24px rgba(0,0,0,.35);opacity:1;}
-  #screen-game .new-zone{position:relative;}
+  /* b0.7.11：檯面唔再顯示虛線「＋新增組合」框（任何時候，
+     包括自己回合同拖牌中）；拖牌去檯面空位本身就係開新組合
+     嘅落點，拖緊嗰陣淨係浮動提示寫「新增組合」 */
   #screen-game .rack{position:relative;}
   /* 拖緊嗰陣：枱面保持正常光暗，其他組合唔變暗唔退後，
      淨係目標組合高亮。高亮只用邊框/光暈，唔縮放唔移位。 */
@@ -486,24 +467,29 @@ window.__peerJsReady=(function(){
   #screen-game .rack .drop-badge{top:8px;right:10px;}
   #drop-hint{font-size:.96rem;padding:8px 16px;border:2px solid rgba(255,255,255,.4);}
   #drop-hint.good{background:#1d6a3c;}
-  /* 選擇列浮起，唔再推細枱面 */
   #screen-game .hand-bar{position:relative;margin-top:9px;}
-  #screen-game .sel-bar{position:absolute;left:50%;transform:translateX(-50%);
-    bottom:calc(100% + 8px);z-index:40;width:max-content;max-width:98%;
-    flex-wrap:nowrap;box-shadow:0 14px 32px rgba(0,0,0,.35);}
-  #screen-game .sel-bar button{flex:none;white-space:nowrap;}
-  #screen-game #sel-count{white-space:nowrap;flex:none;}
-  @media (max-width:560px){
-    #screen-game .sel-bar{padding:6px 8px;gap:6px;}
-    #screen-game .sel-bar button{padding:7px 9px;font-size:.86rem;}
-  }
   #screen-game .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:9px;}
   #screen-game .actions button{min-width:0;padding:12px 6px;font-size:.96rem;white-space:nowrap;}
-  @media (min-width:900px){ #screen-game .actions{grid-template-columns:repeat(7,1fr);}
-    #screen-game .actions:has(.btn-emoji:not(.hidden)){grid-template-columns:repeat(8,1fr);} }
-  /* 7 個掣：窄屏 4+3 排，確認掣佔兩格填滿第二行，唔留空位 */
-  @media (max-width:899px){
-    #screen-game .actions:has(.btn-emoji.hidden) #act-confirm{grid-column:span 2;} }
+  @media (min-width:900px){ #screen-game .actions{grid-template-columns:repeat(7,1fr);} }
+  /* 操作列最後一格係牌堆數量顯示（唔係掣）：疊牌圖示＋數字，
+     冇邊框冇底色，唔似掣；淨係資訊顯示，唔會想撳，又同成排唔突兀。
+     行高唔俾佢撐高：圖示縮到約 18px 高、上下內距歸零、
+     line-height 1，內容總高細過文字掣最小高度，成行高度
+     跟返文字掣，牌堆格喺行入面上下置中 */
+  #screen-game .actions .deck-count{display:flex;align-items:center;justify-content:center;
+    gap:6px;min-width:0;padding:0 6px;font-size:.96rem;line-height:1;font-weight:800;
+    color:var(--ink);white-space:nowrap;cursor:default;user-select:none;
+    font-variant-numeric:tabular-nums;}
+  #screen-game .actions .deck-count svg{flex:none;display:block;width:auto;height:18px;}
+  @media (max-width:560px){
+    #screen-game .actions .deck-count{padding:0 3px;font-size:.79rem;gap:5px;}
+  }
+  /* 窄屏豎屏 4+4 排兩行：聯機連表情共 8 格啱啱填滿，牌堆格
+     排第二行最後；單機冇表情得 7 格，確認掣佔兩格填滿，
+     牌堆格照樣排最後一格，唔留空位 */
+  @media (max-width:899px) and (orientation:portrait){
+    #screen-game .actions:not(.has-emoji) #act-confirm{grid-column:span 2;}
+  }
   #screen-game .rack{padding:12px 12px 10px;}
   #screen-game .rack-label{margin-bottom:8px;}
   #screen-game .hand{min-height:66px;}
@@ -568,7 +554,7 @@ window.__peerJsReady=(function(){
       box-shadow:0 0 0 4px rgba(126,226,168,.35);}
     100%{border-color:transparent;background:rgba(0,0,0,.20);box-shadow:none;}
   }
-  /* 選取咗牌嗰陣，工具列嗰兩個出牌掣著燈引導，唔使再彈多個框重複 */
+  /* 選取咗牌嗰陣，工具列「出新組合」掣著燈引導，唔使再彈多個框重複 */
   #screen-game .actions button.ready{outline:3px solid var(--gold);outline-offset:-3px;
     background:rgba(201,162,39,.20);}
   /* 真實手牌架：上下兩層欄位格，牌放邊格就留邊格，唔自動排滿 */
@@ -577,7 +563,9 @@ window.__peerJsReady=(function(){
   .slot{position:relative;aspect-ratio:48/66;border-radius:9px;
     background:rgba(0,0,0,.24);
     box-shadow:inset 0 3px 9px rgba(0,0,0,.5), inset 0 -3px 0 rgba(255,235,190,.30);}
-  #hand .tile{width:100%;height:100%;font-size:var(--rfs,1.2rem);}
+  /* --rfs 由 JS 按實際牌闊×檯面字號比例即時 set（見 renderGame）；
+     fallback 對應桌面 46px 牌×22.5/46 */
+  #hand .tile{width:100%;height:100%;font-size:var(--rfs,1.41rem);}
   #hand .tile.selected{transform:translateY(-9px) scale(1.05);}
   .slot.drop-over{outline:3px solid var(--gold2);outline-offset:1px;background:rgba(232,200,90,.30);}
   .slot.drop-warn{outline:3px solid #ff7b7b;outline-offset:1px;background:rgba(214,69,69,.30);}
@@ -589,30 +577,26 @@ window.__peerJsReady=(function(){
     .wrap:has(#screen-game:not(.hidden)){padding:6px 6px 8px;}
     #screen-game:not(.hidden){
       height:calc(100dvh - 14px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
-    #screen-game .game-top{margin-bottom:4px;font-size:.78rem;}
+    #screen-game .game-top{margin-bottom:3px;font-size:.78rem;}
     #screen-game .game-top .decktag{font-size:.76rem;}
     #screen-game .game-top .btn-small{padding:4px 7px;font-size:.76rem;min-height:30px;border-radius:9px;}
-    #screen-game .players{gap:5px;margin-bottom:5px;}
-    #screen-game .pchip{padding:4px 7px;border-radius:10px;}
-    #screen-game .pchip .pname{font-size:.78rem;}
-    #screen-game .pchip .pmeta{font-size:.66rem;margin-top:1px;}
+    #screen-game .players{gap:4px;margin-bottom:4px;}
+    #screen-game .pchip{padding:3px 7px;border-radius:10px;}
+    #screen-game .pchip .pname{font-size:.76rem;line-height:1.15;}
+    #screen-game .pchip .pmeta{font-size:.62rem;line-height:1.15;margin-top:0;}
     #screen-game .tag{font-size:.62rem;padding:1px 5px;}
-    #screen-game .turn-banner{padding:5px 9px;margin-bottom:5px;font-size:.82rem;border-radius:11px;gap:8px;}
+    #screen-game .turn-banner{padding:4px 9px;margin-bottom:4px;font-size:.82rem;border-radius:11px;gap:8px;}
     #screen-game .timer-wrap{height:7px;}
     #screen-game .last-play{padding:3px 8px;margin-bottom:5px;font-size:.8rem;border-radius:10px;}
     #screen-game .mini-tile{width:18px;height:24.75px;font-size:.74rem;border-radius:4px;}
     #screen-game .felt{padding:8px 7px 9px;border-width:3px;border-radius:16px;}
     #screen-game .felt-label{display:none;}
-    #screen-game .new-zone{margin-top:7px;padding:4px 9px;font-size:.76rem;border-radius:9px;}
     #screen-game .hand-bar{margin-top:6px;}
     #screen-game .actions{gap:5px;margin-bottom:6px;}
     #screen-game .actions button{padding:6px 2px;font-size:.79rem;min-height:33px;border-radius:9px;}
     #screen-game .rack{padding:7px 7px 6px;border-radius:14px;}
     #screen-game .rack-label{font-size:.7rem;margin-bottom:5px;}
     #hand{gap:6px 4px;}
-    #screen-game .sel-bar{padding:5px 7px;gap:6px;}
-    #screen-game .sel-bar button{padding:5px 8px;font-size:.8rem;min-height:30px;}
-    #screen-game #sel-count{font-size:.82rem;}
     #draft-badge{font-size:.72rem;padding:4px 8px;top:7px;right:8px;}
     .toast{font-size:.88rem;padding:10px 14px;}
     .overlay .box{padding:20px 16px;}
@@ -623,8 +607,8 @@ window.__peerJsReady=(function(){
     #screen-game .game-top{margin-bottom:3px;}
     #screen-game .game-top .btn-small{min-height:27px;padding:3px 6px;}
     #screen-game .players{margin-bottom:4px;}
-    #screen-game .pchip{display:flex;align-items:center;gap:6px;padding:3px 7px;}
-    #screen-game .pchip .pmeta{margin-top:0;}
+    #screen-game .pchip{display:flex;align-items:center;gap:6px;padding:2px 7px;}
+    #screen-game .pchip .pmeta{margin-top:0;margin-left:auto;}
     #screen-game .turn-banner{padding:4px 8px;margin-bottom:4px;}
     #screen-game .last-play{padding:2px 7px;margin-bottom:4px;}
     #screen-game .mini-tile{width:16px;height:22px;font-size:.68rem;}
@@ -648,15 +632,14 @@ window.__peerJsReady=(function(){
     #screen-game .game-top{margin-bottom:4px;font-size:.86rem;}
     #screen-game .game-top .btn-small{padding:4px 9px;font-size:.85rem;min-height:30px;}
     #screen-game .players{gap:6px;margin-bottom:5px;}
-    #screen-game .pchip{display:flex;align-items:baseline;gap:9px;padding:5px 11px;}
+    #screen-game .pchip{display:flex;align-items:baseline;gap:9px;padding:4px 11px;}
     #screen-game .pchip .pname{font-size:.9rem;}
-    #screen-game .pchip .pmeta{font-size:.78rem;margin-top:0;}
-    #screen-game .turn-banner{padding:6px 12px;margin-bottom:6px;font-size:.95rem;}
+    #screen-game .pchip .pmeta{font-size:.7rem;margin-top:0;margin-left:auto;}
+    #screen-game .turn-banner{padding:5px 12px;margin-bottom:5px;font-size:.95rem;}
     #screen-game .last-play{padding:3px 10px;margin-bottom:6px;font-size:.88rem;}
     #screen-game .mini-tile{width:19px;height:26.125px;font-size:.8rem;}
     #screen-game .felt{padding:10px 12px 11px;border-width:4px;border-radius:20px;}
     #screen-game .felt-label{display:none;}
-    #screen-game .new-zone{margin-top:6px;padding:5px 12px;font-size:.84rem;}
     #screen-game .hand-bar{margin-top:7px;}
     #screen-game .actions{gap:6px;margin-bottom:7px;}
     #screen-game .actions button{padding:8px 4px;min-height:38px;font-size:.92rem;}
@@ -718,14 +701,13 @@ window.__peerJsReady=(function(){
     /* 側欄窄：房主／電腦呢啲次要標籤收起，名、破冰狀態同
        隻數分數唔好俾截走 */
     #screen-game .pchip .tag.grey{display:none;}
-    #screen-game .pchip .pmeta{margin:0 0 0 auto;flex:none;font-size:.8rem;}
+    #screen-game .pchip .pmeta{margin:0 0 0 auto;flex:none;font-size:.72rem;}
     #screen-game .last-play{flex-wrap:wrap;overflow:visible;white-space:normal;
       padding:7px 10px;font-size:.9rem;line-height:1.5;}
     #screen-game .mini-tile{width:20px;height:27.5px;font-size:.84rem;}
     #screen-game .felt{grid-area:felt;min-height:0;padding:12px 13px 13px;}
     #screen-game .hand-bar{grid-area:hand;margin-top:0;min-width:0;}
     #screen-game .actions{grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:7px;}
-    #screen-game .actions:has(.btn-emoji:not(.hidden)){grid-template-columns:repeat(8,1fr);}
     #screen-game #act-confirm{grid-column:auto;}
     #screen-game .actions button{padding:9px 3px;min-height:38px;font-size:.92rem;}
     #screen-game .rack{padding:8px 10px 7px;}
@@ -747,44 +729,269 @@ window.__peerJsReady=(function(){
     #screen-game .players{gap:5px;}
     #screen-game .pchip{padding:5px 8px;border-radius:11px;}
     #screen-game .pchip .pname{font-size:.84rem;gap:5px;}
-    #screen-game .pchip .pmeta{font-size:.74rem;}
+    #screen-game .pchip .pmeta{font-size:.68rem;}
     #screen-game .pchip .melded-tag{display:none;}
     #screen-game .last-play{padding:5px 8px;font-size:.82rem;}
     #screen-game .mini-tile{width:17px;height:23.375px;font-size:.74rem;}
     #screen-game .felt{padding:8px 9px 9px;border-width:4px;border-radius:18px;}
-    #screen-game .new-zone{margin-top:6px;padding:4px 10px;font-size:.8rem;}
     #screen-game .actions{gap:5px;margin-bottom:6px;}
     #screen-game .actions button{padding:6px 2px;min-height:33px;font-size:.8rem;}
     #screen-game .rack{padding:7px 8px 6px;border-radius:14px;}
     #screen-game .rack-label{display:none;}
     #hand{grid-template-columns:repeat(var(--cols,9),minmax(0,34px));gap:6px 4px;}
   }
-
-  /* 四人手機：2x2，人名第一行完整顯示，太長橫向移動；牌數分數第二行細字 */
-  .pname-text{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;}
-  .pname-scroll{display:inline-block;white-space:nowrap;}
-  .pname-scroll.marquee{animation:pname-marquee var(--marquee-duration,6s) ease-in-out infinite alternate;}
-  @keyframes pname-marquee{0%,18%{transform:translateX(0);}82%,100%{transform:translateX(calc(-1 * var(--marquee-shift,0px)));}}
-  @media (max-width:560px){
-    #screen-game .players[data-count="4"]{grid-template-columns:repeat(4,1fr);gap:3px;margin-bottom:3px;}
-    #screen-game .players[data-count="4"] .pchip{display:block;padding:3px 7px;border-radius:10px;}
-    #screen-game .players[data-count="4"] .pname{font-size:.78rem;gap:2px;line-height:1.15;}
-    #screen-game .players[data-count="4"] .pmeta{font-size:.55rem;margin-top:0;line-height:1.1;}
-    #screen-game .players[data-count="4"] .conn-dot,
-    #screen-game .players[data-count="4"] .melded-tag,
-    #screen-game .players[data-count="4"] .tag{display:none;}
+  /* 即時表情：大堂掣貼住自己嗰行玩家列右邊（圓形細掣）；
+     遊戲掣入底部操作列最後一格，同其他操作掣一樣長方形，
+     唔浮喺枱面／手牌上面，唔增加高度 */
+  .emoji-btn{width:38px;height:38px;min-height:38px;flex:none;border-radius:50%;padding:0;
+    font-size:1.28rem;line-height:1;display:grid;place-items:center;
+    background:var(--panel2);border:2px solid rgba(201,162,39,.75);
+    box-shadow:0 3px 10px rgba(0,0,0,.18);}
+  .emoji-btn:active{transform:scale(.94);}
+  /* 表情字形光學置中：包一層 span，line-height 收緊再向上移 2px
+     （Android 實機睇到偏下，比之前 translateY(1px) 向上移 3px），
+     令 😀 喺圓形／長方形掣、氣泡同表情盤格仔入面置中 */
+  .emoji-glyph{display:block;line-height:1;transform:translateY(-2px);}
+  #screen-game .actions .emoji-action-btn{display:grid;place-items:center;
+    font-size:1.22rem;line-height:1;}
+  /* 聯機操作列 8 格：手機 4×2（同單機兩行一樣高）、
+     桌面／橫屏 8 格一行；單機隱藏表情掣，回復 7 格／確認佔兩格 */
+  #screen-game .actions.has-emoji{grid-template-columns:repeat(4,1fr);}
+  #screen-game .actions.has-emoji #act-confirm{grid-column:auto;}
+  @media (min-width:900px){
+    #screen-game .actions.has-emoji{grid-template-columns:repeat(8,1fr);}
   }
-
-  #screen-game .pmeta{display:flex;justify-content:space-between;gap:8px;}
-  @media (max-width:560px){
-    #screen-game .game-top{margin-bottom:3px;}
-    #screen-game .players{gap:3px;margin-bottom:3px;}
-    #screen-game .pchip{padding:2px 6px;}
-    #screen-game .pchip .pname{line-height:1.15;}
-    #screen-game .pchip .pmeta{font-size:.58rem;line-height:1.1;margin-top:0;}
-    #screen-game .turn-banner{padding:4px 8px;margin-bottom:3px;line-height:1.15;}
-    #screen-game .last-play{margin-bottom:3px;line-height:1.15;}
+  @media (orientation:landscape) and (max-height:880px){
+    #screen-game .actions.has-emoji{grid-template-columns:repeat(8,1fr);}
   }
+  /* 頂欄窄屏：牌組／牌堆文字截短，表情／音效／規則／離開掣唔俾擠出畫面 */
+  #screen-game .game-top .decktag{flex:0 1 auto;min-width:0;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  #screen-game .game-top .spacer{flex:1 1 0;min-width:0;}
+  #screen-game .game-top button{flex:none;}
+  /* 橫屏側欄頂欄可以換行，牌組文字照舊完整顯示 */
+  @media (orientation:landscape) and (max-height:880px){
+    #screen-game .game-top .decktag{overflow:visible;text-overflow:clip;}
+  }
+  /* 拖牌期間變淡兼唔阻拖放 */
+  body.dragging .emoji-open-btn, body.dragging #emoji-picker{
+    opacity:.32;pointer-events:none;}
+  #emoji-picker{position:fixed;z-index:85;display:grid;
+    grid-template-columns:repeat(6,44px);gap:4px;padding:10px;
+    max-width:calc(100vw - 16px);
+    background:var(--panel);border:1.5px solid var(--line);border-radius:18px;
+    box-shadow:0 18px 42px rgba(0,0,0,.38);}
+  #emoji-picker.hidden{display:none;}
+  #emoji-picker button{width:44px;height:44px;min-height:44px;padding:0;
+    font-size:1.55rem;line-height:1;background:transparent;border-radius:12px;
+    display:grid;place-items:center;}
+  #emoji-picker button:hover,#emoji-picker button:active{
+    background:rgba(201,162,39,.22);}
+  @media (max-width:340px){
+    #emoji-picker{grid-template-columns:repeat(6,40px);padding:8px;}
+    #emoji-picker button{width:40px;height:40px;min-height:40px;font-size:1.4rem;}
+  }
+  .emoji-bubble{position:fixed;z-index:86;pointer-events:none;
+    transform:translateX(-50%);
+    min-width:54px;height:54px;padding:0 13px;border-radius:999px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.9rem;line-height:1;background:var(--panel2);
+    border:2px solid rgba(201,162,39,.8);
+    /* 陰影跟成個形狀（連箭頭）走，唔用 box-shadow 淨跟橢圓，
+       免得箭頭接駁位兩邊俾橢圓陰影切出缺口 */
+    filter:drop-shadow(0 10px 13px rgba(0,0,0,.32));
+    animation:emojiPop .22s ease-out;transition:opacity .25s ease;}
+  /* 箭頭係一塊旋轉正方形，同氣泡同一隻填色，中心壓喺氣泡
+     邊框中線上：一半伸入氣泡覆蓋接駁位嗰段邊框，白色完整
+     連續、冇分隔線；外露嗰一半成三角形，淨係外露兩邊有金邊，
+     伸入氣泡嗰兩邊冇邊框。z-index 壓住邊框但喺表情下面，
+     唔會遮表情。呢塊正方形淨係未畫下面條連續外框路徑前
+     一瞬嘅後備，畫好就收起 */
+  .emoji-bubble::after{content:"";position:absolute;z-index:0;
+    left:var(--arrow-left,50%);
+    bottom:-1px;
+    width:8.5px;height:8.5px;
+    transform:translate(-50%,50%) rotate(45deg);
+    background:var(--panel2);
+    border-right:2px solid rgba(201,162,39,.8);
+    border-bottom:2px solid rgba(201,162,39,.8);}
+  .emoji-bubble.fading{opacity:0;}
+  /* 手機豎版玩家列貼近畫面頂：氣泡縮細，先至放得入
+     玩家列上面嗰段空位，唔遮人名、隻數同分數 */
+  @media (max-width:560px){
+    .emoji-bubble{min-width:0;height:auto;padding:3px 9px;
+      font-size:1.45rem;border-width:1.5px;}
+    .emoji-bubble::after{width:6.6px;height:6.6px;
+      bottom:-.75px;
+      border-right-width:1.5px;border-bottom-width:1.5px;}
+  }
+  @keyframes emojiPop{
+    0%{transform:translateX(-50%) translateY(8px) scale(.55);}
+    60%{transform:translateX(-50%) translateY(-2px) scale(1.12);}
+    100%{transform:translateX(-50%) translateY(0) scale(1);}}
+  /* 遊戲畫面：氣泡改貼住發送者名片面向牌桌嗰邊，由名片邊緣
+     向牌桌方向放大（名片喺上就向下、喺左就向右，餘此類推），
+     放大錨點留喺貼住名片嗰邊，唔會向名片方向生長遮住人名、
+     隻數同分數；大堂維持上面舊款。方向由 JS 按名片同牌桌嘅
+     實際相對位置加 dir-* class，箭頭尖跟 --arrow-left／
+     --arrow-top 對正氣泡中心，俾畫面邊夾住移位都唔偏移 */
+  .emoji-bubble.dir-down,.emoji-bubble.dir-right,
+  .emoji-bubble.dir-up,.emoji-bubble.dir-left{
+    transform:none;min-width:0;height:auto;padding:6px 18px;
+    font-size:2.6rem;animation:emojiGrow .38s ease-out;}
+  .emoji-bubble.dir-down{transform-origin:var(--arrow-left,50%) 0;}
+  .emoji-bubble.dir-right{transform-origin:0 var(--arrow-top,50%);}
+  .emoji-bubble.dir-up{transform-origin:var(--arrow-left,50%) 100%;}
+  .emoji-bubble.dir-left{transform-origin:100% var(--arrow-top,50%);}
+  .emoji-bubble.dir-down::after,.emoji-bubble.dir-right::after,
+  .emoji-bubble.dir-up::after,.emoji-bubble.dir-left::after{
+    width:12.7px;height:12.7px;border:none;}
+  .emoji-bubble.dir-down::after{left:var(--arrow-left,50%);
+    top:-1px;
+    right:auto;bottom:auto;
+    transform:translate(-50%,-50%) rotate(45deg);
+    border-left:2px solid rgba(201,162,39,.8);
+    border-top:2px solid rgba(201,162,39,.8);}
+  .emoji-bubble.dir-right::after{
+    left:-1px;right:auto;
+    top:var(--arrow-top,50%);bottom:auto;
+    transform:translate(-50%,-50%) rotate(45deg);
+    border-left:2px solid rgba(201,162,39,.8);
+    border-bottom:2px solid rgba(201,162,39,.8);}
+  .emoji-bubble.dir-up::after{left:var(--arrow-left,50%);
+    bottom:-1px;
+    right:auto;top:auto;
+    transform:translate(-50%,50%) rotate(45deg);
+    border-right:2px solid rgba(201,162,39,.8);
+    border-bottom:2px solid rgba(201,162,39,.8);}
+  .emoji-bubble.dir-left::after{
+    right:-1px;left:auto;
+    top:var(--arrow-top,50%);bottom:auto;
+    transform:translate(50%,-50%) rotate(45deg);
+    border-top:2px solid rgba(201,162,39,.8);
+    border-right:2px solid rgba(201,162,39,.8);}
+  @media (max-width:560px), (orientation:landscape) and (max-height:520px){
+    .emoji-bubble.dir-down,.emoji-bubble.dir-right,
+    .emoji-bubble.dir-up,.emoji-bubble.dir-left{
+      padding:4px 14px;font-size:2.25rem;border-width:1.5px;}
+    .emoji-bubble.dir-down::after,.emoji-bubble.dir-right::after,
+    .emoji-bubble.dir-up::after,.emoji-bubble.dir-left::after{
+      width:11px;height:11px;}
+    .emoji-bubble.dir-down::after{
+      top:-.75px;
+      border-left-width:1.5px;border-top-width:1.5px;}
+    .emoji-bubble.dir-right::after{
+      left:-.75px;
+      border-left-width:1.5px;border-bottom-width:1.5px;}
+    .emoji-bubble.dir-up::after{
+      bottom:-.75px;
+      border-right-width:1.5px;border-bottom-width:1.5px;}
+    .emoji-bubble.dir-left::after{
+      right:-.75px;
+      border-top-width:1.5px;border-right-width:1.5px;}
+  }
+  /* 氣泡同箭頭係同一條連續外框路徑（JS 按實際大細、方向同
+     箭頭位置砌）：一塊填色、一條金邊，邊框去到箭頭底就轉入
+     箭頭兩邊，接駁位冇一段邊框橫過嚟分隔，白色完整連續。
+     箭頭俾畫面邊夾住移去橢圓弧位嗰陣，箭頭底兩點跟住落喺
+     弧上面，仍然連成一體（旋轉正方形喺弧位會凸出一嚿或者
+     留缺口，放大驗證過唔得）。SVG 視窗向外擴大包住成個箭頭，
+     唔靠 overflow，箭頭唔會俾裁走一截。上面 ::after 正方形
+     淨係未畫路徑前一瞬嘅後備，畫好就收起 */
+  .emoji-bubble.shaped{background:transparent;border-color:transparent;}
+  .emoji-bubble.shaped::after{display:none;}
+  .emoji-bubble .bubble-shape{position:absolute;
+    pointer-events:none;}
+  .emoji-bubble .bubble-shape path{
+    fill:var(--panel2);stroke:rgba(201,162,39,.8);
+    stroke-linejoin:round;}
+  .emoji-bubble .emoji-glyph{position:relative;z-index:1;}
+  @keyframes emojiGrow{
+    0%{transform:scale(.35);}
+    55%{transform:scale(1.18);}
+    100%{transform:scale(1);}}
+  /* ============================================================
+     b0.7.9：四人手機玩家卡四張一行、每張兩行＋長人名橫向移動顯示＋全屏掣
+     每張卡人名第一行、牌數分數第二行；人名太長唔截斷唔省略，
+     喺第一行入面停一停、捲到尾、停一停、返轉頭循環
+     （移動由 JS 按實際溢出闊度啟動，短名唔郁）。
+     ============================================================ */
+  /* 人名容器只佔人名本身闊度（標籤繼續貼住人名），
+     太長先縮到第一行剩低嘅位再橫向移動 */
+  #screen-game .pchip .pname{flex:0 1 auto;min-width:0;}
+  #screen-game .pchip .pmeta{flex:none;}
+  #screen-game .pchip .conn-dot{flex:none;}
+  #screen-game .pchip .pname-scroll{flex:0 1 auto;min-width:0;
+    overflow:hidden;white-space:nowrap;}
+  #screen-game .pchip .pname-text{display:inline-block;white-space:nowrap;
+    will-change:transform;}
+  /* 橫屏側欄人名照舊換行完整顯示，唔用橫向移動 */
+  @media (orientation:landscape) and (max-height:880px){
+    #screen-game .pchip .pname-scroll{flex:0 1 auto;overflow:visible;
+      white-space:normal;}
+    #screen-game .pchip .pname-text{display:inline;white-space:normal;}
+  }
+  /* 減少動態：唔自動移動，改俾用戶自己橫向捲睇完整人名 */
+  @media (prefers-reduced-motion: reduce){
+    #screen-game .pchip .pname-scroll{overflow-x:auto;scrollbar-width:none;}
+    #screen-game .pchip .pname-scroll::-webkit-scrollbar{display:none;}
+  }
+  /* 四人手機豎屏：四張名片一行，每張入面分兩行（人名／牌數分數），
+     唔排兩行食牌桌高度；卡間距、內距同行高壓到最細，
+     牌數分數細字左右分開。覆蓋上面矮屏名片橫排嘅舊規則 */
+  @media (max-width:560px) and (orientation:portrait){
+    #screen-game .players[data-count="4"]{
+      grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin-bottom:4px;}
+    #screen-game .players[data-count="4"] .pchip{display:block;
+      padding:2px 5px;border-radius:9px;min-width:0;}
+    #screen-game .players[data-count="4"] .pname{font-size:.8rem;
+      line-height:1.12;gap:3px;min-width:0;}
+    /* 次要標籤（房主／破冰狀態）上面已經收起；剩低嘅「你／離線」
+       縮到最細兼唔准擠走人名，人名唔夠位就橫向移動完整顯示 */
+    #screen-game .players[data-count="4"] .tag{font-size:.58rem;
+      padding:0 4px;line-height:1.25;flex:none;}
+    #screen-game .players[data-count="4"] .pmeta{font-size:.6rem;
+      line-height:1.12;margin-top:0;gap:4px;}
+    /* 頂欄多咗全屏掣：收窄間距同掣內距，房號同四個掣唔俾擠出畫面，
+       牌組／牌堆文字照舊可以截短 */
+    #screen-game .game-top{gap:4px;}
+    #screen-game .game-top .btn-small{padding:4px 6px;}
+  }
+  /* b0.7.11：遊戲名片標籤縮小＋人名行固定高度。
+     「你／房主／已破冰」等標籤之前字大兼上下有 padding，
+     成個標籤高過人名嗰行，撐高第一行，搞到有標籤嗰張卡
+     第二行牌數分數低過其他卡一截、兩行對唔齊。
+     而家標籤字同內距一齊收細，總高細過人名行；人名行
+     再固定 1.2em 高（跟返各尺寸人名實際字號），有冇標籤
+     都同一高度，第二行水平線完全一致，標籤唔再撐行高 */
+  #screen-game .pchip .pname{height:1.2em;min-height:1.2em;}
+  #screen-game .pchip .tag{font-size:.6rem;padding:0 6px;line-height:1.3;}
+  @media (max-width:560px){
+    #screen-game .pchip .tag{font-size:.58rem;padding:0 5px;line-height:1.25;}
+  }
+  @media (max-width:560px) and (orientation:portrait){
+    #screen-game .players[data-count="4"] .tag{font-size:.56rem;
+      padding:0 4px;line-height:1.2;}
+  }
+  /* 橫屏側欄人名可以換行完整顯示，唔固定死高度裁走第二行；
+     標籤已經縮到細過人名行，單行嗰陣照樣唔撐高 */
+  @media (orientation:landscape) and (max-height:880px){
+    #screen-game .pchip .pname{height:auto;min-height:1.2em;}
+  }
+  /* 全屏時底色跟返頁面，唔好露出黑邊 */
+  html:fullscreen{background:var(--bg);}
+  html:-webkit-full-screen{background:var(--bg);}
+  /* 全屏掣淨圖示：未全屏放大、入咗全屏縮小（JS 按狀態換）。
+     置中唔靠文字排版：掣用 flex 上下左右置中，line-height 同
+     font-size 歸零唔留文字基線空位，SVG display:block 唔照
+     inline 基線排。上下 padding 歸零兼 align-self:stretch，
+     掣高跟返同行文字掣（唔再矮一截），圖示中心同成行 UI
+     中心重合；左右 padding 照 btn-small 各尺寸規則，闊度不變。
+     空間版照舊俾 .hidden（!important）收起，唔受呢度影響 */
+  #btn-fullscreen{display:inline-flex;align-items:center;justify-content:center;
+    align-self:stretch;padding-top:0;padding-bottom:0;
+    line-height:0;font-size:0;text-align:center;}
+  #btn-fullscreen .fs-icon{width:16px;height:16px;display:block;flex:none;margin:0;}
   @media (prefers-reduced-motion: reduce){ *{transition:none !important;animation:none !important;} }
 </style>
 </head>
@@ -795,9 +1002,9 @@ window.__peerJsReady=(function(){
   <section id="screen-home">
     <div class="hero">
       <div class="fan" aria-hidden="true">
-        <div class="tile c-r">7</div><div class="tile c-b">8</div>
+        <div class="tile c-r"><span class="tnum">7</span></div><div class="tile c-b"><span class="tnum">8</span></div>
         <div class="tile joker"><span class="joker-circle"></span><span class="jlabel">百搭</span></div>
-        <div class="tile c-o">9</div><div class="tile c-k">10</div>
+        <div class="tile c-o"><span class="tnum">9</span></div><div class="tile c-k"><span class="tnum">10</span></div>
       </div>
       <h1>Tile-Rummy<span class="version-badge" id="version-badge">b0.7.12</span></h1>
     </div>
@@ -849,30 +1056,30 @@ window.__peerJsReady=(function(){
     <details class="rules">
       <summary>玩法與規則</summary>
       <div class="body">
-        <p><b>牌組</b><br>
-        普通106隻：數字牌104隻＋百搭2隻<br>
-        Twist112隻：數字牌104隻＋普通、雙重、轉色、鏡像百搭各2隻<br>
-        每位玩家獲派14隻。</p>
-        <p><b>出牌</b><br>
-        同色順子：紅4-5-6<br>
-        同數字不同顏色：三隻不同顏色的9<br>
-        次序正確才合法。</p>
-        <p><b>Twist特別牌</b><br>
-        雙重：當作連續2隻。紅5、雙重、紅8，雙重代表6及7；同數字組合中代表缺少的2種顏色，紅9、藍9、雙重，雙重代表黃9及黑9。<br>
-        轉色：只可用於順子，當作順序中的1個數值並轉換顏色。紅4、紅5、轉色、藍7、藍8，轉色代表6。<br>
-        鏡像：放正中，左右完全對稱，左右各最少2隻，連同鏡像最少5隻實體牌。紅3、紅4、鏡像、紅4、紅3。鏡像沒有數值。<br>
-        一般每組最少3隻實體牌；特別牌不可代替普通百搭或其他特別牌。</p>
-        <p><b>破冰</b><br>
-        第一次出牌須達30分，不可移動枱面的牌。<br>
-        破冰後可拆開枱面組合重新編排；回合結束時每組必須合法，枱面的牌不可取回手牌。</p>
-        <p><b>電腦難度</b><br>
-        簡單：只加牌及出自己的組合<br>
-        中等：會拆開枱面重新編排<br>
-        困難：拆得更徹底，並會保留百搭<br>
-        由房主於開局前選擇。</p>
-        <p><b>回合</b><br>
-        每回合按房間設定30至150秒。出牌後按「確認出牌」，不出牌則抽牌；超時自動抽牌。<br>
-        出完手牌即勝利。</p>
+        <h3>牌組</h3>
+        <p>普通106隻：數字牌104隻＋百搭2隻</p>
+        <p>Twist112隻：數字牌104隻＋普通、雙重、轉色、鏡像百搭各2隻</p>
+        <p>每位玩家獲派14隻。</p>
+        <h3>出牌</h3>
+        <p>同色順子：紅4-5-6</p>
+        <p>同數字不同顏色：三隻不同顏色的9</p>
+        <p>次序正確才合法。</p>
+        <h3>Twist特別牌</h3>
+        <p>雙重：當作連續2隻。紅5、雙重、紅8，雙重代表6及7；同數字組合中代表缺少的2種顏色，紅9、藍9、雙重，雙重代表黃9及黑9。</p>
+        <p>轉色：只可用於順子，當作順序中的1個數值並轉換顏色。紅4、紅5、轉色、藍7、藍8，轉色代表6。</p>
+        <p>鏡像：放正中，左右完全對稱，左右各最少2隻，連同鏡像最少5隻實體牌。紅3、紅4、鏡像、紅4、紅3。鏡像沒有數值。</p>
+        <p>一般每組最少3隻實體牌；特別牌不可代替普通百搭或其他特別牌。</p>
+        <h3>破冰</h3>
+        <p>第一次出牌須達30分，不可移動枱面的牌。</p>
+        <p>破冰後可拆開枱面組合重新編排；回合結束時每組必須合法，枱面的牌不可取回手牌。</p>
+        <h3>電腦難度</h3>
+        <p>簡單：只加牌及出自己的組合</p>
+        <p>中等：會拆開枱面重新編排，並會保留百搭</p>
+        <p>困難：拆得更徹底，肯用百搭搶出牌</p>
+        <p>由房主於開局前選擇。</p>
+        <h3>回合</h3>
+        <p>每回合按房間設定30至150秒。出牌後按「確認出牌」，不出牌則抽牌；超時自動抽牌。</p>
+        <p>出完手牌即勝利。</p>
       </div>
     </details>
   </section>
@@ -884,7 +1091,7 @@ window.__peerJsReady=(function(){
       <div class="room-code" id="room-code">------</div>
       <p style="color:var(--muted);line-height:1.65;margin:8px auto 0;max-width:520px;" id="room-sub">
 </p>
-      <div class="row-btns" style="justify-content:center;margin-top:14px;">
+      <div class="row-btns" style="justify-content:center;align-items:center;margin-top:14px;">
         <button class="btn-ghost btn-small" id="btn-copy-code">複製房號</button>
       </div>
     </div>
@@ -928,8 +1135,8 @@ window.__peerJsReady=(function(){
       <span class="roomtag" id="game-roomtag"></span>
       <span class="decktag" id="game-decktag"></span>
       <span class="spacer"></span>
-      <button class="btn-ghost btn-small hidden" id="btn-fullscreen" aria-label="全屏" title="全屏">⛶</button>
       <button class="btn-ghost btn-small" id="btn-sound" aria-pressed="true">音效開</button>
+      <button class="btn-ghost btn-small hidden" id="btn-fullscreen" aria-pressed="false" aria-label="全屏" title="全屏"><svg class="fs-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
       <button class="btn-ghost btn-small" id="btn-help">規則</button>
       <button class="btn-ghost btn-small" id="btn-leave-game">離開</button>
     </div>
@@ -947,7 +1154,6 @@ window.__peerJsReady=(function(){
       <div class="felt-label"><span>枱面組合</span></div>
       <div class="melds" id="melds"></div>
       <div class="felt-empty hidden" id="felt-empty">枱面暫無組合</div>
-      <div class="new-zone hidden" id="new-zone">＋ 新增組合</div>
       <div id="draft-badge" class="hidden"><span class="pulse-dot"></span><span id="draft-badge-text"></span></div>
       <div id="draft-ghost" class="hidden"></div>
     </div>
@@ -961,8 +1167,8 @@ window.__peerJsReady=(function(){
         <button class="btn-ghost" id="act-undo">還原回合</button>
         <button class="btn-gold" id="act-draw">抽牌</button>
         <button class="btn-primary" id="act-confirm">確認出牌</button>
-        <button type="button" class="btn-ghost btn-emoji hidden" aria-label="表情" aria-haspopup="true" aria-expanded="false"><span aria-hidden="true">😀</span></button>
-        <div class="deck-cell" id="deck-cell" aria-label="牌堆餘量"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="7" y="3" width="13" height="17" rx="2.5" fill="rgba(201,162,39,.35)"/><rect x="4" y="5" width="13" height="17" rx="2.5" fill="var(--panel2)" stroke="var(--gold)" stroke-width="1.6"/></svg><span id="deck-count"></span></div>
+        <button type="button" class="btn-ghost emoji-action-btn emoji-open-btn hidden" id="btn-emoji-game" aria-label="表情" aria-haspopup="true" aria-expanded="false"><span class="emoji-glyph">😀</span></button>
+        <div class="deck-count" id="act-deckcount" role="img" aria-label="牌堆餘下0隻"><svg width="17" height="18" viewBox="0 0 25 27" aria-hidden="true" focusable="false"><rect x="8.5" y="1.5" width="15" height="20.5" rx="3.5" fill="var(--gold2)" stroke="var(--gold)" stroke-width="1.6"/><rect x="1.5" y="5" width="15" height="20.5" rx="3.5" fill="#fff8e6" stroke="var(--gold)" stroke-width="1.6"/><circle cx="9" cy="15.25" r="3.1" fill="none" stroke="var(--gold)" stroke-width="1.8"/></svg><span id="deck-count-num">0隻</span></div>
       </div>
       <div class="rack">
         <div class="rack-label"><span id="rack-label">手牌</span></div>
@@ -973,8 +1179,7 @@ window.__peerJsReady=(function(){
   </section>
 </div>
 
-<div id="emoji-picker" class="hidden" role="menu" aria-label="表情"></div>
-<div id="emoji-layer" aria-hidden="true"></div>
+<div id="emoji-picker" class="hidden" role="group" aria-label="表情"></div>
 <div class="toast" id="toast" role="status"></div>
 <div id="overlay-root"></div>
 
@@ -988,7 +1193,19 @@ window.__peerJsReady=(function(){
    ================================================================ */
 var COLORS = ["r","b","o","k"];
 var COLOR_NAMES = {r:"紅", b:"藍", o:"橙", k:"黑"};
+/* 回合時間房間設定：30/60/90/120/150 秒，預設 90，冇「不限」 */
 var TURN_TIME_OPTIONS=[30,60,90,120,150];
+var DEFAULT_TURN_SECONDS=90;
+function normalizeTurnSeconds(sec){
+  sec=parseInt(sec,10);
+  return TURN_TIME_OPTIONS.indexOf(sec)>=0 ? sec : DEFAULT_TURN_SECONDS;
+}
+/* 即時表情：淨表情白名單，唔接受任意文字 */
+var EMOJIS=["😀","😂","😅","😎","🤔","😮","😱","😭","😡","🥳",
+  "👍","👏","🙏","💪","🔥","🥺","👀","🫡"];
+var EMOJI_COOLDOWN_MS=2000, EMOJI_BUBBLE_MS=3200;
+var emojiCooldownUntil=0, emojiCooldownTimer=null;
+var emojiBubbles={}, emojiPickerAnchor=null;
 var $ = function(id){ return document.getElementById(id); };
 
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -1021,10 +1238,6 @@ function normalizeBotLevel(level){
 function botLevelLabel(level){
   level=normalizeBotLevel(level);
   return level==="easy" ? "簡單" : level==="hard" ? "困難" : "中等";
-}
-function normalizeTurnSeconds(seconds){
-  seconds=Math.floor(Number(seconds));
-  return TURN_TIME_OPTIONS.indexOf(seconds)>=0 ? seconds : 90;
 }
 function buildDeck(deckType){
   var deck=[];
@@ -1638,47 +1851,67 @@ function rackUnits(ids){
   for(i=0;i<n;i+=best[i].len) units.push(ids.slice(i,i+best[i].len));
   return units;
 }
-/* 將單位逐個放入兩層欄位：單位唔拆開，嗰行排唔落成個去
-   下一行；最前邊 frontCount 個單位（排序時嘅可出組合）之間
-   同之後留一個空位分開。排唔落回 null，呼叫者加欄再排。
-   可出組合長過成行都唔拆（回 null 加欄）；其餘長過成行嘅
-   單位先迫住跨行。 */
+/* 排序 pack（真空格分隔）：
+   - 冇可出組合（frontCount=0）單純排序：按排序後次序逐格
+     填滿第一行，單位跨行尾就順延第二行頭，唔用後面單張
+     跳前填位打亂排序次序。例如單位 3+3+2 佔 8 格、下一對
+     2 張，逐格填就係第一行填滿 9 格，第二行由嗰對嘅第二
+     張開始，閱讀次序完全不變。
+   - 有可出組合：組合唔拆，組與組之間、最後一組同其餘牌
+     之間必須留一個真空格，唔可以為填滿行尾或者唔加欄而
+     取消分隔。下一組連分隔空格放唔入嗰行，就成組去第二
+     行，唔抽普通牌填返第一行行尾；其餘牌跟喺最後一組後
+     面按排序次序逐格填，跨行尾順延。兩行都放唔入就回
+     null，呼叫者加一欄再由頭排過（例如 3+3+4 三組加 7 張
+     其餘牌、10 欄：11 欄都放唔入，加到 12 欄先至第一行
+     三組加兩個真空格、第二行放其餘 7 張）。
+   長過成行嘅可出組合回 null 加欄，唔拆。 */
 function packRackUnits(units, frontCount, cols){
   if(!cols || cols<1) return null;
-  var slots=new Array(2*cols).fill(null), row=0, col=0;
-  var pending=units.map(function(unit,u){
-    return {ids:unit.slice(), front:u<frontCount,
-      originalLength:unit.length,
-      sepBefore:u>0 && u<=frontCount};
-  });
-  function place(ids){
-    ids.forEach(function(id){ slots[row*cols+col++]=id; });
+  var i;
+  /* 冇可出組合：逐格順序填，唔理單位邊界跨唔跨行尾 */
+  if(!frontCount){
+    var flat=[];
+    units.forEach(function(unit){
+      unit.forEach(function(id){ flat.push(id); });
+    });
+    if(flat.length>2*cols) return null;
+    var seqSlots=new Array(2*cols).fill(null);
+    flat.forEach(function(id,idx){ seqSlots[idx]=id; });
+    return seqSlots;
   }
-  while(pending.length){
-    if(col>=cols){ row++; col=0; }
-    if(row>1) return null;
-    var item=pending[0];
-    if(item.front && item.originalLength>cols) return null;
-    var sep=(item.sepBefore && col>0 && col<cols-1) ? 1 : 0;
-    var space=cols-col-sep;
-    if(item.ids.length<=space){
-      col+=sep; place(item.ids); pending.shift(); continue;
+  var slots=new Array(2*cols).fill(null), row=0, col=0;
+  for(i=0;i<frontCount;i++){
+    var unit=units[i];
+    if(unit.length>cols) return null;
+    /* 分隔空格係硬性：連空格放唔入嗰行就成組去下一行，
+       唔取消空格夾硬塞入行尾 */
+    var sep=(i>0 && col>0) ? 1 : 0;
+    if(col+sep+unit.length>cols){
+      row++; col=0; sep=0;
+      if(row>1) return null;
     }
-    if(space<=0){ row++; col=0; continue; }
-    /* 普通單位放唔入剩餘格都唔跳後面嘅牌填位，免打亂
-       排序次序；按原次序填滿行尾，單位跨行順延。
-       可出組合唔拆：放唔入就搵其餘放得入嘅單位填行尾，
-       冇就成組去下一行。 */
-    if(item.front){
-      /* 真空格優先：可出組連分隔空格放唔入就成組去下一行，
-         唔抽普通牌填行尾；第二行都放唔入就回 null 加欄。 */
-      if(row>0) return null;
-      row++; col=0; continue;
+    for(var m=0;m<unit.length;m++)
+      slots[row*cols+col+sep+m]=unit[m];
+    col+=sep+unit.length;
+  }
+  var restTiles=[];
+  for(i=frontCount;i<units.length;i++)
+    units[i].forEach(function(id){ restTiles.push(id); });
+  if(restTiles.length){
+    var start;
+    if(col>=cols){
+      row++; col=0;
+      if(row>1) return null;
+      start=row*cols;
+    } else {
+      /* 最後一組同其餘牌之間一樣留真空格，就算空格啱啱
+         佔住行尾都唔取消，其餘牌去第二行；放唔入回 null
+         加欄再排 */
+      start=row*cols+col+1;
     }
-    col+=sep;
-    place(item.ids.slice(0,space));
-    item.ids=item.ids.slice(space);
-    item.sepBefore=false;
+    if(start+restTiles.length>2*cols) return null;
+    restTiles.forEach(function(id,idx){ slots[start+idx]=id; });
   }
   return slots;
 }
@@ -2835,7 +3068,17 @@ function newHostState(roomCode, solo, deckType, botLevel, turnSeconds){
     deck:[], table:[], turnIdx:0, turnCounter:0, turnEndsAt:0,
     turnStartTable:[], draft:null, winner:null, finishInfo:null,
     autoConfirmed:null, /* {turnCounter, playerIdx} 時間到自動確認，俾畫面提示 */
-    turnTimer:null, botTimer:null, pingTimer:null
+    lastAction:null, /* {playerId, turnCounter} 最近成功處理嘅回合操作，認重複/過期操作 */
+    turnTimer:null, botTimer:null, pingTimer:null,
+    /* 切去其他畫面／App 嘅暫停狀態：hiddenAt 係房主去背景嘅
+       時間，pausedTurnMs／pausedSkipMs 係去背景嗰刻剩低嘅
+       回合時間／離線跳過等待，返前景照剩餘時間繼續，
+       唔重新計足成個回合。botResumeFn 係電腦下一步，
+       返前景接返嗰一步，唔重頭出牌。 */
+    hiddenAt:0, pausedTurnMs:null, pausedSkipMs:null,
+    turnTimerKind:"", turnTimerEndsAt:0,
+    botStartedTurnCounter:0, botResumeFn:null,
+    botResumeDelayMs:0, botTimerEndsAt:0
   };
 }
 function uniqueName(name){
@@ -2845,15 +3088,74 @@ function uniqueName(name){
   for(var i=2;i<20;i++) if(!taken[base+i]) return base+i;
   return base;
 }
+function makeSeatToken(){
+  var bytes=new Uint8Array(16), i, out="";
+  if(window.crypto && crypto.getRandomValues)
+    crypto.getRandomValues(bytes);
+  else for(i=0;i<bytes.length;i++)
+    bytes[i]=Math.floor(Math.random()*256);
+  for(i=0;i<bytes.length;i++)
+    out+=bytes[i].toString(16).padStart(2,"0");
+  return out;
+}
 function hostAddPlayer(name, opts){
   opts=opts||{};
   var p={ id:"p"+Math.random().toString(36).slice(2,9),
     name:uniqueName(name), isHost:!!opts.isHost, isBot:!!opts.isBot,
     connected:true, hand:[], melded:false, score:0, missed:{},
-    conn:opts.conn||null, lastSeen:Date.now(),
-    seatKey:opts.conn?Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2):"" };
+    conn:opts.conn||null, lastSeen:Date.now(), lastEmojiAt:0,
+    seatToken:opts.seatToken||null };
   host.players.push(p);
   return p;
+}
+/* 回合計時器：deadline＝跟 turnEndsAt 到期；offline-skip＝
+   回合開始嗰陣玩家已離線，5 秒後跳過。房主去背景嗰陣
+   唔真正起計時器，返前景先按暫停前剩餘時間起返。 */
+function hostClearTurnTimer(){
+  if(!host) return;
+  clearTimeout(host.turnTimer);
+  host.turnTimer=null;
+}
+function hostArmTurnTimer(delay, kind){
+  if(!host || host.phase!=="playing") return;
+  var p=host.players[host.turnIdx];
+  if(!p) return;
+  hostClearTurnTimer();
+  delay=Math.max(0, delay||0);
+  host.turnTimerKind=kind||"deadline";
+  host.turnTimerEndsAt=Date.now()+delay;
+  if(host.hiddenAt) return; /* 暫停中，返前景先起 */
+  var counter=host.turnCounter;
+  host.turnTimer=setTimeout(function(){
+    if(host && host.phase==="playing"
+       && host.turnCounter===counter
+       && host.players[host.turnIdx]===p)
+      hostTurnTimeout(p);
+  }, delay);
+}
+/* 電腦下一步排程：記低下一步同幾時行，房主去背景就停住，
+   返前景接返同一步，唔會重頭計畫、重複出牌。 */
+function hostClearBotTimer(){
+  if(!host) return;
+  clearTimeout(host.botTimer);
+  host.botTimer=null;
+  host.botResumeFn=null;
+  host.botResumeDelayMs=0;
+  host.botTimerEndsAt=0;
+}
+function hostScheduleBot(fn, delay){
+  if(!host) return;
+  clearTimeout(host.botTimer);
+  host.botTimer=null;
+  delay=Math.max(0, delay||0);
+  host.botResumeFn=fn;
+  host.botResumeDelayMs=delay;
+  host.botTimerEndsAt=Date.now()+delay;
+  if(host.hiddenAt) return; /* 暫停中，返前景先行 */
+  host.botTimer=setTimeout(function(){
+    if(host && host.botResumeFn===fn) host.botResumeFn=null;
+    fn();
+  }, delay);
 }
 function hostStartGame(){
   if(host.players.length<2) return "至少需要 2 位玩家才能開始";
@@ -2869,40 +3171,38 @@ function hostStartGame(){
   return null;
 }
 function hostBeginTurn(){
-  clearTimeout(host.turnTimer); clearTimeout(host.botTimer);
+  hostClearTurnTimer(); hostClearBotTimer();
   host.draft=null;
+  host.botStartedTurnCounter=0;
   host.turnCounter++;
   host.turnStartTable=host.table.map(function(m){return m.slice();});
   var p=host.players[host.turnIdx];
-  host.turnEndsAt=Date.now()+host.turnSeconds*1000;
-  host.offlineSkip=false;
+  var turnMs=normalizeTurnSeconds(host.turnSeconds)*1000;
+  host.turnEndsAt=Date.now()+turnMs;
+  /* 房主喺背景嗰陣有客人出完牌、輪到下一個：新回合照樣
+     暫停，剩足成個回合時間，房主返前景先開始倒數 */
+  if(host.hiddenAt){
+    host.pausedTurnMs=turnMs;
+    host.pausedSkipMs=(!p.isBot && !p.connected && !p.isHost)
+      ? Math.min(5000, turnMs) : null;
+  } else {
+    host.pausedTurnMs=null; host.pausedSkipMs=null;
+  }
   if(p.isBot){
     /* 電腦一開始就顯示「操作中」，之後逐步擺牌俾大家睇 */
     host.draft={playerIdx:host.turnIdx,
       table:host.table.map(function(m){return m.slice();}),
       turnCounter:host.turnCounter, drag:null};
-    host.botTimer=setTimeout(function(){ botTakeTurn(p); }, 1150+Math.random()*550);
+    hostScheduleBot(function(){ botTakeTurn(p); },
+      1150+Math.random()*550);
     /* 電腦同理有回合上限，萬一卡住都跟時間到規則處理 */
-    var botCounter=host.turnCounter;
-    host.turnTimer=setTimeout(function(){
-      if(host.phase==="playing" && host.turnCounter===botCounter)
-        hostTurnTimeout(p);
-    }, host.turnSeconds*1000);
+    hostArmTurnTimer(turnMs, "deadline");
   } else if(!p.connected && !p.isHost){
-    host.offlineSkip=true;
-    /* 離線玩家：5 秒後跟時間到規則處理，唔好卡住成局 */
-    host.turnTimer=setTimeout(function(){
-      if(host.phase==="playing" && host.players[host.turnIdx]===p){
-        hostTurnTimeout(p);
-      }
-    }, 5000);
+    /* 離線玩家：5 秒後跟時間到規則處理，唔好卡住成局；
+       期間佢返嚟（任何訊息）就取消跳過，照原來剩餘時間行 */
+    hostArmTurnTimer(Math.min(5000, turnMs), "offline-skip");
   } else {
-    var counter=host.turnCounter;
-    host.turnTimer=setTimeout(function(){
-      if(host.phase==="playing" && host.turnCounter===counter){
-        hostTurnTimeout(p);
-      }
-    }, host.turnSeconds*1000);
+    hostArmTurnTimer(turnMs, "deadline");
   }
   broadcast();
 }
@@ -2969,9 +3269,15 @@ function validateProposal(player, proposedTable, proposedHand){
   }
   return {ok:true, placed:placed};
 }
-function hostApplyPlace(player, proposedTable, proposedHand){
+function hostApplyPlace(player, proposedTable, proposedHand, turnCounter){
+  /* 同一回合重複送、或者過期回合嘅操作靜默忽略，唔回
+     reject，唔好彈「未輪到你」嚇用戶；回合啱但唔係佢
+     回合先係真係未輪到，照常回覆提示。 */
+  if(turnCounter!=null && turnCounter!==host.turnCounter)
+    return {ok:false, error:"未輪到你", stale:true};
   var v=validateProposal(player, proposedTable, proposedHand);
   if(!v.ok) return v;
+  host.lastAction={playerId:player.id, turnCounter:host.turnCounter};
   /* 回合結束標記錯過機會：剩低手牌本來仲出得到（加入新枱面
      或者再成新組合）先標記；房主端計，唔信客戶端。 */
   markMissedOpportunities(player, proposedHand, proposedTable, true);
@@ -2979,15 +3285,18 @@ function hostApplyPlace(player, proposedTable, proposedHand){
   host.table=proposedTable.map(function(m){ return m.slice(); });
   player.hand=proposedHand.slice();
   if(v.firstMeld) player.melded=true;
-  clearTimeout(host.turnTimer);
+  hostClearTurnTimer();
   if(player.hand.length===0){ hostFinish(player, "out"); return {ok:true}; }
   hostNextTurn();
   return {ok:true};
 }
-function hostApplyDraw(player, forced){
+function hostApplyDraw(player, forced, turnCounter){
+  if(turnCounter!=null && turnCounter!==host.turnCounter)
+    return {ok:false, error:"未輪到你", stale:true};
   if(host.phase!=="playing") return {ok:false,error:"牌局未開始"};
   if(host.players[host.turnIdx]!==player) return {ok:false,error:"未輪到你"};
-  clearTimeout(host.turnTimer);
+  host.lastAction={playerId:player.id, turnCounter:host.turnCounter};
+  hostClearTurnTimer();
   /* 抽牌前標記：啱啱抽到嗰隻今回合未有機會出，唔計入去 */
   markMissedOpportunities(player, player.hand, host.table, player.melded);
   if(host.deck.length===0){
@@ -3050,7 +3359,7 @@ function hostTurnTimeout(player){
           playerIdx:host.turnIdx};
         markMissedOpportunities(player, player.hand, draft.table, true);
         host.table=draft.table.map(function(m){ return m.slice(); });
-        clearTimeout(host.turnTimer); clearTimeout(host.botTimer);
+        hostClearTurnTimer(); hostClearBotTimer();
         hostNextTurn();
         return;
       }
@@ -3059,7 +3368,8 @@ function hostTurnTimeout(player){
   hostApplyDraw(player, true);
 }
 function hostFinish(winner, reason){
-  clearTimeout(host.turnTimer); clearTimeout(host.botTimer);
+  hostClearTurnTimer(); hostClearBotTimer();
+  host.pausedTurnMs=null; host.pausedSkipMs=null;
   host.draft=null;
   host.phase="finished"; host.winner=winner.name;
   var rows=host.players.map(function(p){
@@ -3077,7 +3387,8 @@ function hostFinish(winner, reason){
   broadcast();
 }
 function hostBackToLobby(){
-  clearTimeout(host.turnTimer); clearTimeout(host.botTimer);
+  hostClearTurnTimer(); hostClearBotTimer();
+  host.pausedTurnMs=null; host.pausedSkipMs=null;
   host.phase="lobby"; host.table=[]; host.deck=[]; host.finishInfo=null; host.winner=null; host.draft=null;
   host.players.forEach(function(p){ p.hand=[]; p.melded=false; p.missed={}; });
   broadcast();
@@ -3095,7 +3406,14 @@ function viewFor(player){
     }),
     table:host.table, deckCount:host.deck.length,
     turnIdx:host.turnIdx, turnCounter:host.turnCounter, turnEndsAt:host.turnEndsAt,
+    /* 房主去背景暫停期間，客人畫面凍結顯示剩餘時間，
+       唔跟舊 turnEndsAt 一路倒數到零；房主返嚟廣播新
+       turnEndsAt（順延咗離開時長）之後先繼續倒數 */
+    turnRemainingMs:(host.hiddenAt && host.phase==="playing"
+      && host.pausedTurnMs!=null) ? host.pausedTurnMs : null,
     autoConfirmed:host.autoConfirmed,
+    /* 只俾座位本人嘅重連密鑰（個人化 view，唔入 players 列表） */
+    seatToken:player.seatToken||null,
     myHand:player.hand.slice(), myMelded:player.melded,
     draft:host.draft ? {playerIdx:host.draft.playerIdx,
       table:host.draft.table.map(function(m){return m.slice();}),
@@ -3153,6 +3471,335 @@ function applyDraftLocal(draft){
   /* 自己回合唔使重畫（工作區已經係最新）；其他人即時睇到草稿 */
   if(me.view.phase==="playing" && me.view.turnIdx!==me.view.myIdx)
     renderGame(me.view);
+}
+
+/* ================================================================
+   即時表情：客人 send 俾房主，房主驗證白名單同每位玩家
+   2 秒冷卻先廣播俾其他人（電腦唔 send、唔收）；房主 send
+   直接廣播俾客人。遊戲畫面氣泡貼住發送者名片面向牌桌嗰邊
+   向牌桌方向放大，大堂彈喺玩家列上面，約 3.2 秒消失。
+   每個表情跟一個對應合成音效（見 playEmojiSound）：send 嘅人
+   同收到嘅人各響一次，房主自己 send 唔經呢度重響。
+   ================================================================ */
+function isValidEmoji(emoji){ return EMOJIS.indexOf(emoji)>=0; }
+function handleEmojiFrom(player, emoji){
+  if(!host || host.solo || !player || player.isBot) return false;
+  if(!isValidEmoji(emoji)) return false;
+  var now=Date.now();
+  if(now-(player.lastEmojiAt||0)<EMOJI_COOLDOWN_MS) return false;
+  player.lastEmojiAt=now;
+  var idx=host.players.indexOf(player);
+  if(idx<0) return false;
+  host.players.forEach(function(p){
+    if(p===player || p.isHost || p.isBot) return;
+    if(p.conn && p.connected){
+      try{ p.conn.send({t:"emoji", playerIdx:idx, emoji:emoji}); }catch(e){}
+    }
+  });
+  showEmojiBubble(idx, emoji);
+  /* 房主收到客人表情先響；房主自己 send 已經喺 sendEmoji 響咗，
+     唔好喺呢度再響第二次 */
+  if(!player.isHost) playEmojiSound(emoji);
+  return true;
+}
+function sendEmoji(emoji){
+  if(!isValidEmoji(emoji) || !me.view || me.view.solo) return;
+  if(Date.now()<emojiCooldownUntil) return;
+  if(me.role==="host"){ if(!host || host.solo) return; }
+  else if(me.role==="guest"){ if(!me.conn) return; }
+  else return;
+  closeEmojiPicker();
+  emojiCooldownUntil=Date.now()+EMOJI_COOLDOWN_MS;
+  updateEmojiButtons();
+  clearTimeout(emojiCooldownTimer);
+  emojiCooldownTimer=setTimeout(updateEmojiButtons, EMOJI_COOLDOWN_MS+20);
+  showEmojiBubble(me.view.myIdx, emoji);
+  playEmojiSound(emoji);
+  if(me.role==="host") handleEmojiFrom(host.players[me.view.myIdx], emoji);
+  else { try{ me.conn.send({t:"emoji", emoji:emoji}); }catch(e){} }
+}
+function updateEmojiButtons(){
+  var show=!!(me.view && !me.view.solo);
+  var cooling=Date.now()<emojiCooldownUntil;
+  ["btn-emoji-room","btn-emoji-game"].forEach(function(id){
+    var btn=$(id); if(!btn) return;
+    btn.classList.toggle("hidden", !show);
+    btn.disabled=cooling;
+  });
+  /* 聯機操作列變 8 格，單機回復 7 格 */
+  var actions=$("actions");
+  if(actions) actions.classList.toggle("has-emoji", show);
+  if(!show){ closeEmojiPicker(); return; }
+  /* 大堂玩家列重繪會換走個掣：表情盤開緊就綁返新掣兼重新定位 */
+  var picker=$("emoji-picker");
+  if(picker && !picker.classList.contains("hidden") && emojiPickerAnchor){
+    var fresh=$(emojiPickerAnchor.id);
+    if(fresh && fresh!==emojiPickerAnchor){
+      emojiPickerAnchor=fresh;
+      fresh.setAttribute("aria-expanded","true");
+    }
+    positionEmojiPicker();
+  }
+}
+function positionEmojiPicker(){
+  var picker=$("emoji-picker"), btn=emojiPickerAnchor;
+  if(!picker || !btn || picker.classList.contains("hidden")) return;
+  var r=btn.getBoundingClientRect(), w=picker.offsetWidth, h=picker.offsetHeight;
+  var left=Math.max(8, Math.min(window.innerWidth-w-8, r.right-w));
+  var top;
+  if(btn.id==="btn-emoji-game"){
+    /* 遊戲掣喺底部操作列：表情盤喺掣上面彈，唔擋手牌 */
+    top=r.top-h-8;
+  } else {
+    /* 大堂掣喺自己嗰行：下面夠位就下面彈，唔夠先去上面 */
+    top=r.bottom+8;
+    if(top+h>window.innerHeight-8) top=r.top-h-8;
+  }
+  picker.style.left=left+"px";
+  picker.style.top=Math.max(8,top)+"px";
+}
+function toggleEmojiPicker(btn){
+  var picker=$("emoji-picker");
+  if(!picker.classList.contains("hidden") && emojiPickerAnchor===btn){
+    closeEmojiPicker(); return;
+  }
+  emojiPickerAnchor=btn;
+  picker.classList.remove("hidden");
+  btn.setAttribute("aria-expanded","true");
+  positionEmojiPicker();
+}
+function closeEmojiPicker(){
+  var picker=$("emoji-picker");
+  if(picker) picker.classList.add("hidden");
+  if(emojiPickerAnchor) emojiPickerAnchor.setAttribute("aria-expanded","false");
+  emojiPickerAnchor=null;
+}
+function emojiAnchorEl(idx){
+  var roomVisible=!$("screen-room").classList.contains("hidden");
+  var root=roomVisible ? $("room-players") : $("players");
+  if(!root) return null;
+  return root.querySelector('[data-player-idx="'+idx+'"]');
+}
+function setEmojiBubbleDir(b, dir){
+  if(b.dir===dir) return;
+  b.dir=dir;
+  b.el.classList.remove("dir-down","dir-right","dir-up","dir-left");
+  if(dir) b.el.classList.add("dir-"+dir);
+}
+/* 氣泡形狀：橢圓同箭頭砌成同一條連續外框路徑，一塊填色、
+   一條金邊。邊框去到箭頭底就轉入箭頭兩邊，唔會有一段邊框
+   橫過箭頭底分隔開，亦冇空隙；成個形狀一齊放大。side 係
+   箭頭所在邊，arrow 係箭頭尖對正嘅位置（沿嗰邊座標）。
+   箭頭底闊度同尖端高度相約（約 45 度兩邊），接駁位填色
+   夠闊，唔會兩邊露出底色。SVG 視窗向外擴大 14px 包住
+   成個箭頭，唔靠 overflow:visible，箭頭唔會俾裁走一截 */
+function drawEmojiBubbleShape(b, side, arrow, small, lobby){
+  var el=b.el, W=el.offsetWidth, H=el.offsetHeight;
+  if(!W || !H || !b.shapeSvg) return;
+  /* 箭頭尖永遠對正氣泡中心：上下箭頭尖 x=W/2、左右箭頭尖
+     y=H/2。氣泡俾畫面邊夾住移位都唔跟人名中心偏移，
+     免得箭頭望落唔置中 */
+  arrow=(side==="top" || side==="bottom") ? W/2 : H/2;
+  var bw=small ? 1.5 : 2;
+  var L, a;
+  if(lobby){ L=small ? 4 : 4.8; a=L+bw/2; }
+  else{ L=small ? 7 : 8; a=L+bw/2; }
+  var x0=bw/2, y0=bw/2, w=W-bw, h=H-bw;
+  var r=Math.min(w,h)/2;
+  /* 順時針行勻橢圓外框（y 向下）：頂邊、右弧、底邊、左弧 */
+  var pts=[];
+  /* 取樣夠密，箭頭底兩點吸去外框嗰陣左右／上下對稱，
+     唔會一邊長一邊短望落歪咗 */
+  function edge(x1,y1,x2,y2){
+    var n=Math.max(1,Math.round(Math.hypot(x2-x1,y2-y1)/0.5));
+    for(var i=0;i<n;i++) pts.push([x1+(x2-x1)*i/n, y1+(y2-y1)*i/n]);
+  }
+  function arc(cx,cy,a1,a2){
+    var n=Math.max(2,Math.round(Math.abs(a2-a1)/0.02));
+    for(var i=0;i<n;i++){
+      var t=a1+(a2-a1)*i/n;
+      pts.push([cx+r*Math.cos(t), cy+r*Math.sin(t)]);
+    }
+  }
+  edge(x0+r,y0, x0+w-r,y0);
+  arc(x0+w-r,y0+r, -Math.PI/2, Math.PI/2);
+  edge(x0+w-r,y0+h, x0+r,y0+h);
+  arc(x0+r,y0+r, Math.PI/2, Math.PI*1.5);
+  /* 箭頭底兩點喺外框上面搵：箭頭俾畫面邊夾住移去近橢圓弧位
+     嗰陣，底點跟住落喺弧上面，兩邊線仍然同邊框連成一體 */
+  var tip, t1, t2;
+  if(side==="top"){ tip=[arrow,-L]; t1=[arrow-a,y0]; t2=[arrow+a,y0]; }
+  else if(side==="bottom"){
+    tip=[arrow,H+L]; t1=[arrow+a,y0+h]; t2=[arrow-a,y0+h]; }
+  else if(side==="left"){
+    tip=[-L,arrow]; t1=[x0,arrow+a]; t2=[x0,arrow-a]; }
+  else{ tip=[W+L,arrow]; t1=[x0+w,arrow-a]; t2=[x0+w,arrow+a]; }
+  function nearest(t){
+    var bi=0, bd=Infinity;
+    for(var i=0;i<pts.length;i++){
+      var dx=pts[i][0]-t[0], dy=pts[i][1]-t[1], d=dx*dx+dy*dy;
+      if(d<bd){ bd=d; bi=i; }
+    }
+    return bi;
+  }
+  var i1=nearest(t1), i2=nearest(t2);
+  function f(v){ return Math.round(v*10)/10; }
+  var d="M"+f(pts[i1][0])+" "+f(pts[i1][1])
+       +"L"+f(tip[0])+" "+f(tip[1])
+       +"L"+f(pts[i2][0])+" "+f(pts[i2][1]);
+  /* 由第二個底點順時針行返去第一個底點，行長嗰邊，
+     跳過箭頭底嗰段外框，唔留分隔線 */
+  var i=i2;
+  while(i!==i1){
+    i=(i+1)%pts.length;
+    d+="L"+f(pts[i][0])+" "+f(pts[i][1]);
+  }
+  d+="Z";
+  var pad=14;
+  b.shapeSvg.setAttribute("width",W+pad*2);
+  b.shapeSvg.setAttribute("height",H+pad*2);
+  b.shapeSvg.setAttribute("viewBox",
+    (-pad)+" "+(-pad)+" "+(W+pad*2)+" "+(H+pad*2));
+  /* SVG 座標原點對正氣泡邊框盒左上角：absolute 定位以
+     padding 盒為準，要扣返邊框粗幼同擴大嗰截 */
+  b.shapeSvg.style.left=(-pad-bw)+"px";
+  b.shapeSvg.style.top=(-pad-bw)+"px";
+  b.shapePath.setAttribute("d",d);
+  b.shapePath.setAttribute("stroke-width",bw);
+  el.classList.add("shaped");
+}
+function positionEmojiBubble(idx){
+  var b=emojiBubbles[idx]; if(!b) return;
+  if(!me.view || !me.view.players[idx]
+     || me.view.players[idx].name!==b.name){
+    removeEmojiBubble(idx); return;
+  }
+  var anchor=emojiAnchorEl(idx);
+  if(!anchor) return;
+  var r=anchor.getBoundingClientRect();
+  /* 氣泡對正人名可見範圍（捲動容器），唔跟橫向移動緊嘅文字走 */
+  var nameEl=anchor.querySelector(".pname-scroll")
+    || anchor.querySelector(".player-name");
+  var nr=nameEl ? nameEl.getBoundingClientRect() : r;
+  var inGame=!$("screen-game").classList.contains("hidden")
+    && $("screen-room").classList.contains("hidden");
+  if(!inGame){
+    /* 大堂維持舊款：氣泡喺玩家列上面，箭頭向下指住人名。
+       氣泡中心對正發送者人名中心（唔係成行中心）；
+       俾畫面邊夾住要移位嗰陣氣泡照移，但箭頭尖留喺
+       氣泡中心，唔跟住偏移 */
+    setEmojiBubbleDir(b, null);
+    var cx=nr.left+nr.width/2;
+    var bw=b.el.offsetWidth, half=bw/2;
+    var left=Math.max(half+6, Math.min(window.innerWidth-half-6, cx));
+    var arrowLeft=half;
+    b.el.style.setProperty("--arrow-left", arrowLeft+"px");
+    /* 箭頭尖掂住玩家列頂邊：氣泡底同頂邊之間淨係留箭頭
+       露出嗰截（桌面約 7px、手機細氣泡約 6px），唔浮半空；
+       成個氣泡喺人名上面，唔遮人名同分數 */
+    var tip=window.innerWidth<=560 ? 6 : 7;
+    var top=r.top-b.el.offsetHeight-tip+1;
+    if(top<2) top=2;
+    b.el.style.left=left+"px";
+    b.el.style.top=top+"px";
+    drawEmojiBubbleShape(b,"bottom",arrowLeft,
+      window.innerWidth<=560,true);
+    return;
+  }
+  /* 遊戲畫面：按名片同牌桌嘅實際相對位置定方向，氣泡貼住
+     名片面向牌桌嗰邊，由名片邊緣向牌桌方向放大（名片喺牌桌
+     上面就喺名片下方向下放大，喺左邊就喺名片右方向右放大，
+     餘此類推）。轉屏／版面改變經 resize、scroll 同重繪重新
+     行呢度，方向同位置會跟住改 */
+  var fr=$("felt").getBoundingClientRect();
+  var dir;
+  if(r.bottom<=fr.top+1) dir="down";
+  else if(r.right<=fr.left+1) dir="right";
+  else if(r.top>=fr.bottom-1) dir="up";
+  else if(r.left>=fr.right-1) dir="left";
+  else{
+    var dx=(fr.left+fr.right-r.left-r.right)/2;
+    var dy=(fr.top+fr.bottom-r.top-r.bottom)/2;
+    dir=Math.abs(dx)>Math.abs(dy) ? (dx>0 ? "right" : "left")
+                                  : (dy>0 ? "down" : "up");
+  }
+  setEmojiBubbleDir(b, dir);
+  var bw2=b.el.offsetWidth, bh=b.el.offsetHeight;
+  /* 箭頭尖掂住名片邊：氣泡同名片之間淨係留箭頭露出嗰截
+     （桌面約 8px、手機細氣泡約 7px），唔浮半空；放大錨點
+     喺貼住名片嗰邊，氣泡唔會向名片方向生長遮住人名、
+     隻數同分數 */
+  var gap=(window.innerWidth<=560
+    || (window.innerWidth>window.innerHeight
+        && window.innerHeight<=520)) ? 7 : 8;
+  var left2, top2, arrowPos;
+  if(dir==="down" || dir==="up"){
+    /* 氣泡中心對正發送者人名中心；俾畫面邊夾住要移位嗰陣
+       氣泡照移，但箭頭尖同放大錨點留喺氣泡中心 */
+    var cx2=nr.left+nr.width/2;
+    left2=Math.max(6, Math.min(window.innerWidth-bw2-6, cx2-bw2/2));
+    var arrowLeft2=bw2/2;
+    arrowPos=arrowLeft2;
+    b.el.style.setProperty("--arrow-left", arrowLeft2+"px");
+    top2=dir==="down" ? r.bottom+gap : r.top-gap-bh;
+    top2=Math.max(6, Math.min(window.innerHeight-bh-6, top2));
+  } else {
+    /* 氣泡中心對正發送者人名高度；俾畫面邊夾住要移位嗰陣
+       氣泡照移，但箭頭尖同放大錨點留喺氣泡中心 */
+    var cy=nr.top+nr.height/2;
+    top2=Math.max(6, Math.min(window.innerHeight-bh-6, cy-bh/2));
+    var arrowTop=bh/2;
+    arrowPos=arrowTop;
+    b.el.style.setProperty("--arrow-top", arrowTop+"px");
+    left2=dir==="right" ? r.right+gap : r.left-gap-bw2;
+    left2=Math.max(6, Math.min(window.innerWidth-bw2-6, left2));
+  }
+  b.el.style.left=left2+"px";
+  b.el.style.top=top2+"px";
+  drawEmojiBubbleShape(b,
+    dir==="down" ? "top" : dir==="up" ? "bottom"
+      : dir==="right" ? "left" : "right",
+    arrowPos, gap===7, false);
+}
+function repositionEmojiBubbles(){
+  Object.keys(emojiBubbles).forEach(function(idx){
+    positionEmojiBubble(Number(idx)); });
+}
+function removeEmojiBubble(idx){
+  var b=emojiBubbles[idx]; if(!b) return;
+  clearTimeout(b.fadeTimer); clearTimeout(b.removeTimer);
+  if(b.el.parentNode) b.el.parentNode.removeChild(b.el);
+  delete emojiBubbles[idx];
+}
+function clearEmojiBubbles(){
+  Object.keys(emojiBubbles).forEach(function(idx){
+    removeEmojiBubble(Number(idx)); });
+}
+function showEmojiBubble(idx, emoji){
+  if(!isValidEmoji(emoji) || !me.view || !me.view.players[idx]) return;
+  if(me.view.players[idx].isBot) return;
+  removeEmojiBubble(idx);
+  var el=document.createElement("div");
+  el.className="emoji-bubble";
+  el.innerHTML='<span class="emoji-glyph">'+emoji+'</span>';
+  el.setAttribute("aria-hidden","true");
+  var svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("class","bubble-shape");
+  svg.setAttribute("aria-hidden","true");
+  var shapePath=document.createElementNS(
+    "http://www.w3.org/2000/svg","path");
+  svg.appendChild(shapePath);
+  el.appendChild(svg);
+  document.body.appendChild(el);
+  var b={el:el, shapeSvg:svg, shapePath:shapePath,
+    name:me.view.players[idx].name, dir:undefined,
+    fadeTimer:null, removeTimer:null};
+  emojiBubbles[idx]=b;
+  positionEmojiBubble(idx);
+  b.fadeTimer=setTimeout(function(){ el.classList.add("fading"); },
+    EMOJI_BUBBLE_MS-260);
+  b.removeTimer=setTimeout(function(){ removeEmojiBubble(idx); },
+    EMOJI_BUBBLE_MS);
 }
 
 /* ---------- 電腦玩家 ---------- */
@@ -3338,8 +3985,9 @@ function botFindMove(table, hand, deadline, jokerValue, hard){
   consider({subset:[], resultMelds:seedMelds,
             placedIds:seedPlaced, contained:0});
   if(best && best.placedIds.length===hand.length) return best;
+  /* 困難永遠將枱面組合列入考慮，搶枱面百搭重組出牌 */
   var relevant=botRelevantMelds(table, hand,
-    jokerValue>0 || hard || hand.length===1);
+    hard || jokerValue>0 || hand.length===1);
   function trySubset(subsetIdx, capMs){
     var subsetMelds=subsetIdx.map(function(i){ return table[i]; });
     var solved=botSolvePool(subsetMelds, hand, seedMelds, seedPlaced,
@@ -3585,8 +4233,8 @@ function botPlan(p, budgetMs){
     if(q!==p && q.hand.length<opponentMin)
       opponentMin=q.hand.length;
   });
-  /* 百搭唔亂用：困難留得更實（要幫到出普通牌先肯用），
-     但對手剩好少牌嗰陣唔再留，盡出搶先出完 */
+  /* 百搭取捨：困難肯用百搭換出牌（罰分輕），對手剩少牌
+     嗰陣更進取；中等保留百搭多啲，對手剩兩隻先盡出 */
   var jokerValue=hard
     ? (opponentMin<=3 ? 100 : opponentMin<=4 ? 20 : -20)
     : (opponentMin<=2 ? 100 : -70);
@@ -3612,6 +4260,10 @@ function botPlan(p, budgetMs){
 function botTakeTurn(p){
   if(!host || host.phase!=="playing" || host.players[host.turnIdx]!==p) return;
   var counter=host.turnCounter;
+  /* 同一回合只可以開始一次：房主去背景再返嚟係接返
+     hostResumeFn 嗰一步，唔會再入嚟重頭計畫出牌 */
+  if(host.botStartedTurnCounter===counter) return;
+  host.botStartedTurnCounter=counter;
   var plan=botPlan(p);
   var steps=plan.steps;
   if(steps.length>8){ /* 步數太多就抽樣，唔好等太耐 */
@@ -3622,7 +4274,9 @@ function botTakeTurn(p){
   }
   if(!steps.length)
     steps=[host.table.map(function(m){ return m.slice(); })];
-  /* 每一步停耐啲俾大家睇清邊個出咗乜；抽牌回合就快少少 */
+  /* 每步約 1.8 秒俾大家跟到邊個出咗乜，步數多就收窄
+     少少（>3 步約 1.6 秒、>5 步約 1.4 秒）；
+     抽牌回合約 0.9 秒 */
   var interval=!plan.place ? 900
     : steps.length>5 ? 1400 : steps.length>3 ? 1600 : 1800;
   var idx=0;
@@ -3634,11 +4288,11 @@ function botTakeTurn(p){
         turnCounter:counter, drag:null};
       broadcastDraft(null);
       idx++;
-      host.botTimer=setTimeout(step, interval);
+      hostScheduleBot(step, interval);
       return;
     }
-    /* 最後一步再停一停，先確認出牌／抽牌 */
-    host.botTimer=setTimeout(function(){
+    /* 最後一步停約 0.9 秒，先確認出牌／抽牌 */
+    hostScheduleBot(function(){
       if(!host || host.phase!=="playing"
          || host.turnCounter!==counter
          || host.players[host.turnIdx]!==p) return;
@@ -3647,7 +4301,7 @@ function botTakeTurn(p){
         if(r.ok) return;
       }
       hostApplyDraw(p);
-    }, plan.place ? 900 : 400);
+    }, plan.place ? 900 : 300);
   }
   step();
 }
@@ -3669,22 +4323,57 @@ var me = {
   role:null, /* host | guest */
   name:"", roomCode:"", peer:null, conn:null,
   view:null, ended:false, reconnectTries:0, lastMsgAt:0,
-  guestId:"", transport:null, relayClient:null, reconnecting:false
+  guestId:"", transport:null, relayClient:null, reconnecting:false,
+  /* 切去其他畫面再返嚟：hiddenAt 記去背景時間，
+     foregroundGraceUntil／resyncSentAt 俾客人返前景後
+     一段寬限等房主回覆，唔好一返嚟就當斷線；
+     reconnectTimer 係重連排程（一直重試，唔放棄） */
+  hiddenAt:0, foregroundGraceUntil:0, resyncSentAt:0,
+  lastForegroundAt:0, reconnectTimer:null,
+  /* 座位重連密鑰：房主開座位嗰陣生成、只經個人化訊息
+     俾返嗰位客人，客人只存喺自己部機記憶體；
+     重連綁返原座位要對啱密鑰，淨知人名唔可以冒認 */
+  seatToken:""
 };
 /* 本回合工作區（只喺輪到我嗰陣用） */
 var work = null; /* {turnCounter, table, hand, startTableIds, selTable:Set, selMeld} */
+/* 抽牌／確認出牌只送一次：送出後用 turnCounter 鎖住同一回合，
+   連按、網絡延遲、房主已處理但新 view 未返嗰陣，第二次操作
+   直接忽略，唔會再送去房主俾佢回「未輪到你」。收到新回合
+   view 或者真正 reject 先解鎖；十秒都冇回音就解鎖俾用戶
+   重試（房主會靜默忽略過期重複，唔怕送兩次）。 */
+var pendingAction = null; /* {t, turnCounter, timer} */
+function clearPendingAction(){
+  if(pendingAction && pendingAction.timer)
+    clearTimeout(pendingAction.timer);
+  pendingAction=null;
+}
+function pendingForTurn(turnCounter){
+  return !!(pendingAction
+    && pendingAction.turnCounter===turnCounter);
+}
 var sortMode = "color";
 /* 預選：唔係自己回合都可以揀定手牌，回合切換唔清走，到自己回合即刻出得 */
 var handSel = {};
 /* 手牌架：上下兩層欄位格，rackSlots[i]=牌id 或 null（空位）。
    牌放邊格留邊格；抽新牌入第一個空位；欄位唔夠自動加（保留行列位置）。 */
 var rackSlots = [], rackCols = 0, slotTap = null;
-var lastAuthoritativeHandCount = null;
+/* 牌架縮欄只由權威手牌（view.myHand）減少觸發：自己回合將牌
+   擺上枱面草稿令 work.hand 減少唔算，排序暫時加欄亦唔會即刻
+   縮返破壞排序；確認出牌／超時自動確認令權威手牌真係少咗，
+   先縮返去默認欄數（或手牌需要嘅欄數，取較大者）。
+   預留加欄（容量要夠手牌+2）只由權威手牌真係增加觸發，
+   即抽牌／罰牌：牌架內移動、枱面牌放返手牌草稿都唔觸發，
+   嗰啲情況空位夠就唔加欄，唔俾預留規則逼大牌架。 */
+var lastAuthHandCount = null, rackShrinkPending = false,
+    rackGrowPending = false;
 function currentHandIds(){
   return work ? work.hand : (me.view ? me.view.myHand : []);
 }
-function resetRack(){ rackSlots=[]; rackCols=0; handSel={}; slotTap=null;
-  lastAuthoritativeHandCount=null; }
+function resetRack(){
+  rackSlots=[]; rackCols=0; handSel={}; slotTap=null;
+  rackShrinkPending=false; rackGrowPending=false;
+}
 function rackBaseCols(){
   var w=($("hand") && $("hand").clientWidth) || window.innerWidth || 360;
   return w>=1000 ? 15 : w>=700 ? 12 : w>=520 ? 10 : 9;
@@ -3698,15 +4387,15 @@ function expandRackCols(newCols){
   }
   rackSlots=next; rackCols=newCols;
 }
-/* 權威手牌減少後收返欄數去默認／剛好夠用：按原有
-   左至右、上行至下行次序壓返入新欄數，唔遺失或跳亂次序。 */
-function shrinkRackForHand(handCount){
-  var target=Math.max(rackBaseCols(), Math.ceil((handCount+2)/2));
-  if(!rackCols || rackCols<=target) return;
-  var sequence=rackSlots.filter(function(id){ return !!id; });
-  var next=new Array(2*target).fill(null);
-  sequence.forEach(function(id,i){ if(i<next.length) next[i]=id; });
-  rackSlots=next; rackCols=target;
+/* 縮欄：跟返牌架閱讀次序（第一行左至右、再第二行）順序
+   壓入新欄數，保留原有先後次序，唔將超出欄數嘅牌填入較前
+   空位令次序跳亂；唔遺失牌，欄數最少要放得曬現有牌。 */
+function compactRackToCols(target){
+  var tiles=rackSlots.filter(function(id){ return !!id; });
+  target=Math.max(target, Math.ceil(tiles.length/2), 1);
+  rackSlots=new Array(2*target).fill(null);
+  tiles.forEach(function(id,i){ rackSlots[i]=id; });
+  rackCols=target;
 }
 /* 整理手牌架。frontGroups 只喺用戶主動撳排序嗰陣傳入：
    可出組合放最前、組間留空位，其餘牌按排序方式排喺後面。
@@ -3730,15 +4419,23 @@ function distributeRack(ids, frontGroups){
 }
 /* 同權威手牌同步：出咗嘅牌留空位，新牌（抽/派/拎返）入第一個空位，
    其餘位置一律唔郁 —— 用戶自己排嘅位唔會俾同步破壞。 */
-function syncRack(hand, authoritativeCount){
+function syncRack(hand){
   if(!rackCols){
+    rackShrinkPending=false; rackGrowPending=false;
     rackCols=Math.max(rackBaseCols(), Math.ceil((hand.length+4)/2));
     distributeRack(sortHand(hand,sortMode));
-    lastAuthoritativeHandCount=(authoritativeCount==null
-      ? hand.length : authoritativeCount);
     return;
   }
-  while(2*rackCols < hand.length+2) expandRackCols(rackCols+1);
+  /* 加欄門檻：平時只要求放得曬現有牌；權威手牌真係增加
+     （抽牌／罰牌）嗰次先要求埋 +2 預留。牌架內移動或者
+     枱面牌放返嚟令草稿手牌增加，空位夠就唔加欄。 */
+  var authCount=me.view ? me.view.myHand.length : hand.length;
+  var need=hand.length;
+  if(rackGrowPending){
+    rackGrowPending=false;
+    need=Math.max(need, authCount)+2;
+  }
+  while(2*rackCols < need) expandRackCols(rackCols+1);
   var inHand={}, seen={};
   hand.forEach(function(id){ inHand[id]=true; });
   rackSlots=rackSlots.map(function(id){
@@ -3751,74 +4448,148 @@ function syncRack(hand, authoritativeCount){
     if(idx<0){ expandRackCols(rackCols+1); idx=rackSlots.indexOf(null); }
     rackSlots[idx]=id; seen[id]=true;
   });
-  if(authoritativeCount!=null){
-    if(lastAuthoritativeHandCount!=null
-       && authoritativeCount<lastAuthoritativeHandCount)
-      shrinkRackForHand(authoritativeCount);
-    lastAuthoritativeHandCount=authoritativeCount;
+  /* 權威手牌減少觸發縮欄：縮返去 max(默認欄數,
+     ceil((權威手牌+2)/2))，牌面回復默認大細；順序壓縮
+     保留閱讀次序。冇觸發就唔縮，排序加咗嘅欄唔受影響。 */
+  if(rackShrinkPending){
+    rackShrinkPending=false;
+    var target=Math.max(rackBaseCols(),
+      Math.ceil((authCount+2)/2));
+    if(rackCols>target) compactRackToCols(target);
   }
 }
-/* 將一組牌放入欄位：放去有牌嘅位置唔交換，改為插入目標牌
-   之前，目標同之後所有牌整體向後移 X 格（X=插入牌數），
-   跨行尾順延下一行。單張放去空位就直接放空位。 */
-function placeGroupInRack(ids, startIdx){
-  if(!rackCols || !ids.length) return;
-  startIdx=Math.max(0, Math.min(rackSlots.length-1, startIdx));
-  var occupant=rackSlots[startIdx];
-  var moving={};
-  ids.forEach(function(id){ moving[id]=true; });
-  if(occupant && moving[occupant]){
-    var pos=ids.map(function(id){return rackSlots.indexOf(id);})
-      .filter(function(i){return i>=0;}).sort(function(a,b){return a-b;});
-    var contiguous=pos.length===ids.length
-      && pos.every(function(v,i){return v===pos[0]+i;});
-    if(contiguous && startIdx===pos[0]) return;
+/* 落點起始格：按用戶實際揸住組入面邊一張換算。手指格
+   係被揸嗰張將會落嘅格，起始格＝手指格－揸住嗰張喺組
+   入面嘅序號（同行計欄，唔跨行借上一行尾格），再按成組
+   闊度夾住行頭／行尾：手指去到行尾範圍，起始格退到行
+   尾-X+1，成組佔嗰行最後 X 格、最後一張正好喺行尾最
+   後一格，唔跨去下一行、唔拒絕、唔加欄；組長過成行先
+   退而求其次夾牌架尾（跨行無可避免）。咁三張組原本佔
+   0,1,2格，揸中間
+   嗰張向右移一格，手指去到第2格，起始格就係1，成組
+   移去1,2,3格；唔會因為手指仲喺原本嗰段入面就當放回
+   原位，一跳跳去3,4,5格。揸第一／最後一張同樣按相對
+   位移計。起始格完全等於原起始格先係放回原位（見
+   placeGroupInRack 同 targetInfo）。冇揸住序號（點選空位
+   放低）就當手指格係起始格。 */
+function rackDropStart(idx, ids, grabIdx){
+  var count=ids && ids.length ? ids.length : 1;
+  var grab=Math.max(0, Math.min(count-1, grabIdx||0));
+  if(!rackCols) return idx-grab;
+  var cap=2*rackCols;
+  idx=Math.max(0, Math.min(cap-1, idx));
+  if(count>rackCols)
+    return Math.max(0, Math.min(cap-count, idx-grab));
+  var rowStart=Math.floor(idx/rackCols)*rackCols;
+  var startCol=Math.max(0,
+    Math.min(rackCols-count, (idx%rackCols)-grab));
+  return rowStart+startCol;
+}
+/* 將一組牌放入欄位：多牌插入係原子操作。
+   - startIdx 係手指格，插入組第一張放喺按揸住序號換
+     算出嚟嘅起始格（見 rackDropStart，行頭／行尾按組
+     闊夾位），成組連續佔 X 格、保持原次序，唔交換、
+     唔散去其他空格。
+   - 落點原有牌必須緊貼插入組後一格，之後原有牌整體
+     順移。唔可以先將插入組由原位抽走再 splice 插入：
+     咁落點空格／原位空格會俾推到組後面，順移牌同組
+     之間隔一格（例如三張 8 插入空格，1 隔一格先到）。
+     而家直接砌結果：落點之前嘅原有牌唔郁；落點起嘅
+     原有牌順序排喺組後面。途中空格只喺順移牌仍然被
+     推後（寫入位後過原位）嗰陣先吸收移位，追返原位
+     之後嘅間隔原樣保留；落點起連續空段夠大就成組入
+     空段、其他牌唔郁，都係呢條規則嘅自然結果。
+   - 成組只移一／兩格嗰陣，新起始格同原本嗰段重疊：
+     俾新組身遮住嘅原位唔可以當空格吸收移位，否則
+     後面嘅牌會俾額外拉前（例如7,7,7,12,3,11,空,空,13
+     移一格，13會錯去第7格）。嗰啲原位直接跳過，後面
+     嘅牌只移一格，再由之後嘅真空格吸收，13留喺原位。
+     組身以外嘅原位就同真空格一樣處理。
+   - 順移溢出牌架尾嘅原有牌，先去落點之前嘅其他空格
+     ／插入組原位，唔係插入組散去空格。牌架內移動手牌
+     總數冇變、容量本來足夠，欄數必須不變，插入行尾、
+     重複插入都一樣。只有枱面牌放返嚟而總牌數真係多
+     過容量，先加欄到啱啱放得曬。
+   - 起始格完全等於原起始格（成組連續原位）先係放回
+     原位，唔郁；移一格都照執行插入順移。 */
+function placeGroupInRack(ids, startIdx, grabIdx){
+  if(!rackCols || !ids || !ids.length) return;
+  var seen={}, group=[];
+  ids.forEach(function(id){
+    if(!seen[id]){ seen[id]=true; group.push(id); }
+  });
+  ids=group;
+  var x=ids.length, cap=2*rackCols;
+  startIdx=Math.max(0, Math.min(cap-1, startIdx));
+  /* 總牌數真係多過容量（枱面牌放返嚟）先加欄，落點行列
+     位置保留，加完再按新行尾夾位。 */
+  var total=rackSlots.filter(function(id){ return !!id; }).length
+    + ids.filter(function(id){
+        return rackSlots.indexOf(id)<0; }).length;
+  if(total>cap){
+    var r0=Math.floor(startIdx/rackCols), c0=startIdx%rackCols;
+    expandRackCols(Math.ceil(total/2));
+    cap=2*rackCols;
+    startIdx=Math.min(cap-1, r0*rackCols+c0);
   }
-  if(ids.length===1 && !occupant){
-    var origin=rackSlots.indexOf(ids[0]);
-    if(origin>=0) rackSlots[origin]=null;
-    rackSlots[startIdx]=ids[0];
-    return;
-  }
-  /* 枱面牌放返嚟而空位唔夠移位，先加欄，唔好推走任何牌 */
-  var emptyCount=rackSlots.filter(function(id){ return !id; }).length;
-  var incoming=ids.filter(function(id){
-    return rackSlots.indexOf(id)<0;
-  }).length;
-  while(emptyCount<incoming){
-    var oldCols=rackCols, r=Math.floor(startIdx/oldCols),
-        c=startIdx%oldCols;
-    expandRackCols(rackCols+1);
-    startIdx=r*rackCols+c;
-    emptyCount=rackSlots.filter(function(id){ return !id; }).length;
-  }
-  /* 插入組第一張就放喺落點格，成組連續佔 X 格；落點同之後
-     原有牌整體順移，緊貼插入組後面。順移途中嘅空格先吸收
-     移位，溢出嘅原有牌先去其他空格（包括原位），唔加欄。 */
-  var cap=rackSlots.length;
+  var start=rackDropStart(startIdx, ids, grabIdx);
+  var firstIdx=rackSlots.indexOf(ids[0]);
+  if(firstIdx>=0 && start===firstIdx
+     && ids.every(function(id,i){
+       return rackSlots.indexOf(id)===firstIdx+i;
+     })) return; /* 放回原位 */
+  /* base＝原有牌面，插入組原位騰空；落點之前原樣保留，
+     原位空格留俾溢出牌。vacated 記低原位，區分俾新組
+     身遮住嘅原位同真空格。 */
+  var vacated={};
+  ids.forEach(function(id){
+    var p=rackSlots.indexOf(id);
+    if(p>=0) vacated[p]=true;
+  });
   var base=rackSlots.map(function(id){
-    return (id && moving[id]) ? null : id;
+    return id && seen[id] ? null : id;
   });
-  var expanded=base.slice(0,startIdx).concat(ids, base.slice(startIdx));
-  var remove=ids.length;
-  for(var i=startIdx+ids.length;i<expanded.length && remove>0;i++){
-    if(!expanded[i]){ expanded.splice(i,1); i--; remove--; }
+  var next=new Array(cap).fill(null);
+  for(var i=0;i<start;i++) next[i]=base[i];
+  ids.forEach(function(id,i){ next[start+i]=id; });
+  /* 落點起嘅原有牌順序排喺組後一格起。俾新組身遮住嘅
+     原位跳過，唔吸收移位（成組移一／兩格先啱）；其他
+     空格（真空格／組身以外原位）只喺寫入位 w 仍然後
+     過原位 j、即順移牌仲被推後嗰陣先吸收，w 追返 j
+     之後間隔原樣保留。溢出嘅原有牌收集起嚟，放入落
+     點之前嘅空格／原位。 */
+  var w=start+x, overflow=[];
+  for(var j=start;j<cap;j++){
+    if(vacated[j] && j<start+x) continue;
+    var item=base[j];
+    if(!item && w>j) continue;
+    if(w<cap){ next[w]=item; w++; }
+    else if(item) overflow.push(item);
   }
-  var overflow=expanded.slice(cap).filter(function(id){ return !!id; });
-  var next=expanded.slice(0,cap);
-  overflow.forEach(function(id){
-    var idx=next.indexOf(null);
-    if(idx>=0) next[idx]=id;
-  });
-  while(next.length<cap) next.push(null);
+  for(var k=0;k<start && overflow.length;k++)
+    if(!next[k]) next[k]=overflow.shift();
+  /* 容量夠就一定放得曬（見上面計法）；萬一仲有剩，唔遺失牌，
+     加欄放入第一個空位。 */
+  while(overflow.length){
+    expandRackCols(rackCols+1);
+    var grown=new Array(2*rackCols).fill(null);
+    for(var g=0;g<next.length;g++){
+      if(!next[g]) continue;
+      var gr=Math.floor(g/(rackCols-1)), gc=g%(rackCols-1);
+      grown[gr*rackCols+gc]=next[g];
+    }
+    next=grown;
+    var emptyAt=next.indexOf(null);
+    if(emptyAt<0) break;
+    next[emptyAt]=overflow.shift();
+  }
   rackSlots=next;
 }
-function rearrangeRack(ids, slotIdx){
-  placeGroupInRack(ids, slotIdx);
+function rearrangeRack(ids, slotIdx, grabIdx){
+  placeGroupInRack(ids, slotIdx, grabIdx);
   refresh();
 }
 var drawArmed = false;
-var pendingTurnAction = null; /* {turnCounter,t} 已送出、等新回合 */
 /* 動畫 / 上一手追蹤 */
 var lastSnapshot = null;   /* 上一個 view 嘅摘要，用嚟計邊啲牌係新出 */
 var lastPlay = null;       /* {text, ids, mine} 顯示邊個出咗咩 */
@@ -3868,10 +4639,25 @@ try{
 }catch(e){}
 var audioCtx=null, audioMaster=null, lastSoundAt={};
 var lastTurnSoundKey="", lastFinishSoundKey="";
+/* AudioContext 唔係 running（suspended／iOS interrupted 等）
+   就嘗試 resume；resume 失敗唔好變成未處理嘅 promise rejection */
+function resumeAudioCtx(){
+  if(!audioCtx || audioCtx.state==="running") return;
+  try{
+    var p=audioCtx.resume();
+    if(p && p.catch) p.catch(function(){});
+  }catch(e){}
+}
 function unlockAudio(){
   try{
-    /* iOS：將 WebAudio 切去媒體播放通道，靜音掣唔再 mute 遊戲音效 */
-    if(navigator.audioSession) navigator.audioSession.type="playback";
+    /* iOS：用戶互動解鎖音效嗰陣同步將 audio session 設做
+       playback，令 iPhone 靜音掣唔再 mute WebAudio 遊戲音效；
+       唔支援 audioSession 嘅瀏覽器跳過，設定失敗亦唔阻解鎖 */
+    try{
+      if(navigator.audioSession
+         && navigator.audioSession.type!=="playback")
+        navigator.audioSession.type="playback";
+    }catch(e){}
     if(!audioCtx){
       var AC=window.AudioContext||window.webkitAudioContext;
       if(!AC) return false;
@@ -3880,7 +4666,7 @@ function unlockAudio(){
       audioMaster.gain.value=0.9;
       audioMaster.connect(audioCtx.destination);
     }
-    if(audioCtx.state!=="running"){ var rp=audioCtx.resume(); if(rp&&rp.catch) rp.catch(function(){}); }
+    resumeAudioCtx();
     return true;
   }catch(e){ return false; }
 }
@@ -3923,7 +4709,7 @@ function playSound(name){
     return true;
   lastSoundAt[name]=now;
   try{
-    if(audioCtx.state!=="running"){ var rp=audioCtx.resume(); if(rp&&rp.catch) rp.catch(function(){}); }
+    resumeAudioCtx();
     switch(name){
       case "myTurn": /* 三音上行，最清楚嗰個 */
         soundTone(880,0,0.16,"triangle",0.20);
@@ -3969,88 +4755,120 @@ function playSound(name){
     return true;
   }catch(e){ return false; }
 }
-/* 即時表情音效：每個表情一個卡通式合成短音，唔外連音檔；
-   send 同收到嘅人都響一次，跟現有音效開關。 */
+/* 火焰呼嘯：噪聲經帶通濾波掃頻，音量先漲後收，
+   同 soundNoise 一開波最大聲再衰減唔同 */
+function soundWhoosh(delay, dur, vol, freqFrom, freqTo){
+  var t0=audioCtx.currentTime+delay;
+  var len=Math.max(1,Math.floor(audioCtx.sampleRate*dur));
+  var buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate);
+  var data=buf.getChannelData(0);
+  for(var i=0;i<len;i++) data[i]=Math.random()*2-1;
+  var src=audioCtx.createBufferSource(); src.buffer=buf;
+  var filter=audioCtx.createBiquadFilter();
+  filter.type="bandpass"; filter.Q.value=1.1;
+  filter.frequency.setValueAtTime(freqFrom,t0);
+  filter.frequency.exponentialRampToValueAtTime(freqTo,t0+dur);
+  var g=audioCtx.createGain();
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.exponentialRampToValueAtTime(vol,t0+dur*0.4);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  src.connect(filter); filter.connect(g); g.connect(audioMaster);
+  src.start(t0);
+}
+/* 即時表情音效：18 個表情各有一個卡通式合成短音，約 0.3 至
+   0.7 秒，音量適中，跟現有音效開關；關咗完全唔響。
+   send 嘅人同收到嘅人聽到同一個音，每次只響一次（觸發點
+   見 sendEmoji／handleEmojiFrom／guestOnData）。 */
 function playEmojiSound(emoji){
-  if(!soundOn || !audioCtx) return false;
+  if(!soundOn) return "muted";
+  if(!audioCtx) return false;
   try{
-    if(audioCtx.state!=="running"){ var rp=audioCtx.resume(); if(rp&&rp.catch) rp.catch(function(){}); }
+    resumeAudioCtx();
     switch(emoji){
-      case "😀":
-        soundTone(659.3,0,0.12,"triangle",0.13);
-        soundTone(880,0.10,0.20,"triangle",0.14);
+      case "😀": /* 明快上行兩音 */
+        soundTone(659.3,0,0.14,"triangle",0.13);
+        soundTone(987.8,0.11,0.22,"triangle",0.13);
         break;
-      case "😂":
-        [1046.5,880,1046.5,783.99].forEach(function(f,i){
-          soundTone(f,i*0.075,0.085,"sine",0.10,f*0.82);
+      case "😂": /* 快速四下笑聲式短音，逐下微微下滑 */
+        [932.3,830.6,932.3,830.6].forEach(function(f,i){
+          soundTone(f,i*0.09,0.08,"triangle",0.12,f*0.8);
         });
         break;
-      case "😅":
-        soundTone(587.3,0,0.18,"sine",0.10,440);
-        soundTone(493.9,0.17,0.16,"sine",0.09,587.3);
+      case "😅": /* 尷尬滑音：兩段下滑，越滑越低 */
+        soundTone(739.99,0,0.28,"sine",0.10,554.4);
+        soundTone(622.3,0.24,0.24,"sine",0.09,466.2);
         break;
-      case "😎":
-        soundTone(196,0,0.24,"sawtooth",0.045,146.8);
-        soundTone(293.7,0.17,0.20,"triangle",0.11);
+      case "😎": /* 低沉有型滑音：低音慢慢滑上，帶五度泛音 */
+        soundTone(196,0,0.45,"triangle",0.16,293.7);
+        soundTone(392,0.18,0.27,"sine",0.06,587.3);
         break;
-      case "🤔":
-        soundTone(392,0,0.18,"sine",0.10);
-        soundTone(440,0.18,0.30,"sine",0.10,587.3);
+      case "🤔": /* 慢速疑問上揚音：停一停再上揚 */
+        soundTone(440,0,0.18,"sine",0.10);
+        soundTone(523.3,0.22,0.34,"sine",0.10,698.5);
         break;
-      case "😮":
-        soundTone(440,0,0.30,"triangle",0.12,880);
+      case "😮": /* 「嘩」式上滑音 */
+        soundTone(523.3,0,0.40,"sine",0.12,1046.5);
+        soundTone(1046.5,0,0.40,"sine",0.04,1568);
         break;
-      case "😱":
-        soundTone(1568,0,0.34,"sawtooth",0.040,783.99);
+      case "😱": /* 高音急降 */
+        soundTone(1568,0,0.44,"triangle",0.09,523.3);
         break;
-      case "😭":
-        soundTone(587.3,0,0.24,"sine",0.10,440);
-        soundTone(523.3,0.25,0.28,"sine",0.10,392);
+      case "😭": /* 兩下低沉抽泣式下滑音 */
+        soundTone(587.3,0,0.22,"sine",0.11,440);
+        soundTone(554.4,0.26,0.28,"sine",0.11,392);
         break;
-      case "😡":
-        soundTone(98,0,0.38,"square",0.055,82.4);
-        soundTone(104,0.05,0.32,"square",0.035,87.3);
+      case "😡": /* 低頻怒氣震音：低方波快速脈衝加低鳴 */
+        [146.8,138.6,130.8,123.5,116.5,110].forEach(function(f,i){
+          soundTone(f,i*0.07,0.06,"square",0.06);
+        });
+        soundTone(73.4,0,0.42,"sine",0.14,61.7);
         break;
-      case "🥳":
-        soundNoise(0,0.10,0.07,1000,2600);
-        [523.3,659.3,783.99,1046.5].forEach(function(f,i){
-          soundTone(f,0.03+i*0.075,0.22,"triangle",0.12);
+      case "🥳": /* 派對上行琶音 */
+        [523.3,659.3,784,1046.5].forEach(function(f,i){
+          soundTone(f,i*0.09,0.22,"triangle",0.12);
         });
         break;
-      case "👍":
-        soundTone(523.3,0,0.12,"triangle",0.12);
-        soundTone(783.99,0.11,0.22,"triangle",0.13);
+      case "👍": /* 肯定兩音：低而穩 */
+        soundTone(392,0,0.13,"triangle",0.13);
+        soundTone(523.3,0.12,0.24,"triangle",0.14);
         break;
-      case "👏":
-        [0,0.13,0.26].forEach(function(delay){
-          soundNoise(delay,0.075,0.13,1900,900);
+      case "👏": /* 三下拍掌聲 */
+        [0,0.15,0.30].forEach(function(d){
+          soundNoise(d,0.09,0.14,1700,1000);
         });
         break;
-      case "🙏":
-        soundTone(880,0,0.48,"sine",0.085);
-        soundTone(1318.5,0.02,0.38,"sine",0.035);
+      case "🙏": /* 柔和鐘聲：基音加泛音慢慢衰減 */
+        soundTone(880,0,0.60,"sine",0.11);
+        soundTone(1320,0,0.45,"sine",0.045);
+        soundTone(1760,0,0.30,"sine",0.025);
         break;
-      case "💪":
-        soundTone(98,0,0.30,"triangle",0.18,196);
-        soundNoise(0,0.08,0.06,500,180);
+      case "💪": /* 低沉力量重音 */
+        soundTone(98,0,0.44,"sine",0.20,65.4);
+        soundTone(196,0.01,0.34,"triangle",0.09,130.8);
+        soundNoise(0,0.07,0.05,500,180);
         break;
-      case "🔥":
-        soundNoise(0,0.55,0.085,500,2600);
-        soundNoise(0.16,0.08,0.045,2400,1200);
-        soundNoise(0.32,0.07,0.04,2800,1400);
+      case "🔥": /* 火焰呼嘯聲加幾下火星劈啪 */
+        soundWhoosh(0,0.62,0.11,320,2100);
+        soundTone(82.4,0,0.55,"sine",0.05,110);
+        [0.18,0.34,0.47].forEach(function(d){
+          soundNoise(d,0.03,0.03,2400,1400);
+        });
         break;
-      case "🥺": /* 柔弱懇求：兩下高音下滑嗚咽 */
-        soundTone(1174.7,0,0.22,"sine",0.06,987.8);
-        soundTone(1318.5,0.24,0.26,"sine",0.055,1046.5);
+      case "🥺": /* 柔弱懇求：兩下高音下滑嗚咽，音量收細，
+         音高約高😭一個八度，第二下再高少少更似求人 */
+        soundTone(1174.7,0,0.20,"sine",0.055,987.8);
+        soundTone(1318.5,0.26,0.24,"sine",0.06,1046.5);
         break;
-      case "👀":
-        soundTone(1174.7,0,0.07,"sine",0.09);
-        soundTone(1174.7,0.14,0.07,"sine",0.09);
+      case "👀": /* 兩下眨眼短音 */
+        soundTone(987.8,0,0.13,"sine",0.09,1318.5);
+        soundTone(987.8,0.19,0.13,"sine",0.09,1318.5);
         break;
-      case "🫡":
-        soundTone(392,0,0.14,"triangle",0.12);
-        soundTone(523.3,0.13,0.14,"triangle",0.12);
-        soundTone(783.99,0.26,0.30,"triangle",0.13);
+      case "🫡": /* 三音敬禮號角聲 */
+        [392,523.3,659.3].forEach(function(f,i){
+          var dur=i===2?0.30:0.18;
+          soundTone(f,i*0.16,dur,"triangle",0.14);
+          soundTone(f*2,i*0.16,dur,"square",0.03);
+        });
         break;
       default: return false;
     }
@@ -4071,20 +4889,137 @@ function updateSoundBtn(){
   btn.textContent=soundOn?"音效開":"音效關";
   btn.setAttribute("aria-pressed", soundOn?"true":"false");
 }
+/* 全屏掣：只有喺 GitHub 版（by622.github.io）而且瀏覽器支援
+   元素全屏先顯示，撳入全屏收起網址列、再撳退出。其他網址
+   （包括空間版）一律隱藏——空間版撳全屏會壞。唔靠嵌入偵測：
+   空間版係 App 直接開，window.self===window.top，偵測唔到。
+   iPhone Safari 等唔支援亦隱藏，唔俾人撳完冇反應。
+   入／出全屏後重新排版見 bindEvents 嘅 fullscreenchange。 */
+function isGitHubHost(){
+  return location.hostname==="by622.github.io";
+}
+function fullscreenElement(){
+  return document.fullscreenElement
+    || document.webkitFullscreenElement || null;
+}
+function fullscreenSupported(){
+  if(!isGitHubHost()) return false;
+  var el=document.documentElement;
+  return !!((document.fullscreenEnabled && el.requestFullscreen)
+    || (document.webkitFullscreenEnabled && el.webkitRequestFullscreen));
+}
+/* 放大／縮小圖示：四角括號向外＝入全屏，向內＝退出全屏 */
+var FS_ICON_EXPAND='<svg class="fs-icon" viewBox="0 0 24 24" fill="none"'
+  +' stroke="currentColor" stroke-width="2.4" stroke-linecap="round"'
+  +' stroke-linejoin="round" aria-hidden="true">'
+  +'<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>';
+var FS_ICON_SHRINK='<svg class="fs-icon" viewBox="0 0 24 24" fill="none"'
+  +' stroke="currentColor" stroke-width="2.4" stroke-linecap="round"'
+  +' stroke-linejoin="round" aria-hidden="true">'
+  +'<path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></svg>';
+function updateFullscreenBtn(){
+  var btn=$("btn-fullscreen"); if(!btn) return;
+  if(!fullscreenSupported()){ btn.classList.add("hidden"); return; }
+  btn.classList.remove("hidden");
+  var on=!!fullscreenElement();
+  btn.innerHTML=on?FS_ICON_SHRINK:FS_ICON_EXPAND;
+  btn.setAttribute("aria-pressed", on?"true":"false");
+  btn.setAttribute("aria-label", on?"退出全屏":"全屏");
+  btn.setAttribute("title", on?"退出全屏":"全屏");
+}
+function toggleFullscreen(){
+  if(!fullscreenSupported() && !fullscreenElement()){
+    updateFullscreenBtn();
+    return;
+  }
+  try{
+    if(fullscreenElement()){
+      var exit=document.exitFullscreen || document.webkitExitFullscreen;
+      if(exit){
+        var ep=exit.call(document);
+        if(ep && ep.catch) ep.catch(function(){});
+      }
+      return;
+    }
+    var el=document.documentElement;
+    var req=el.requestFullscreen || el.webkitRequestFullscreen;
+    if(!req) return;
+    var rp;
+    try{ rp=req.call(el,{navigationUI:"hide"}); }
+    catch(e){ rp=req.call(el); }
+    if(rp && rp.catch) rp.catch(function(){
+      updateFullscreenBtn();
+      toast("未能進入全屏");
+    });
+  }catch(e){
+    updateFullscreenBtn();
+    toast("未能進入全屏");
+  }
+}
+/* 長人名橫向移動：人名闊過第一行先郁，停一停、捲到尾、
+   停一停、返轉頭循環，完整顯示唔截斷；短名唔郁。
+   玩家卡每次重繪都換新元素，用同一個起點計相位，
+   重繪後接返原本進度，唔會成日由頭停過。 */
+var nameMarqueeEpoch=(window.performance && performance.now)
+  ? performance.now() : Date.now();
+function setupNameMarquees(){
+  if(reducedMotion()) return;
+  /* 橫屏側欄（遊戲名片）人名換行顯示，唔使移動；大堂玩家列
+     橫屏照舊要移動，唔俾長名推走標籤同掣 */
+  var landscapeSide=window.matchMedia
+    && window.matchMedia("(orientation: landscape) and (max-height: 880px)").matches;
+  requestAnimationFrame(function(){
+    var wraps=document.querySelectorAll(
+      "#players .pname-scroll, #room-players .pname-scroll");
+    for(var i=0;i<wraps.length;i++){
+      var wrap=wraps[i], text=wrap.firstElementChild;
+      if(landscapeSide && wrap.closest && wrap.closest("#players"))
+        continue;
+      if(!text || !wrap.isConnected || !text.animate) continue;
+      var dist=Math.ceil(text.getBoundingClientRect().width
+        - wrap.clientWidth)+2;
+      if(dist<=3) continue;
+      if(text.getAnimations)
+        text.getAnimations().forEach(function(a){ a.cancel(); });
+      var pauseMs=1200;
+      var scrollMs=Math.max(900, dist/30*1000);
+      var total=pauseMs*2+scrollMs*2;
+      var end="translateX(-"+dist+"px)";
+      var anim=text.animate([
+        {transform:"translateX(0)", offset:0, easing:"linear"},
+        {transform:"translateX(0)", offset:pauseMs/total,
+          easing:"ease-in-out"},
+        {transform:end, offset:(pauseMs+scrollMs)/total, easing:"linear"},
+        {transform:end, offset:(pauseMs*2+scrollMs)/total,
+          easing:"ease-in-out"},
+        {transform:"translateX(0)", offset:1}
+      ],{duration:total, iterations:Infinity});
+      var now=(window.performance && performance.now)
+        ? performance.now() : Date.now();
+      anim.currentTime=(now-nameMarqueeEpoch)%total;
+    }
+  });
+}
 
 function homeStatus(msg, isErr){
   var el=$("home-status"); el.textContent=msg||"";
   el.className="status-line"+(isErr?" err":"");
 }
-var currentScreen="";
+var currentScreen=null;
 function showScreen(name){
-  var changed=currentScreen!==name; currentScreen=name;
   ["home","room","game"].forEach(function(s){
     $("screen-"+s).classList.toggle("hidden", s!==name);
   });
+  /* 只有遊戲畫面停用下拉重新整理（見 CSS .in-game）；
+     首頁同大堂唔加，維持正常捲動 */
   document.documentElement.classList.toggle("in-game", name==="game");
   document.body.classList.toggle("in-game", name==="game");
-  if(changed) window.scrollTo(0,0);
+  /* b0.7.11：真係轉畫面先跳頂；同一畫面更新（加入／移除電腦玩家、
+     有人加入房間）唔郁捲動位置，免得大堂撳掣畫面瞬移頂部 */
+  if(currentScreen!==name){
+    currentScreen=name;
+    window.scrollTo(0,0);
+  }
 }
 function peerIdFor(code){ return "rummi-by-"+code.toLowerCase(); }
 function makeRoomCode(){
@@ -4171,9 +5106,10 @@ function chooseBotLevel(scope, level){
   updateBotPickers(me.view);
 }
 
-/* 回合時間選擇：同牌組、電腦難度一樣，首頁揀定開房/單機；
-   入房後房主喺大堂仲可以改，客人只睇到選擇，開局後鎖定。 */
-var selectedTurnSeconds=90;
+/* 回合時間選擇：同牌組／電腦難度一樣，首頁揀定開房/單機用
+   幾多秒；入房後房主喺大堂仲可以改，客人只睇到選擇，
+   開局後鎖定，返回大堂先改得。 */
+var selectedTurnSeconds=DEFAULT_TURN_SECONDS;
 function updateTimePickers(view){
   var roomSeconds=view ? normalizeTurnSeconds(view.turnSeconds)
                        : selectedTurnSeconds;
@@ -4518,10 +5454,16 @@ function createRoom(solo){
   var name=($("host-name").value||"").trim();
   if(!name){ homeStatus("請先輸入玩家名稱。", true); $("host-name").focus(); return; }
   me.name=name; me.role="host"; me.ended=false; me.transport=null;
+  if(me.reconnectTimer){
+    clearTimeout(me.reconnectTimer);
+    me.reconnectTimer=null;
+  }
+  me.reconnecting=false; me.reconnectTries=0;
+  me.hiddenAt=0; me.foregroundGraceUntil=0; me.resyncSentAt=0;
+  me.seatToken="";
   if(solo){
     stopHostRelay();
-    host=newHostState("", true, selectedDeckType, selectedBotLevel,
-      selectedTurnSeconds);
+    host=newHostState("", true, selectedDeckType, selectedBotLevel, selectedTurnSeconds);
     hostAddPlayer(name,{isHost:true});
     hostAddPlayer(pickBotName(),{isBot:true});
     hostAddPlayer(pickBotName(),{isBot:true});
@@ -4533,8 +5475,7 @@ function createRoom(solo){
      唔再等信令伺服器等到彈「連唔到連線伺服器」先知出事。 */
   var code=makeRoomCode();
   me.roomCode=code;
-  host=newHostState(code,false,selectedDeckType,selectedBotLevel,
-    selectedTurnSeconds);
+  host=newHostState(code,false,selectedDeckType,selectedBotLevel,selectedTurnSeconds);
   hostAddPlayer(name,{isHost:true});
   netStatus={peer:false, peerFailed:false, relayUp:0, announced:false};
   homeStatus("");
@@ -4617,21 +5558,59 @@ function playerByConn(conn){
   for(var i=0;i<host.players.length;i++) if(host.players[i].conn===conn) return host.players[i];
   return null;
 }
+/* 已知客人有任何訊息到（leave 除外）＝佢返咗嚟：
+   即刻改返在線。客人切去其他畫面嗰陣 ping 停咗、
+   超過 20 秒俾房主標記離線，但 conn 仲喺度；以前
+   佢返嚟 ping 恢復，房主只更新 lastSeen、冇改返
+   connected，broadcast 又跳過離線玩家，佢就卡住
+   睇到舊畫面、郁唔到、又唔觸發重連。
+   如果正輪到佢而且回合係因為佢離線先行緊 5 秒跳過
+   計時，取消跳過，照 turnEndsAt 原來剩餘時間行，
+   唔重新計足；已經過期／已經俾跳過就唔補返。
+   回傳佢之前係咪離線，俾呼叫方決定要唔要廣播同步。 */
+function hostMarkGuestSeen(p, conn){
+  if(!host || !p) return false;
+  var wasOffline=!p.connected;
+  if(conn) p.conn=conn;
+  p.connected=true;
+  p.lastSeen=Date.now();
+  if(host.phase==="playing"
+     && host.players[host.turnIdx]===p
+     && host.turnTimerKind==="offline-skip"){
+    host.pausedSkipMs=null;
+    hostArmTurnTimer(Math.max(0, host.turnEndsAt-Date.now()),
+      "deadline");
+  }
+  return wasOffline;
+}
 function hostOnData(conn, data){
   if(!host || !data || typeof data!=="object") return;
   var p=playerByConn(conn);
   if(data.t==="join"){
-    if(p){ try{ conn.send({t:"view",view:viewFor(p)}); }catch(e){} return; }
+    if(p){
+      var wasOfflineJoin=hostMarkGuestSeen(p, conn);
+      try{ conn.send({t:"welcome", name:p.name,
+        token:p.seatToken||null}); }catch(e){}
+      if(wasOfflineJoin) broadcast();
+      else { try{ conn.send({t:"view",view:viewFor(p)}); }catch(e){} }
+      return;
+    }
     var wantName=String(data.name||"玩家").slice(0,12);
-    /* 重連：同名而且離線中嘅玩家重新綁定 */
+    /* 重連：同名座位要對啱座位密鑰先重新綁定（離線中
+       或者舊連線未斷都得），繼續同一局；回合時間照原來
+       剩餘，唔重計。淨知人名冇密鑰唔可以冒認座位攞
+       人哋手牌：大堂當新玩家加入（人名自動加尾），
+       開咗局就拒絕。 */
     var existing=null;
     host.players.forEach(function(pl){
-      if(!pl.isHost && !pl.isBot && pl.name===wantName &&
-         pl.seatKey && data.seatKey===pl.seatKey) existing=pl;
+      if(!pl.isHost && !pl.isBot && pl.name===wantName) existing=pl;
     });
-    if(existing){
-      existing.conn=conn; existing.connected=true; existing.lastSeen=Date.now();
-      try{ conn.send({t:"welcome", name:existing.name, seatKey:existing.seatKey}); }catch(e){}
+    if(existing && existing.seatToken
+       && typeof data.token==="string"
+       && data.token===existing.seatToken){
+      hostMarkGuestSeen(existing, conn);
+      try{ conn.send({t:"welcome", name:existing.name,
+        token:existing.seatToken}); }catch(e){}
       broadcast();
       return;
     }
@@ -4643,8 +5622,10 @@ function hostOnData(conn, data){
       try{ conn.send({t:"error", msg:"房間已滿（最多 4 人）。"}); }catch(e){}
       return;
     }
-    var np=hostAddPlayer(wantName,{conn:conn});
-    try{ conn.send({t:"welcome", name:np.name, seatKey:np.seatKey}); }catch(e){}
+    var np=hostAddPlayer(wantName,
+      {conn:conn, seatToken:makeSeatToken()});
+    try{ conn.send({t:"welcome", name:np.name,
+      token:np.seatToken}); }catch(e){}
     toast("「"+np.name+"」已加入房間。");
     broadcast();
     return;
@@ -4652,52 +5633,69 @@ function hostOnData(conn, data){
   if(data.t==="relay-ack"){
     /* 客人確認用邊條中繼，之後只經嗰條送，唔使幾條一齊送 */
     if(conn._relayGuest && conn._lastClient) conn._clients=[conn._lastClient];
-    if(p) p.lastSeen=Date.now();
+    if(p && hostMarkGuestSeen(p, conn)) broadcast();
     return;
   }
-  if(!p) return;
-  p.lastSeen=Date.now();
-  /* 客人轉畫面返嚟：任何訊息都當復活，改返在線並同步最新畫面。
-     回合時間照原來剩餘，唔重計。 */
-  var revived=!p.connected && data.t!=="leave";
-  if(revived){
-    p.connected=true;
-    /* 輪到佢而未俾離線跳過：取消5秒跳過，用返原來剩餘時間 */
-    if(host.phase==="playing" && host.offlineSkip &&
-       host.players[host.turnIdx]===p && host.turnEndsAt>Date.now()){
-      host.offlineSkip=false;
-      clearTimeout(host.turnTimer);
-      var counter=host.turnCounter;
-      host.turnTimer=setTimeout(function(){
-        if(host && host.phase==="playing" && host.turnCounter===counter)
-          hostTurnTimeout(p);
-      }, host.turnEndsAt-Date.now());
+  if(!p){
+    /* 唔認得呢條連線（例如大堂離線太耐座位已被清走）：
+       叫客人用同名重新 join 綁定，唔好靜默唔理佢 */
+    if(data.t==="ping" || data.t==="resync"){
+      try{ conn.send({t:"rejoin"}); }catch(e){}
     }
-  }
-  if(data.t==="ping" || data.t==="resync"){
-    if(revived) broadcast();
-    else if(data.t==="resync"){ try{ conn.send({t:"view",view:viewFor(p)}); }catch(e){} }
     return;
   }
-  if(data.t==="draft"){
-    handleDraftFrom(p, data);
-  } else if(data.t==="place"){
-    if(data.turnCounter!=null && data.turnCounter!==host.turnCounter) return;
-    var r=hostApplyPlace(p, data.table, data.hand);
-    if(!r.ok){ try{ conn.send({t:"reject", msg:r.error}); }catch(e){} broadcast(); }
-  } else if(data.t==="draw"){
-    if(data.turnCounter!=null && data.turnCounter!==host.turnCounter) return;
-    var r2=hostApplyDraw(p);
-    if(!r2.ok){ try{ conn.send({t:"reject", msg:r2.error}); }catch(e){} }
-  } else if(data.t==="emoji"){
-    handleEmojiFrom(p, data.emoji);
-  } else if(data.t==="leave"){
+  if(data.t==="leave"){
     hostOnGuestGone(conn, true);
+    return;
+  }
+  /* leave 以外任何訊息都證明客人返咗嚟：改返在線。
+     ping／resync 廣播最新畫面同步（ping 平時每 5 秒一次，
+     已在線就唔使次次廣播；由離線復活或者客人主動
+     resync 先廣播）。其他訊息如果係復活嗰下，
+     先廣播一次更新全房嘅在線狀態同畫面，先再處理。 */
+  var wasOffline=hostMarkGuestSeen(p, conn);
+  if(data.t==="ping" || data.t==="resync"){
+    if(data.t==="resync" || wasOffline) broadcast();
+    return;
+  }
+  if(wasOffline) broadcast();
+  if(data.t==="emoji"){
+    handleEmojiFrom(p, data.emoji);
+  } else if(data.t==="draft"){
+    handleDraftFrom(p, data);
+  } else if(data.t==="place" || data.t==="draw"){
+    var actionCounter=data.turnCounter==null ? null
+      : Math.floor(Number(data.turnCounter));
+    if(actionCounter!=null && !(actionCounter>=0)) return;
+    /* 重複／過期／未來回合嘅操作靜默忽略，唔回 reject toast；
+       牌局完結後重送啱啱嗰下成功操作都一樣。舊版客人冇帶
+       turnCounter，佢啱啱成功操作完又重送都靜默忽略。 */
+    if(actionCounter!=null && actionCounter!==host.turnCounter)
+      return;
+    if(actionCounter!=null && host.phase!=="playing"
+       && host.lastAction && host.lastAction.playerId===p.id
+       && host.lastAction.turnCounter===actionCounter)
+      return;
+    if(actionCounter==null && host.players[host.turnIdx]!==p
+       && host.lastAction && host.lastAction.playerId===p.id)
+      return;
+    var r=data.t==="place"
+      ? hostApplyPlace(p, data.table, data.hand, actionCounter)
+      : hostApplyDraw(p, false, actionCounter);
+    if(!r.ok && !r.stale){
+      try{ conn.send({t:"reject", msg:r.error,
+        turnCounter:actionCounter}); }catch(e){}
+      if(data.t==="place") broadcast();
+    }
   }
 }
 function hostOnGuestGone(conn, voluntary){
   var p=playerByConn(conn);
-  if(!p || !p.connected) return;
+  if(!p) return;
+  /* 已標記離線但 conn 仲喺度嗰陣收到 close／error：
+     保留 conn，客人 ping 返嚟仲可以復活；主動 leave
+     就照處理，唔好俾離線狀態擋住清走座位 */
+  if(!p.connected && !voluntary) return;
   p.connected=false; p.conn=null;
   if(host.draft && host.players[host.draft.playerIdx]===p) host.draft=null;
   if(host.phase==="lobby"){
@@ -4712,6 +5710,9 @@ function startHostHeartbeat(){
   clearInterval(host && host.pingTimer);
   host.pingTimer=setInterval(function(){
     if(!host) return;
+    /* 房主去咗背景：唔好因為自己收唔到 ping 就將全房
+       標記離線／清走大堂座位；返前景會重置寬限期 */
+    if(host.hiddenAt) return;
     var now=Date.now(), changed=false;
     host.players.forEach(function(p){
       if(p.isHost||p.isBot||!p.conn) return;
@@ -4738,8 +5739,15 @@ function joinRoom(){
   var code=($("join-code").value||"").trim().toUpperCase();
   if(!name){ homeStatus("請先輸入玩家名稱。", true); $("guest-name").focus(); return; }
   if(code.length!==6){ homeStatus("房號為 6 位，請檢查是否輸入正確。", true); $("join-code").focus(); return; }
+  /* 換咗房或者換咗名，舊座位密鑰唔再適用 */
+  if(me.roomCode!==code || me.name!==name) me.seatToken="";
   me.name=name; me.role="guest"; me.roomCode=code; me.ended=false;
   me.reconnectTries=0; me.transport=null; me.reconnecting=false;
+  if(me.reconnectTimer){
+    clearTimeout(me.reconnectTimer);
+    me.reconnectTimer=null;
+  }
+  me.hiddenAt=0; me.foregroundGraceUntil=0; me.resyncSentAt=0;
   if(!me.guestId) me.guestId=Math.random().toString(36).slice(2,12);
   setNetBusy(true);
   homeStatus("正在連接房主…");
@@ -4795,7 +5803,8 @@ function guestPeerConnect(first, seq, onFail){
       me.transport="peer"; me.reconnecting=false;
       setNetBusy(false);
       me.lastMsgAt=Date.now(); me.reconnectTries=0;
-      conn.send({t:"join", name:me.name, seatKey:me.seatKey||""});
+      me.resyncSentAt=0; me.foregroundGraceUntil=0;
+      conn.send({t:"join", name:me.name, token:me.seatToken||null});
       if(!first) toast("重新連線成功！");
       homeStatus("");
     });
@@ -4849,7 +5858,7 @@ function guestRelayConnect(first, seq, onFail){
         topics:[guestTopic],
         onUp:function(){
           if(done || stale()) return;
-          conn.send({t:"join", name:me.name, seatKey:me.seatKey||""});
+          conn.send({t:"join", name:me.name, token:me.seatToken||null});
         },
         onDown:function(wasUp){
           if(stale()) return;
@@ -4874,6 +5883,7 @@ function guestRelayConnect(first, seq, onFail){
               });
               setNetBusy(false);
               me.lastMsgAt=Date.now(); me.reconnectTries=0;
+              me.resyncSentAt=0; me.foregroundGraceUntil=0;
               homeStatus("");
               if(!first) toast("重新連線成功！");
               conn.send({t:"relay-ack"});
@@ -4887,15 +5897,72 @@ function guestRelayConnect(first, seq, onFail){
     });
   });
 }
+/* 房主有回覆＝連線仲喺度：取消重連排程同返前景寬限，
+   唔好舊連線明明通返，仲去拆咗佢重新連 */
+function guestNoteHostAlive(){
+  me.resyncSentAt=0;
+  me.foregroundGraceUntil=0;
+  if(me.reconnectTimer){
+    clearTimeout(me.reconnectTimer);
+    me.reconnectTimer=null;
+  }
+  if(me.reconnecting){
+    me.reconnecting=false;
+    me.reconnectTries=0;
+  }
+}
 function guestOnData(data){
   if(!data || typeof data!=="object") return;
   me.lastMsgAt=Date.now();
-  if(data.t==="welcome"){ me.name=data.name; if(data.seatKey) me.seatKey=data.seatKey; }
-  else if(data.t==="view"){ onView(data.view); }
+  if(data.t==="ping"){
+    /* 房主仲喺度；如果我以為斷咗線，補 send resync
+       等房主廣播最新畫面，收到 view 就正式取消重連 */
+    me.resyncSentAt=0;
+    if(me.reconnecting && me.conn && !me.ended){
+      try{ me.conn.send({t:"resync"}); }catch(e){}
+    }
+  }
+  else if(data.t==="rejoin"){
+    /* 房主唔認得呢條連線：用同名重新 join，綁返原座位 */
+    if(me.role==="guest" && me.conn && !me.ended){
+      try{ me.conn.send({t:"join", name:me.name, token:me.seatToken||null}); }catch(e){}
+    }
+  }
+  else if(data.t==="welcome"){
+    me.name=data.name;
+    if(typeof data.token==="string" && data.token)
+      me.seatToken=data.token;
+    guestNoteHostAlive();
+  }
+  else if(data.t==="view"){
+    if(data.view && typeof data.view.seatToken==="string"
+       && data.view.seatToken)
+      me.seatToken=data.view.seatToken;
+    guestNoteHostAlive(); onView(data.view);
+  }
   else if(data.t==="draft"){ applyDraftLocal(data.draft||null); }
-  else if(data.t==="emoji"){ receiveEmoji(data.fromIdx, data.emoji); }
+  else if(data.t==="emoji"){
+    if(isValidEmoji(data.emoji) && me.view
+       && typeof data.playerIdx==="number"
+       && me.view.players[data.playerIdx]){
+      showEmojiBubble(data.playerIdx, data.emoji);
+      playEmojiSound(data.emoji);
+    }
+  }
   else if(data.t==="error"){ homeStatus(data.msg, true); toast(data.msg); leaveRoom(true); }
-  else if(data.t==="reject"){ pendingTurnAction=null; playSound("invalid"); toast(data.msg); if(me.view) renderGame(me.view); }
+  else if(data.t==="reject"){
+    var rejectCounter=data.turnCounter==null ? null
+      : Math.floor(Number(data.turnCounter));
+    /* 過期 reject（唔係等緊嗰下操作）唔彈提示；回合已經
+       過咗先收到嘅「未輪到你」都係重複操作嘅尾巴，靜默。 */
+    if(pendingAction && rejectCounter!=null
+       && rejectCounter!==pendingAction.turnCounter) return;
+    if(!pendingAction && data.msg==="未輪到你" && me.view
+       && me.view.turnIdx!==me.view.myIdx) return;
+    clearPendingAction();
+    playSound("invalid"); toast(data.msg);
+    if(me.view && me.view.phase==="playing") refresh();
+  }
   else if(data.t==="ended"){ showEnded(data.msg||"房主已離開，本局結束。"); }
 }
 function guestOnDisconnect(){
@@ -4905,22 +5972,46 @@ function guestOnDisconnect(){
   toast("與房主的連線已中斷，正在嘗試重新連接…");
   guestScheduleReconnect();
 }
+/* 重連唔再試幾次就放棄彈「牌局結束」：房主可能只係
+   切去其他畫面，返嚟就會通。一直重試到房主返嚟
+   （同名座位重新綁定、繼續同一局）或者自己撳離開；
+   間隔由 3 秒逐步加到上限約 10 秒，唔密密轟中繼。 */
+function guestRunReconnect(seq){
+  me.reconnectTimer=null;
+  if(me.ended || me.role!=="guest" || seq!==netAttemptSeq) return;
+  try{ if(me.peer) me.peer.destroy(); }catch(e){}
+  try{ if(me.relayClient) me.relayClient.close(); }catch(e){}
+  me.peer=null; me.relayClient=null;
+  guestConnect(false, seq);
+}
 function guestScheduleReconnect(){
   if(me.ended || me.role!=="guest") return;
+  if(me.reconnectTimer) return; /* 已排咗下一次，唔重複排 */
+  me.reconnecting=true;
   me.reconnectTries++;
-  /* 房主可能只係轉去第二個畫面，唔好試幾次就放棄彈結束；
-     一直重試到房主返嚟或者自己離開。 */
+  var delay=Math.min(10000, 3000+(me.reconnectTries-1)*1000);
   var seq=netAttemptSeq;
-  setTimeout(function(){
-    if(me.ended || seq!==netAttemptSeq) return;
-    try{ if(me.peer) me.peer.destroy(); }catch(e){}
-    try{ if(me.relayClient) me.relayClient.close(); }catch(e){}
-    me.peer=null; me.relayClient=null;
-    guestConnect(false, seq);
-  }, Math.min(10000, 3000+me.reconnectTries*500));
+  me.reconnectTimer=setTimeout(function(){
+    guestRunReconnect(seq);
+  }, delay);
+}
+/* 客人返前景嗰陣如果等緊下一次重連，即刻試，唔使等足間隔 */
+function guestExpediteReconnect(){
+  if(!me.reconnectTimer) return;
+  clearTimeout(me.reconnectTimer);
+  var seq=netAttemptSeq;
+  me.reconnectTimer=setTimeout(function(){
+    guestRunReconnect(seq);
+  }, 0);
 }
 function showEnded(msg){
   me.ended=true;
+  if(me.reconnectTimer){
+    clearTimeout(me.reconnectTimer);
+    me.reconnectTimer=null;
+  }
+  me.reconnecting=false;
+  closeEmojiPicker(); clearEmojiBubbles();
   $("overlay-root").innerHTML=
     '<div class="overlay"><div class="box" style="text-align:center;">'+
     '<h2>牌局結束</h2><p style="color:var(--muted);line-height:1.7;">'+esc(msg)+'</p>'+
@@ -4928,7 +6019,14 @@ function showEnded(msg){
     '</div></div>';
 }
 function leaveRoom(silent){
-  hideEmojiUi();
+  clearPendingAction();
+  closeEmojiPicker(); clearEmojiBubbles();
+  if(me.reconnectTimer){
+    clearTimeout(me.reconnectTimer);
+    me.reconnectTimer=null;
+  }
+  me.hiddenAt=0; me.foregroundGraceUntil=0; me.resyncSentAt=0;
+  me.seatToken="";
   netAttemptSeq++; /* 取消進行中嘅開房／入房重試 */
   setNetBusy(false);
   if(me.role==="host" && host && !host.solo){
@@ -4949,7 +6047,7 @@ function leaveRoom(silent){
     try{ if(guestRelayClient) guestRelayClient.close(); }catch(e){}
     host=null; me.view=null; me.role=null; me.conn=null; me.peer=null; work=null;
     slotMemory=[]; resetTableScale(); pendingDropAnchors=null; lastPhaseSeen=""; lastDraftJson=""; resetRack();
-    lastTurnSoundKey=""; lastFinishSoundKey=""; pendingTurnAction=null;
+    lastTurnSoundKey=""; lastFinishSoundKey="";
     clearTimeout(draftSyncTimer); draftSyncTimer=null;
     $("overlay-root").innerHTML="";
     homeStatus(silent?"":"");
@@ -4963,52 +6061,126 @@ window.addEventListener("beforeunload", function(){
     });
   }
 });
-/* 轉畫面返嚟：
-   客人即刻要求同步（房主會改返在線），唔使等心跳；
-   房主將回合截止順延返離開咗幾耐（暫停，剩餘不變，唔重計），
-   俾客人寬限期，重連信令並廣播最新畫面。 */
-var hiddenAt=0;
-function onReturnToForeground(){
-  if(me.role==="guest" && me.conn && !me.ended && me.view){
-    me.lastMsgAt=Date.now(); /* 寬限：俾房主回應，唔好即刻當斷線 */
-    try{ me.conn.send({t:"resync"}); }catch(e){}
-  }
-  if(me.role==="host" && host && !me.ended){
-    var now=Date.now();
-    var away=hiddenAt?now-hiddenAt:0;
-    hiddenAt=0;
-    host.players.forEach(function(pl){ if(!pl.isHost && !pl.isBot) pl.lastSeen=now; });
-    if(host.phase==="playing" && away>0 && host.turnEndsAt){
-      host.turnEndsAt+=away;
-      var cur=host.players[host.turnIdx];
-      var remain=Math.max(0,host.turnEndsAt-now);
-      clearTimeout(host.turnTimer); clearTimeout(host.botTimer);
-      var counter=host.turnCounter;
-      if(cur && cur.isBot && JSON.stringify(host.draft&&host.draft.table)===JSON.stringify(host.turnStartTable)){
-        host.botTimer=setTimeout(function(){ botTakeTurn(cur); }, 900);
-      }
-      host.turnTimer=setTimeout(function(){
-        if(host && host.phase==="playing" && host.turnCounter===counter)
-          hostTurnTimeout(cur);
-      }, remain);
+/* ================================================================
+   切去其他畫面／App 再返嚟
+   客人：去背景嗰陣瀏覽器凍結／減慢計時器，ping 停咗，
+   房主超過 20 秒收唔到就標記離線（conn 保留）。返前景
+   即刻主動 send resync，房主收到即改返在線兼廣播最新
+   畫面；同時俾自己 10 秒寬限等回覆，唔好因為背景期間
+   冇收到房主消息，一返嚟就當斷線拆連線。
+   房主：成局狀態喺房主部機。去背景嗰陣記低剩餘回合
+   時間同停住計時器（暫停），返前景將 turnEndsAt 順延
+   離開咗幾耐、按剩餘時間重設計時器，剩餘不變、唔重計；
+   客人 lastSeen 重置寬限，唔好一返嚟就當全房離線；
+   信令斷咗就 reconnect，再廣播最新畫面俾全房同步。
+   電腦回合未郁／郁到一半都接返下一步，唔重複出牌。
+   房主關頁／重新整理令狀態遺失嗰種唔喺呢度處理。
+   ================================================================ */
+function onPageHidden(){
+  var now=Date.now();
+  if(me.role==="guest" && !me.hiddenAt) me.hiddenAt=now;
+  if(me.role!=="host" || !host || host.hiddenAt) return;
+  host.hiddenAt=now;
+  if(host.phase==="playing"){
+    host.pausedTurnMs=Math.max(0, host.turnEndsAt-now);
+    host.pausedSkipMs=(host.turnTimerKind==="offline-skip")
+      ? Math.max(0, host.turnTimerEndsAt-now) : null;
+    hostClearTurnTimer();
+    if(host.botResumeFn){
+      host.botResumeDelayMs=Math.max(0, host.botTimerEndsAt-now);
+      clearTimeout(host.botTimer);
+      host.botTimer=null;
     }
-    try{ if(me.peer && me.peer.disconnected) me.peer.reconnect(); }catch(e){}
+    /* 通知客人回合暫停、凍結顯示剩餘時間 */
     broadcast();
   }
 }
+function hostResumeFromBackground(){
+  if(me.role!=="host" || !host) return;
+  var now=Date.now();
+  var wasHidden=!!host.hiddenAt;
+  var hiddenAt=host.hiddenAt;
+  if(wasHidden){
+    host.hiddenAt=0;
+    if(host.phase==="playing"){
+      var remaining=(host.pausedTurnMs!=null)
+        ? host.pausedTurnMs
+        : Math.max(0, host.turnEndsAt-hiddenAt);
+      /* 截止時間順延離開時長：剩餘時間同去背景嗰刻一樣 */
+      host.turnEndsAt=now+remaining;
+      if(host.turnTimerKind==="offline-skip"){
+        var skip=(host.pausedSkipMs!=null)
+          ? host.pausedSkipMs
+          : Math.min(5000, remaining);
+        hostArmTurnTimer(skip, "offline-skip");
+      } else {
+        hostArmTurnTimer(remaining, "deadline");
+      }
+      host.pausedTurnMs=null; host.pausedSkipMs=null;
+      if(host.botResumeFn){
+        var fn=host.botResumeFn;
+        hostScheduleBot(fn, host.botResumeDelayMs);
+      }
+    }
+    /* 俾客人寬限期：唔好因為房主去咗背景收唔到 ping，
+       一返嚟就將全房標記離線；邊個真係走咗，
+       20 秒後心跳照樣會標記 */
+    host.players.forEach(function(p){
+      if(!p.isHost && !p.isBot && p.conn) p.lastSeen=now;
+    });
+  }
+  if(me.peer && me.peer.disconnected){
+    try{ me.peer.reconnect(); }catch(e){}
+  }
+  if(wasHidden) broadcast();
+}
+function guestResumeFromForeground(){
+  if(me.role!=="guest" || me.ended || !me.view) return;
+  var now=Date.now();
+  /* visibilitychange／pageshow／focus 可能一齊嚟，
+     800ms 內只 resync 一次 */
+  if(now-me.lastForegroundAt<800) return;
+  me.lastForegroundAt=now;
+  me.hiddenAt=0;
+  me.foregroundGraceUntil=now+10000;
+  me.resyncSentAt=now;
+  if(me.peer && me.peer.disconnected){
+    try{ me.peer.reconnect(); }catch(e){}
+  }
+  if(me.conn){
+    try{ me.conn.send({t:"resync"}); }catch(e){}
+  }
+  if(me.reconnecting) guestExpediteReconnect();
+  else if(!me.conn) guestOnDisconnect();
+}
+function onPageForeground(){
+  if(me.role==="host") hostResumeFromBackground();
+  else if(me.role==="guest") guestResumeFromForeground();
+}
 document.addEventListener("visibilitychange", function(){
-  if(document.hidden){ hiddenAt=Date.now(); }
-  else onReturnToForeground();
+  if(document.hidden) onPageHidden();
+  else onPageForeground();
 });
-window.addEventListener("pageshow", onReturnToForeground);
-window.addEventListener("focus", onReturnToForeground);
-/* 客人心跳：定期 ping 房主，太耐冇消息就當斷線 */
+window.addEventListener("pagehide", onPageHidden);
+window.addEventListener("pageshow", onPageForeground);
+window.addEventListener("focus", onPageForeground);
+
+/* 客人心跳：定期 ping 房主，太耐冇消息就當斷線。
+   返前景寬限期間唔當斷線；寬限過咗 resync 都冇回覆，
+   先開始重連（一直重試，唔放棄）。 */
 setInterval(function(){
   if(me.role==="guest" && me.conn && !me.ended){
     try{ me.conn.send({t:"ping"}); }catch(e){}
-    if(me.view && me.lastMsgAt && Date.now()-me.lastMsgAt>22000){
-      me.lastMsgAt=Date.now();
-      guestOnDisconnect();
+    var now=Date.now();
+    if(me.view && now>me.foregroundGraceUntil){
+      if(me.resyncSentAt && me.lastMsgAt<me.resyncSentAt){
+        me.resyncSentAt=0;
+        me.lastMsgAt=now;
+        guestOnDisconnect();
+      } else if(me.lastMsgAt && now-me.lastMsgAt>22000){
+        me.lastMsgAt=now;
+        guestOnDisconnect();
+      }
     }
   }
 }, 5000);
@@ -5023,6 +6195,26 @@ function onView(view){
   view.deckType=normalizeDeckType(view.deckType);
   view.botLevel=normalizeBotLevel(view.botLevel);
   view.turnSeconds=normalizeTurnSeconds(view.turnSeconds);
+  /* 權威手牌減少（確認出牌／超時自動確認）先觸發牌架縮欄；
+     大堂清走記錄，開局派牌唔會誤觸。階段切換 resetRack
+     會清走未處理嘅縮欄要求，唔影響新一局。 */
+  if(view.phase==="playing" || view.phase==="finished"){
+    if(lastAuthHandCount!=null
+       && view.myHand.length<lastAuthHandCount)
+      rackShrinkPending=true;
+    if(lastAuthHandCount!=null
+       && view.myHand.length>lastAuthHandCount)
+      rackGrowPending=true;
+    lastAuthHandCount=view.myHand.length;
+  } else {
+    lastAuthHandCount=null; rackShrinkPending=false;
+    rackGrowPending=false;
+  }
+  /* 新回合 view 返到（或者牌局完結）＝上一手操作已處理，
+     解鎖抽牌／確認掣 */
+  if(pendingAction && (view.phase!=="playing"
+     || view.turnCounter!==pendingAction.turnCounter))
+    clearPendingAction();
   var prevSnap=lastSnapshot, otherActionSound=null;
   /* 無論自己攞住、拖緊定揀住手牌，外來更新即時處理、即時顯示：
      人哋確認出牌、電腦逐步擺牌、回合切換都唔可以等放低先見到。
@@ -5098,10 +6290,6 @@ function onView(view){
     myHand:setOfIds(view.myHand), turnIdx:view.turnIdx,
     turnCounter:view.turnCounter, counts:counts};
 
-  if(pendingTurnAction
-     && (view.turnCounter!==pendingTurnAction.turnCounter
-         || view.phase!=="playing"))
-    pendingTurnAction=null;
   me.view=view;
   /* 音效判定：到自己回合優先過人哋出牌聲，同一回合只響一次 */
   var ringMyTurn=shouldRingMyTurn(prevSnap, view, lastTurnSoundKey);
@@ -5147,6 +6335,7 @@ function onView(view){
   if(view.phase==="lobby"){ finishShownKey=""; $("overlay-root").innerHTML=""; showScreen("room"); renderRoom(view); }
   else { showScreen("game"); renderGame(view); }
   if(view.phase==="finished"){
+    closeEmojiPicker();
     /* 俾人睇清楚最後一手出咗咩，先彈結算 */
     if(lastPlay && !lastPlay.mine && lastPlay.ids.length && !finishShownKey){
       setTimeout(function(){
@@ -5216,25 +6405,16 @@ function renderRoom(view){
   var isHost = me.role==="host";
   $("room-players").innerHTML=view.players.map(function(p,i){
     return '<div class="player-row" data-player-idx="'+i+'"><div class="avatar" style="background:'+AVATAR_COLORS[i%4]+'">'
-      +esc(p.name.charAt(0))+'</div><span class="player-name pname-text" data-player-name="'+i+'"><span class="pname-scroll">'+esc(p.name)+'</span></span>'+playerTags(p,i,view)
+      +esc(p.name.charAt(0))+'</div><span class="pname-scroll"><span class="pname-text player-name">'+esc(p.name)+'</span></span>'+playerTags(p,i,view)
       +(p.score?'<span class="tag grey">'+p.score+' 分</span>':"")
       +'<span class="spacer"></span>'
-      +(i===view.myIdx && !view.solo
-        ? '<button type="button" class="btn-emoji" aria-label="表情" aria-haspopup="true" aria-expanded="false"><span aria-hidden="true">😀</span></button>' : "")
+      /* 表情掣貼住自己嗰行右邊；其他玩家行同單機大堂冇掣 */
+      +(!view.solo && i===view.myIdx
+        ? '<button type="button" class="emoji-btn emoji-open-btn" id="btn-emoji-room" data-emoji-open="1" aria-label="表情" aria-haspopup="true" aria-expanded="false"><span class="emoji-glyph">😀</span></button>'
+        : "")
       +(isHost && p.isBot ? '<button class="btn-ghost btn-small" data-remove-bot="'+i+'">移除</button>' : "")
       +'</div>';
   }).join("");
-  requestAnimationFrame(function(){
-    document.querySelectorAll("#room-players .pname-text").forEach(function(box){
-      var inner=box.querySelector(".pname-scroll"); if(!inner) return;
-      var shift=inner.scrollWidth-box.clientWidth;
-      if(shift>2){
-        inner.style.setProperty("--marquee-shift",shift+"px");
-        inner.style.setProperty("--marquee-duration",Math.max(4,shift/18+3)+"s");
-        inner.classList.add("marquee");
-      }
-    });
-  });
   $("room-host-btns").classList.toggle("hidden", !isHost);
   if(isHost){
     $("btn-add-bot").disabled = view.players.length>=4;
@@ -5244,7 +6424,9 @@ function renderRoom(view){
   } else {
     $("room-wait").textContent="等待房主開始遊戲…";
   }
-  updateEmojiUi(); positionEmojiBubbles();
+  updateEmojiButtons();
+  repositionEmojiBubbles();
+  setupNameMarquees();
 }
 function workStats(){
   if(!work) return null;
@@ -5378,25 +6560,14 @@ function resetTableScale(){
 }
 /* 轉屏／視窗大改之後，手牌架欄數跟返新闊度：
    橫屏 15 欄轉豎屏收返 12 欄，牌唔好俾舊欄數壓細。
-   留得低嘅牌原行原列唔郁，超出新欄數嘅入第一個空位。 */
+   縮欄跟閱讀次序順序壓縮，唔打亂先後次序。 */
 function adjustRackColsForViewport(){
   if(!rackCols || !rackSlots.length) return;
   var target=Math.max(rackBaseCols(),
     Math.ceil((currentHandIds().length+2)/2));
   if(target===rackCols) return;
   if(target>rackCols){ expandRackCols(target); return; }
-  var next=new Array(2*target).fill(null), displaced=[];
-  rackSlots.forEach(function(id,i){
-    if(!id) return;
-    var r=Math.floor(i/rackCols), c=i%rackCols;
-    if(c<target && !next[r*target+c]) next[r*target+c]=id;
-    else displaced.push(id);
-  });
-  displaced.forEach(function(id){
-    var idx=next.indexOf(null);
-    if(idx>=0) next[idx]=id;
-  });
-  rackSlots=next; rackCols=target;
+  compactRackToCols(target);
 }
 function tableBaseSize(){
   /* h 一律 = w*66/48，同手牌架槽位 aspect-ratio 一致，
@@ -5441,11 +6612,11 @@ function packedTableRows(widths, heights, cols){
 function layoutTableMelds(table){
   var meldsEl=$("melds"), feltEl=$("felt"), base=tableBaseSize();
   var innerW=meldsEl.clientWidth || Math.max(280, window.innerWidth-60);
-  /* 開新組合掣＋底內距；矮闊視窗（平板橫屏）掣同內距都壓縮咗，
-     預留跟住減，騰返高度俾枱面行數 */
-  var reserve=window.innerWidth<=560 ? 46
-    : (window.innerHeight<=520 && window.innerWidth>window.innerHeight) ? 42
-    : (window.innerHeight<=880 ? 50 : 62);
+  /* 底內距；虛線新增組合框已移除，唔再預留佢嘅高度，
+     騰返俾枱面行數，空位成幅都拖得落開新組合 */
+  var reserve=window.innerWidth<=560 ? 12
+    : (window.innerHeight<=520 && window.innerWidth>window.innerHeight) ? 12
+    : (window.innerHeight<=880 ? 14 : 18);
   var availH=feltEl.clientHeight
     ? Math.max(0, feltEl.clientHeight-meldsEl.offsetTop-reserve) : 0;
   var anchors=pendingDropAnchors; pendingDropAnchors=null;
@@ -5646,8 +6817,10 @@ function renderGame(view){
   pendingBefore=null;
   var mode=animMode; animMode="slow";
   $("game-roomtag").textContent = view.solo ? "單機模式" : "房號 "+view.roomCode;
+  /* 頂部淨保留牌組字樣；牌堆數量搬去操作列最後一格顯示 */
   $("game-decktag").textContent = deckTypeLabel(view.deckType);
-  $("deck-count").textContent = view.deckCount+"隻";
+  $("deck-count-num").textContent = view.deckCount+"隻";
+  $("act-deckcount").setAttribute("aria-label","牌堆餘下"+view.deckCount+"隻");
   $("players").style.setProperty("--pcount", view.players.length);
   $("players").setAttribute("data-count", view.players.length);
   var myTurn = view.phase==="playing" && view.turnIdx===view.myIdx;
@@ -5656,22 +6829,12 @@ function renderGame(view){
     && view.draft.playerIdx===view.turnIdx;
   $("players").innerHTML=view.players.map(function(p,i){
     return '<div class="pchip'+(view.phase==="playing"&&view.turnIdx===i?" turn":"")+'" data-player-idx="'+i+'">'
-      +'<div class="pname" data-player-name="'+i+'"><span class="conn-dot'+(p.connected?"":" off")+'"></span>'
-      + '<span class="pname-text"><span class="pname-scroll">'+esc(p.name)+'</span></span>'+playerTags(p,i,view)
+      +'<div class="pname"><span class="conn-dot'+(p.connected?"":" off")+'"></span>'
+      +'<span class="pname-scroll"><span class="pname-text player-name">'+esc(p.name)+'</span></span>'+playerTags(p,i,view)
       +(p.melded?'<span class="tag melded-tag">已破冰</span>':'<span class="tag grey melded-tag">未破冰</span>')
       +'</div><div class="pmeta"><span>'+p.count+'隻</span><span>'+p.score+'分</span></div></div>';
   }).join("");
-  requestAnimationFrame(function(){
-    document.querySelectorAll(".pname-text").forEach(function(box){
-      var inner=box.querySelector(".pname-scroll"); if(!inner) return;
-      var shift=inner.scrollWidth-box.clientWidth;
-      if(shift>2){
-        inner.style.setProperty("--marquee-shift",shift+"px");
-        inner.style.setProperty("--marquee-duration",Math.max(4,shift/18+3)+"s");
-        inner.classList.add("marquee");
-      }
-    });
-  });
+  setupNameMarquees();
 
   var turnPlayer=view.players[view.turnIdx];
   $("turn-text").textContent = view.phase==="finished" ? "本局結束"
@@ -5698,7 +6861,6 @@ function renderGame(view){
   var table = work ? work.table
     : (draftActive && view.draft.table) ? view.draft.table : view.table;
   $("felt-empty").classList.toggle("hidden", table.length>0);
-  $("new-zone").classList.toggle("hidden", !myTurn);
   var officialIds={}, officialKeys={};
   view.table.forEach(function(m){
     officialKeys[m.slice().sort().join(",")]=true;
@@ -5710,8 +6872,8 @@ function renderGame(view){
   feltStyle.setProperty("--tw", (layout.base.w*layout.scale)+"px");
   feltStyle.setProperty("--th", (layout.base.w*layout.scale*66/48)+"px");
   feltStyle.setProperty("--tfs",
-    Math.max(9.5, layout.base.fs*layout.scale*1.15)+"px");
-  /* 枱面區高度固定，開新組合掣位置唔跳，成枱唔捲動 */
+    Math.max(9.5, layout.base.fs*layout.scale)+"px");
+  /* 枱面區高度固定，成枱唔捲動 */
   $("melds").style.height=(table.length
     ? (layout.availH || layout.rows*layout.rowH) : 0)+"px";
   $("melds").innerHTML=table.map(function(meld,mi){
@@ -5759,30 +6921,41 @@ function renderGame(view){
 
   /* 手牌架：上下兩層欄位，位置跟用戶自己排嘅，唔自動排滿 */
   var hand = work ? work.hand : view.myHand;
-  syncRack(hand, view.myHand.length);
+  syncRack(hand);
   var inHandNow={}; hand.forEach(function(id){ inHandNow[id]=true; });
   Object.keys(handSel).forEach(function(id){ if(!inHandNow[id]) delete handSel[id]; });
   $("rack-label").textContent="手牌 "+hand.length+" 隻";
   var handEl=$("hand");
-  var rackW=handEl.clientWidth||window.innerWidth;
-  /* 槽位闊度上限跟 CSS：橫屏側欄佈局 iPad 46／手機 34、
-     矮闊視窗 40、平板豎屏 54、其餘 46；
-     字體跟實際牌闊，唔好牌縮咗字仲咁大 */
-  var landscape=window.innerWidth>window.innerHeight;
-  var rackCap=(landscape && window.innerHeight<=520) ? 34
-    : (landscape && window.innerHeight<=880) ? 46
-    : (window.innerWidth>560 && window.innerHeight<=880) ? 40
-    : (window.innerWidth>=700 && window.innerHeight>=1050
-       && window.innerHeight>window.innerWidth) ? 54 : 46;
-  var tileW=Math.min(rackCap,(rackW-(rackCols-1)*5)/rackCols);
   handEl.style.setProperty("--cols", rackCols);
-  handEl.style.setProperty("--rfs", (tileW*layout.base.fs/layout.base.w*1.15)+"px");
   handEl.innerHTML=rackSlots.map(function(id,si){
     return '<div class="slot" data-slot="'+si+'">'
       +(id ? tileHtml(id,{src:"hand",clickable:view.phase==="playing",
           selected:!!handSel[id]}) : "")
       +'</div>';
   }).join("");
+  /* 牌架普通牌數字同檯面牌用同一字號／牌闊比例
+     （layout.base.fs/base.w，手機 20/40、桌面 22.5/46、
+     平板豎屏 25/52），按槽位實際闊度即時計：欄數增減、
+     轉屏、手機／桌面／平板比例都一致，唔設最低字號扭曲比例。
+     --rfs 只影響字體唔影響佈局，量完實際闊度先 set 唔會跳版。
+     特別牌圖示（% 闊）同標籤（固定 rem）唔跟住放大。 */
+  var slotEl=handEl.querySelector(".slot");
+  var rackTileW=slotEl ? slotEl.getBoundingClientRect().width : 0;
+  if(!(rackTileW>0)){
+    /* 畫面未顯示量唔到實際闊度：用 CSS 槽位上限估算，
+       槽位闊度上限跟 CSS：橫屏側欄佈局 iPad 46／手機 34、
+       矮闊視窗 40、平板豎屏 54、其餘 46 */
+    var rackW=handEl.clientWidth||window.innerWidth;
+    var landscape=window.innerWidth>window.innerHeight;
+    var rackCap=(landscape && window.innerHeight<=520) ? 34
+      : (landscape && window.innerHeight<=880) ? 46
+      : (window.innerWidth>560 && window.innerHeight<=880) ? 40
+      : (window.innerWidth>=700 && window.innerHeight>=1050
+         && window.innerHeight>window.innerWidth) ? 54 : 46;
+    rackTileW=Math.min(rackCap,(rackW-(rackCols-1)*5)/rackCols);
+  }
+  handEl.style.setProperty("--rfs",
+    (rackTileW*layout.base.fs/layout.base.w)+"px");
 
   /* 按鈕狀態 */
   var st=workStats();
@@ -5793,30 +6966,38 @@ function renderGame(view){
   $("act-newmeld").disabled = !(myTurn && selCount>=1);
   $("act-undo-step").disabled = !(myTurn && work && work.undoStack && work.undoStack.length);
   $("act-undo").disabled = !(myTurn && st && (st.placed>0 || JSON.stringify(work.table)!==JSON.stringify(view.table)));
-  $("act-draw").disabled = !myTurn || !!pendingTurnAction;
+  var actionPending=pendingForTurn(view.turnCounter);
+  $("act-draw").disabled = !myTurn || actionPending;
   $("act-draw").textContent = drawArmed ? "確定抽牌？" : "抽牌";
   $("act-newmeld").classList.toggle("ready", myTurn && selCount>=1);
   var confirmBtn=$("act-confirm");
-  confirmBtn.disabled = !(myTurn && st && st.canConfirm) || !!pendingTurnAction;
+  confirmBtn.disabled = !(myTurn && st && st.canConfirm)
+    || actionPending;
   confirmBtn.textContent = (myTurn && !view.myMelded && st)
     ? "確認 "+st.newPoints+"/30" : "確認出牌";
 
 
 
+  updateEmojiButtons();
+  repositionEmojiBubbles();
   updateTimer();
   animateTiles(beforeRects, mode);
   /* 重繪唔可以整唔見拖緊嘅牌：還原鬼影、來源牌狀態同落點預覽 */
   restoreDragAfterRender();
-  updateEmojiUi(); positionEmojiBubbles();
 }
 function updateTimer(){
   var view=me.view;
   if(!view || view.phase!=="playing"){ $("timer-text").textContent=""; $("timer-bar").style.width="0%"; return; }
-  var remain=Math.max(0, Math.ceil((view.turnEndsAt-Date.now())/1000));
+  /* 房主去背景暫停期間 turnRemainingMs 有值：凍結顯示
+     剩餘秒數，唔跟舊截止時間倒數 */
+  var remain=(view.turnRemainingMs!=null)
+    ? Math.max(0, Math.ceil(view.turnRemainingMs/1000))
+    : Math.max(0, Math.ceil((view.turnEndsAt-Date.now())/1000));
   $("timer-text").textContent=remain+" 秒";
   var bar=$("timer-bar");
-  bar.style.width=Math.min(100, remain/normalizeTurnSeconds(view.turnSeconds)*100)+"%";
-  bar.classList.toggle("low", remain<=15);
+  var total=normalizeTurnSeconds(view.turnSeconds);
+  bar.style.width=Math.min(100, remain/total*100)+"%";
+  bar.classList.toggle("low", remain<=total/6);
 }
 setInterval(updateTimer, 500);
 
@@ -5827,7 +7008,7 @@ function renderFinish(view){
   finishShownKey=key;
   var iWon = view.players[view.myIdx] && view.players[view.myIdx].name===info.winner;
   var rows=info.rows.map(function(r){
-    return "<tr><td>"+esc(r.name)+(r.name===info.winner?' <span class="tag">勝出</span>':"")+"</td><td>剩"+r.handCount+"隻（扣"+r.penalty+"分）</td><td>"
+    return "<tr><td>"+esc(r.name)+(r.name===info.winner?'<span class="tag">勝出</span>':"")+"</td><td>剩"+r.handCount+"隻（扣"+r.penalty+"分）</td><td>"
       +(r.delta>=0?"+":"")+r.delta+"→"+r.score+"</td></tr>";
   }).join("");
   var btns = me.role==="host"
@@ -5974,24 +7155,6 @@ function actNewMeld(){
   playSound("place");
   clearSelection(); refresh();
 }
-function actAddMeld(){
-  if(!work) return;
-  var ids=orderedSelectedIds();
-  if(!ids.length || work.selMeld<0 || !work.table[work.selMeld]) return;
-  var target=work.table[work.selMeld];
-  var toAdd=ids.filter(function(id){ return target.indexOf(id)<0; });
-  if(!toAdd.length){ clearSelection(); refresh(); return; }
-  pushUndo();
-  removeFromWork(toAdd, work.selMeld);
-  var idx=work.table.indexOf(target);
-  var parts=smartSplitMeld(target.concat(toAdd), target.concat(toAdd),
-    {addedIds:toAdd, originalIds:target});
-  work.table.splice.apply(work.table,[idx,1].concat(parts));
-  work.selMeld=idx;
-  markSplitGlow(parts, true);
-  playSound("place");
-  clearSelection(); refresh();
-}
 function actUndo(){
   if(!work || !me.view) return;
   pushUndo();
@@ -6001,46 +7164,67 @@ function actUndo(){
   clearSelection(); refresh();
 }
 function sendAction(action){
-  if(!me.view || me.view.phase!=="playing"
-     || me.view.turnIdx!==me.view.myIdx) return false;
-  if(pendingTurnAction
-     && pendingTurnAction.turnCounter===me.view.turnCounter)
-    return false;
-  action.turnCounter=me.view.turnCounter;
-  pendingTurnAction={turnCounter:action.turnCounter, t:action.t};
+  var counter=action.turnCounter!=null ? action.turnCounter
+    : (work ? work.turnCounter
+       : (me.view ? me.view.turnCounter : null));
+  /* 同一回合已經送出過抽牌／確認，第二次直接忽略 */
+  if(counter!=null && pendingForTurn(counter)) return false;
+  action.turnCounter=counter;
+  pendingAction={t:action.t, turnCounter:counter, timer:null};
+  pendingAction.timer=setTimeout(function(){
+    if(pendingAction && pendingAction.turnCounter===counter){
+      clearPendingAction();
+      if(me.view && me.view.phase==="playing"
+         && me.view.turnIdx===me.view.myIdx) refresh();
+    }
+  },10000);
+  /* 即刻停用兩個掣，唔等新 view 返先停 */
+  $("act-draw").disabled=true;
+  $("act-confirm").disabled=true;
   if(me.role==="host" && host){
     var p=host.players[me.view.myIdx];
-    var r = action.t==="place" ? hostApplyPlace(p, action.table, action.hand)
-                                : hostApplyDraw(p);
+    var r = action.t==="place"
+      ? hostApplyPlace(p, action.table, action.hand, counter)
+      : hostApplyDraw(p, false, counter);
     if(!r.ok){
-      pendingTurnAction=null;
-      playSound("invalid"); toast(r.error);
+      clearPendingAction();
+      if(!r.stale){
+        playSound("invalid"); toast(r.error); refresh();
+      }
       return false;
     }
+    /* 成功嗰陣 broadcast 已同步送新 view，onView 已解鎖 */
   } else if(me.conn){
     try{ me.conn.send(action); }
     catch(e){
-      pendingTurnAction=null;
+      clearPendingAction();
       toast("傳送失敗，連線可能已中斷。");
+      if(me.view && me.view.phase==="playing") refresh();
       return false;
     }
   } else {
-    pendingTurnAction=null;
+    clearPendingAction();
     return false;
   }
-  refresh();
   return true;
 }
 function actConfirm(){
-  if(pendingTurnAction) return;
+  if(work && pendingForTurn(work.turnCounter)) return;
   var st=workStats();
   if(!st || !st.canConfirm) return;
   playSound("confirm");
   clearTimeout(draftSyncTimer); draftSyncTimer=null; lastDraftJson="";
-  sendAction({t:"place", table:work.table, hand:work.hand});
+  sendAction({t:"place", table:work.table, hand:work.hand,
+    turnCounter:work.turnCounter});
 }
 function actDraw(){
-  if(pendingTurnAction) return;
+  if(work && pendingForTurn(work.turnCounter)) return;
+  if(!work){
+    /* 真係未輪到自己又主動撳，先提示 */
+    if(me.view && me.view.phase==="playing"
+       && me.view.turnIdx!==me.view.myIdx) toast("未輪到你");
+    return;
+  }
   var st=workStats();
   if(st && st.placed>0 && !drawArmed){
     drawArmed=true; refresh();
@@ -6049,7 +7233,7 @@ function actDraw(){
   drawArmed=false;
   playSound("draw");
   clearTimeout(draftSyncTimer); draftSyncTimer=null; lastDraftJson="";
-  sendAction({t:"draw"});
+  sendAction({t:"draw", turnCounter:work.turnCounter});
 }
 /* ---------- 成組移動（一張或多張同一套邏輯） ---------- */
 function orderedSelectedIds(){
@@ -6117,7 +7301,7 @@ function moveGroupToNewMeld(ids, anchor){
   ids.forEach(function(id){ delete handSel[id]; if(work) delete work.selTable[id]; }); refresh();
 }
 /* 枱面牌放返手牌架，放入指定欄位（冇指定就入第一個空位） */
-function moveGroupToHandAt(ids, slotIdx){
+function moveGroupToHandAt(ids, slotIdx, grabIdx){
   if(!work) return;
   var back=ids.filter(function(id){ return work.hand.indexOf(id)<0; });
   if(back.length){
@@ -6128,8 +7312,10 @@ function moveGroupToHandAt(ids, slotIdx){
   if(slotIdx!=null){
     var oldCols=rackCols||1;
     var r=Math.floor(slotIdx/oldCols), c=slotIdx%oldCols;
-    while(2*rackCols < work.hand.length+2) expandRackCols(rackCols+1);
-    placeGroupInRack(ids, r*rackCols+c);
+    /* 枱面牌放返嚟：空位真係唔夠放先加欄，唔做 +2 預留，
+       免得插入行尾嗰陣俾預留規則強制加大牌架 */
+    while(2*rackCols < work.hand.length) expandRackCols(rackCols+1);
+    placeGroupInRack(ids, r*rackCols+c, grabIdx);
   }
   markSplitGlow(null, false);
   ids.forEach(function(id){ delete handSel[id]; delete work.selTable[id]; });
@@ -6168,8 +7354,6 @@ function syncSelectionUI(){
     if(!on) els[i].classList.remove("group-pop");
   }
   var n=selectedIds().length;
-  var selBar=$("sel-bar");
-  selBar.classList.toggle("hidden", n===0);
   /* 出牌掣淨係自己回合先著；預選唔會令佢哋提早可用 */
   $("act-newmeld").disabled=!(work && n>=1);
   $("act-newmeld").classList.toggle("ready", !!(work && n>=1));
@@ -6177,7 +7361,9 @@ function syncSelectionUI(){
 function beginDrag(){
   var d=drag; d.active=true;
   d.ids = (isSelected(d.srcId) && selectedIds().length>1) ? orderedSelectedIds() : [d.srcId];
-  d.grabIdx=Math.max(0,d.ids.indexOf(d.srcId));
+  /* 記低實際揸住組入面邊一張：牌架落點起始格按佢換算，
+     成組移一格唔會俾原本嗰段吞咗（見 rackDropStart） */
+  d.grabIdx=Math.max(0, d.ids.indexOf(d.srcId));
   var srcEl=tileElById(d.srcId);
   var r=srcEl ? srcEl.getBoundingClientRect() : {width:44,height:60.5};
   d.tileW=r.width; d.tileH=r.width*66/48;
@@ -6188,6 +7374,8 @@ function beginDrag(){
     el.className="tile"+tileKindClass(t);
     el.setAttribute("data-ghost-tile",id);
     el.style.width=r.width+"px"; el.style.height=(r.width*66/48)+"px";
+    /* 鬼影字體跟來源牌實際字號，牌縮細咗數字都唔會超出牌面 */
+    if(srcEl) el.style.fontSize=getComputedStyle(srcEl).fontSize;
     if(i>0) el.style.marginLeft=(spacing-r.width)+"px";
     el.style.zIndex=String(d.ids.length-i);
     el.innerHTML=tileInnerHtml(t);
@@ -6333,6 +7521,9 @@ function slotTargetAt(){
   var inRack=px>=rr.left-pad && px<=rr.right+pad
     && py>=rr.top-pad && py<=rr.bottom+pad;
   if(!inRack){
+    /* 鬼影中心 x 跟手指 x，y 喺手指上方：手指離開牌架
+       少少、鬼影仲喺牌架上面嗰陣，欄按手指、行按鬼影，
+       同手指喺牌架入面嘅判定連續，唔會跳格 */
     var aim=dragAim();
     if(aim.x>=rr.left && aim.x<=rr.right && aim.y>=rr.top && aim.y<=rr.bottom){
       px=aim.x; py=aim.y; inRack=true;
@@ -6346,15 +7537,15 @@ function slotTargetAt(){
     var d=dx*dx+dy*dy;
     if(d<bestD){ bestD=d; best=gs; }
   });
-  var targetIdx=best ? best.idx : 0;
-  if(best && drag.ids.length>1 && rackCols>=drag.ids.length){
-    var row=Math.floor(targetIdx/rackCols), col=targetIdx%rackCols;
-    col=Math.max(0,Math.min(rackCols-drag.ids.length,
-      col-(drag.grabIdx||0)));
-    targetIdx=row*rackCols+col;
-  }
-  return best ? {kind:"slot", idx:targetIdx,
-    el:document.querySelector('#hand [data-slot="'+best.idx+'"]')} : null;
+  if(!best) return null;
+  /* 起始格按揸住邊一張換算（手指格－揸住序號），再按成
+     組闊度夾行頭／行尾：成組移一格起始格就移一格，手指
+     去到行尾範圍就成組佔最後 X 格。rawIdx 留返手指原格，
+     放低嗰陣連揸住序號交俾 placeGroupInRack 再計（加欄
+     情況都啱）。預覽高亮起始格起嘅 X 格。 */
+  var start=rackDropStart(best.idx, drag.ids, drag.grabIdx);
+  return {kind:"slot", idx:start, rawIdx:best.idx,
+    el:document.querySelector('#hand [data-slot="'+start+'"]')};
 }
 function dragTargetAt(){
   var slot=slotTargetAt();
@@ -6407,7 +7598,7 @@ function dragTargetAt(){
   }
   var fr=geoRect(geo, geo.felt, false);
   if(ax>=fr.left-4 && ax<=fr.right+4 && ay>=fr.top-4 && ay<=fr.bottom+4)
-    return {kind:"new", el:$("new-zone")};
+    return {kind:"new", el:$("felt")};
   return null;
 }
 function targetInfo(t){
@@ -6442,15 +7633,39 @@ function targetInfo(t){
   var fromTable=ids.filter(function(id){ return currentHandIds().indexOf(id)<0; });
   if(fromTable.length && work && ids.some(function(id){ return work.startTableIds[id]; }))
     return {label:"不可取回手牌", cls:"bad", ok:false, ph:0};
+  var occupant=rackSlots[t.idx];
+  /* 成組原本連續：起始格完全等於原起始格先係放回原位。
+     只移一／兩格（起始格仲喺原本嗰段入面、落點格原本
+     係自己組嘅牌）或者夾行尾退到自己牌上面，都係插入
+     順移，提示唔可以寫放回原位。 */
+  var firstIdx=rackSlots.indexOf(ids[0]);
+  var contiguous=!fromTable.length && firstIdx>=0
+    && ids.every(function(id,i){
+      return rackSlots.indexOf(id)===firstIdx+i;
+    });
+  if(contiguous && t.idx===firstIdx)
+    return {label:"放回原位", cls:"", ok:true, ph:0};
+  if(contiguous && ids.length>1)
+    return {label:"插入此處", cls:"", ok:true, ph:0, valid:true};
+  if(occupant && ids.indexOf(occupant)>=0 && !fromTable.length)
+    return {label:"插入此處", cls:"", ok:true, ph:0, valid:true};
+  if(occupant)
+    return {label:"插入此處", cls:fromTable.length?"good":"",
+      ok:true, ph:fromTable.length, valid:true};
+  /* 空位但連續空段唔夠成組入：同有牌位置一樣係插入，
+     原有牌緊貼組後順移，途中空格吸收，唔係插入組
+     散去其他空格。t.idx 已按組闊夾行尾。 */
+  var cap=2*rackCols, at=t.idx;
+  var fits=at+ids.length<=cap;
+  for(var fi=0;fits && fi<ids.length;fi++){
+    var slotId=rackSlots[at+fi];
+    if(slotId && ids.indexOf(slotId)<0) fits=false;
+  }
+  if(!fits)
+    return {label:"插入此處", cls:fromTable.length?"good":"",
+      ok:true, ph:fromTable.length, valid:true};
   if(fromTable.length)
     return {label:"放回手牌架", cls:"good", ok:true, ph:fromTable.length, valid:true};
-  var occupant=rackSlots[t.idx];
-  if(ids.length===1 && occupant===ids[0])
-    return {label:"放回原位", cls:"", ok:true, ph:0};
-  if(ids.length===1 && occupant)
-    return {label:"插入此處", cls:"", ok:true, ph:0};
-  if(ids.length>1 && occupant)
-    return {label:"插入此處", cls:"", ok:true, ph:0};
   if(ids.length>1)
     return {label:"放入手牌架", cls:"", ok:true, ph:0};
   return {label:"放入欄位", cls:"", ok:true, ph:0};
@@ -6464,7 +7679,6 @@ function clearPreview(){
   var marked=document.querySelectorAll(
     ".meld.drop-over, .meld.drop-warn, .slot.drop-over, .slot.drop-warn");
   for(var j=0;j<marked.length;j++) marked[j].classList.remove("drop-over","drop-warn");
-  $("new-zone").classList.remove("over");
 }
 function addDropBadge(el, count, warn){
   var badge=document.createElement("div");
@@ -6486,16 +7700,19 @@ function applyPreview(t,info){
       addDropBadge(t.el, info.ph, warn);
     }
   } else if(t.kind==="new"){
-    $("new-zone").classList.add("over");
-    if(info.ph>0) addDropBadge($("new-zone"), info.ph, !info.valid);
-  } else if(t.kind==="slot" && t.el){
-    for(var si=0;si<drag.ids.length;si++){
+    /* 檯面空位開新組合：唔畫虛線框/徽章，淨係浮動提示 */
+  } else if(t.kind==="slot"){
+    /* 預覽顯示成組將會佔嘅 X 格（行尾夾位後嗰 X 格），
+       唔係淨係手指嗰一格。 */
+    var firstEl=null, groupCount=drag ? drag.ids.length : 1;
+    for(var si=0;si<groupCount;si++){
       var slotEl=document.querySelector(
         '#hand [data-slot="'+(t.idx+si)+'"]');
-      if(slotEl) slotEl.classList.add(
-        info.cls==="bad" ? "drop-warn" : "drop-over");
+      if(!slotEl) continue;
+      if(!firstEl) firstEl=slotEl;
+      slotEl.classList.add(info.cls==="bad" ? "drop-warn" : "drop-over");
     }
-    if(info.ph>0) addDropBadge(t.el, info.ph, false);
+    if(info.ph>0 && firstEl) addDropBadge(firstEl, info.ph, false);
   }
 }
 function updateDragTarget(){
@@ -6600,7 +7817,7 @@ function restoreDragAfterRender(){
     else if(d.target.kind==="slot")
       d.target.el=document.querySelector(
         '#hand [data-slot="'+d.target.idx+'"]');
-    else if(d.target.kind==="new") d.target.el=$("new-zone");
+    else if(d.target.kind==="new") d.target.el=$("felt");
     applyPreview(d.target, d.info);
   }
 }
@@ -6636,8 +7853,9 @@ function endDrag(cancelled){
     if(t.kind==="meld") moveGroupToMeld(d.ids,t.idx,t.insert);
     else if(t.kind==="new") moveGroupToNewMeld(d.ids, dropAnchor);
     else if(d.ids.every(function(id){ return currentHandIds().indexOf(id)>=0; }))
-      rearrangeRack(d.ids, t.idx); /* 純執牌：保留選擇，方便跟住出 */
-    else moveGroupToHandAt(d.ids, t.idx);
+      /* 交手指原格同揸住序號，placeGroupInRack 換算起始格 */
+      rearrangeRack(d.ids, t.rawIdx!=null ? t.rawIdx : t.idx, d.grabIdx);
+    else moveGroupToHandAt(d.ids, t.rawIdx!=null ? t.rawIdx : t.idx, d.grabIdx);
   } else {
     if(t && info && info.cls==="bad"){ playSound("invalid"); toast(info.label+"。"); }
     var srcEl=tileElById(d.srcId);
@@ -6753,7 +7971,7 @@ function onPointerDown(e){
     return;
   }
   var inRack=e.target.closest(".rack"), inFelt=e.target.closest("#felt");
-  if((inRack || (inFelt && work)) && !e.target.closest("[data-meld]") && !e.target.closest("#new-zone")){
+  if((inRack || (inFelt && work)) && !e.target.closest("[data-meld]")){
     if(inFelt && e.pointerType!=="mouse") return; /* 手指喺枱面捲動，唔好搶 */
     boxSel={startX:e.clientX, startY:e.clientY, x:e.clientX, y:e.clientY,
       active:false, base:e.shiftKey?selectedIds():[], el:null, pointerId:e.pointerId};
@@ -6851,215 +8069,131 @@ function onPointerCancel(e){
   }
 }
 
+/* ---------- 事件綁定 ---------- */
 
-/* ================================================================
-   即時表情（聯機房間）：淨表情、唔要文字、唔加預設短句。
-   經現有連線（直連／免費公共中繼）傳，房主驗證白名單同
-   約 2 秒冷卻先廣播俾全房；氣泡彈喺發送者個名上面，
-   幾秒消失。單機模式冇真人對手，唔顯示表情掣。
-   ================================================================ */
-/* EMOJI-MODULE-START */
-var EMOJIS=["😀","😂","😅","😎","🤔","😮","😱","😭","😡","🥳",
-  "👍","👏","🙏","💪","🔥","🥺","👀","🫡"];
-var EMOJI_COOLDOWN_MS=2000, EMOJI_SHOW_MS=3200;
-var emojiLastSentAt=0, emojiCooldownTimer=null, emojiActiveBtn=null;
-function emojiButtons(){
-  return Array.prototype.slice.call(
-    document.querySelectorAll(".btn-emoji"));
-}
-var emojiBubbles={}, emojiLastShownAt={};
-function isValidEmoji(emoji){ return EMOJIS.indexOf(emoji)>=0; }
-function emojiEnabled(){
-  return !!(me.view && !me.view.solo
-    && (me.view.phase==="lobby" || me.view.phase==="playing"));
-}
-function updateEmojiUi(){
-  var picker=$("emoji-picker");
-  if(!picker) return;
-  var on=emojiEnabled()
-    && $("screen-home").classList.contains("hidden");
-  emojiButtons().forEach(function(btn){
-    btn.classList.toggle("hidden", !on);
-    btn.disabled=Date.now()-emojiLastSentAt<EMOJI_COOLDOWN_MS;
-    if(!on) btn.setAttribute("aria-expanded","false");
+/* 版本更新頁內容：最新在上，每版分新增／調整／修正，
+   之後每次更新同步加一版入最前 */
+var CHANGELOG=[
+  {version:"b0.7.12（2026年12月29日）", items:[
+    "修正：程式錯誤及「出新組合」按鈕",
+    "修正：電腦難度說明"]},
+  {version:"b0.7.11（2026年12月27日）", items:[
+    "新增：版本更新頁，連續點擊版本號8次開啟",
+    "調整：操作列移除「加入組合」，牌堆餘量改於操作列末端顯示",
+    "調整：移除已選提示列",
+    "調整：電腦玩家難度平衡及出牌速度",
+    "修正：結算表、玩家名片及全屏按鈕顯示",
+    "修正：大堂操作後畫面捲動位置異常",
+    "修正：規則速覽內容"]},
+  {version:"b0.7.10（2026年12月24日）", items:[
+    "修正：全屏按鈕圖示未能隨狀態切換",
+    "修正：客人切換畫面後返回遊戲時未能恢復操作",
+    "修正：房主切換畫面後返回遊戲時回合及連線同步",
+    "調整：回合時間於切換畫面後維持原有剩餘時間"]},
+  {version:"b0.7.9（2026年12月24日）", items:[
+    "新增：全屏按鈕（支援的裝置及瀏覽器）",
+    "調整：四人對局玩家名片改為兩行顯示，長名稱橫向移動完整顯示",
+    "調整：大堂長名稱顯示方式",
+    "修正：iOS裝置音效播放"]},
+  {version:"b0.7.8（2026年12月24日）", items:[
+    "修正：手牌排序後組合分隔及行尾空位",
+    "修正：抽牌或確認後出現錯誤提示",
+    "修正：手牌架未能隨手牌數量調整大小",
+    "調整：手牌架移動改為插入方式，組合保持完整",
+    "修正：手牌數字大小及上一手提示顏色"]},
+  {version:"b0.7.7（2026年12月23日）", items:[
+    "修正：表情氣泡箭頭顯示及位置",
+    "調整：牌面數字字體及大小"]},
+  {version:"b0.7.6（2026年12月23日）", items:[
+    "新增：回合時間設定，可選30至150秒",
+    "新增：防止遊戲畫面下拉重新整理",
+    "調整：表情內容及對應音效"]},
+  {version:"b0.7.5（2026年12月22日）", items:[
+    "新增：18個表情各自對應音效，發送及接收時播放"]},
+  {version:"b0.7.4（2026年12月22日）", items:[
+    "調整：簡化玩法與規則說明",
+    "調整：表情氣泡貼近玩家名片並向牌桌方向放大"]},
+  {version:"b0.7.2（2026年12月21日）", items:[
+    "新增：即時表情，可於大堂及遊戲中發送",
+    "新增：表情冷卻時間，避免連續發送"]},
+  {version:"b0.7.1（2026年12月17日）", items:[
+    "調整：大堂玩家列表及難度選項顯示",
+    "修正：遊戲畫面頂部按鈕超出畫面範圍"]},
+  {version:"b0.7（2026年12月17日）", items:[
+    "新增：電腦玩家簡單、中等及困難三種難度",
+    "調整：電腦玩家出牌速度及名稱"]},
+  {version:"b0.6（2026年12月17日）", items:[
+    "調整：電腦玩家名稱"]},
+  {version:"b0.5（2026年12月15日）", items:[
+    "調整：遊戲名稱及介面文案"]},
+  {version:"b0.4（2026年12月15日）", items:[
+    "新增：首頁版本號",
+    "調整：橫屏佈局",
+    "調整：長撳選牌"]},
+  {version:"alpha（2026年12月15日）", items:[
+    "新增：2至4人聯機房間及電腦玩家",
+    "新增：Twist牌組"]}
+];
+function openChangelog(){
+  var html='<div class="overlay" id="changelog-overlay">'
+    +'<div class="box changelog-box"><h2>版本更新</h2>'
+    +'<div class="changelog-list">';
+  CHANGELOG.forEach(function(entry){
+    html+='<h3>'+esc(entry.version)+'</h3><ul>';
+    entry.items.forEach(function(item){
+      html+='<li>'+esc(item)+'</li>';
+    });
+    html+='</ul>';
   });
-  if(!on) picker.classList.add("hidden");
-  else if(!picker.classList.contains("hidden"))
-    positionEmojiPicker();
-}
-function positionEmojiPicker(){
-  var btn=emojiActiveBtn, picker=$("emoji-picker");
-  if(!btn || !picker || picker.classList.contains("hidden")) return;
-  var br=btn.getBoundingClientRect();
-  var w=picker.offsetWidth, h=picker.offsetHeight;
-  var left=Math.max(8, Math.min(br.right-w, window.innerWidth-w-8));
-  var top=br.top-h-8;
-  if(top<8) top=Math.min(br.bottom+8, window.innerHeight-h-8);
-  picker.style.left=left+"px"; picker.style.top=Math.max(8,top)+"px";
-}
-function toggleEmojiPicker(force, btn){
-  var picker=$("emoji-picker");
-  if(!picker) return;
-  if(btn) emojiActiveBtn=btn;
-  var open=typeof force==="boolean" ? force
-    : picker.classList.contains("hidden");
-  if(open && !emojiEnabled()) open=false;
-  picker.classList.toggle("hidden", !open);
-  emojiButtons().forEach(function(b){
-    b.setAttribute("aria-expanded",
-      open && b===emojiActiveBtn ? "true" : "false");
+  html+='</div><button class="btn-primary" id="btn-close-changelog">關閉</button>'
+    +'</div></div>';
+  $("overlay-root").innerHTML=html;
+  $("btn-close-changelog").onclick=function(){
+    $("overlay-root").innerHTML="";
+  };
+  $("changelog-overlay").addEventListener("click", function(e){
+    if(e.target===this) $("overlay-root").innerHTML="";
   });
-  if(open) positionEmojiPicker();
 }
-function buildEmojiPicker(){
+
+function bindEvents(){
+  /* 版本更新頁入口：3 秒內連續點擊版本號 8 次開啟，
+     平時不顯示任何入口提示 */
+  var versionTaps=[];
+  $("version-badge").addEventListener("click", function(){
+    var now=Date.now();
+    versionTaps=versionTaps.filter(function(t){ return now-t<3000; });
+    versionTaps.push(now);
+    if(versionTaps.length>=8){
+      versionTaps=[];
+      openChangelog();
+    }
+  });
+  /* 即時表情盤：18 個淨表情，6 欄 */
   var picker=$("emoji-picker");
-  if(!picker) return;
   picker.innerHTML=EMOJIS.map(function(emoji){
-    return '<button type="button" class="emoji-option" role="menuitem"'
-      +' data-emoji="'+emoji+'" aria-label="'+emoji+'">'
-      +'<span aria-hidden="true">'+emoji+'</span></button>';
+    return '<button type="button" data-emoji="'+emoji+'" aria-label="'+emoji+'"><span class="emoji-glyph">'+emoji+'</span></button>';
   }).join("");
   picker.addEventListener("click", function(e){
-    var opt=e.target.closest ? e.target.closest("[data-emoji]") : null;
-    if(opt) sendEmoji(opt.getAttribute("data-emoji"));
+    var btn=e.target.closest("[data-emoji]");
+    if(btn) sendEmoji(btn.getAttribute("data-emoji"));
   });
-}
-function sendEmoji(emoji){
-  if(!isValidEmoji(emoji) || !emojiEnabled()) return;
-  var now=Date.now();
-  if(now-emojiLastSentAt<EMOJI_COOLDOWN_MS) return;
-  emojiLastSentAt=now;
-  toggleEmojiPicker(false);
-  updateEmojiUi();
-  clearTimeout(emojiCooldownTimer);
-  emojiCooldownTimer=setTimeout(updateEmojiUi, EMOJI_COOLDOWN_MS+30);
-  if(me.role==="host" && host){
-    handleEmojiFrom(host.players[me.view.myIdx], emoji);
-  } else if(me.conn){
-    showEmoji(me.view.myIdx, emoji);
-    try{ me.conn.send({t:"emoji", emoji:emoji}); }catch(e){}
-  }
-}
-/* 房主把關：白名單＋每位玩家約 2 秒冷卻，改過嘅客戶端
-   都唔可以洗版或者傳任意文字入嚟。 */
-function handleEmojiFrom(player, emoji){
-  if(!host || host.solo || !player || player.isBot
-     || (host.phase!=="lobby" && host.phase!=="playing")
-     || !isValidEmoji(emoji)) return;
-  var now=Date.now();
-  if(player.lastEmojiAt && now-player.lastEmojiAt<EMOJI_COOLDOWN_MS)
-    return;
-  player.lastEmojiAt=now;
-  var idx=host.players.indexOf(player);
-  if(idx<0) return;
-  showEmoji(idx, emoji);
-  host.players.forEach(function(p){
-    if(p===player || p.isBot || p.isHost) return;
-    if(p.conn && p.connected){
-      try{ p.conn.send({t:"emoji", fromIdx:idx, emoji:emoji}); }
-      catch(e){}
-    }
+  /* 遊戲掣係固定元素直接綁；大堂掣喺玩家列入面、每次重繪都換新，
+     用 room-players 事件委派（見下面），重繪後照樣撳得到 */
+  $("btn-emoji-game").onclick=function(){ toggleEmojiPicker(this); };
+  document.addEventListener("pointerdown", function(e){
+    if(picker.classList.contains("hidden")) return;
+    if(e.target.closest && e.target.closest("#emoji-picker, .emoji-open-btn")) return;
+    closeEmojiPicker();
   });
-}
-function receiveEmoji(fromIdx, emoji){
-  var idx=Math.floor(Number(fromIdx));
-  if(!(idx>=0 && idx<4) || !isValidEmoji(emoji)) return;
-  if(!emojiEnabled()) return;
-  if(me.view && idx===me.view.myIdx) return;
-  var now=Date.now();
-  if(emojiLastShownAt[idx] && now-emojiLastShownAt[idx]<900) return;
-  emojiLastShownAt[idx]=now;
-  showEmoji(idx, emoji);
-}
-function showEmoji(idx, emoji){
-  idx=Math.floor(Number(idx));
-  if(!(idx>=0 && idx<4) || !isValidEmoji(emoji)) return;
-  removeEmojiBubble(idx);
-  var el=document.createElement("div");
-  el.className="emoji-bubble";
-  el.innerHTML='<span aria-hidden="true">'+emoji+'</span>';
-  $("emoji-layer").appendChild(el);
-  emojiBubbles[idx]={el:el, timer:setTimeout(function(){
-    removeEmojiBubble(idx);
-  }, EMOJI_SHOW_MS+60)};
-  positionEmojiBubbles();
-  playEmojiSound(emoji);
-}
-function removeEmojiBubble(idx){
-  var b=emojiBubbles[idx];
-  if(!b) return;
-  clearTimeout(b.timer);
-  if(b.el && b.el.parentNode) b.el.parentNode.removeChild(b.el);
-  delete emojiBubbles[idx];
-}
-function positionEmojiBubbles(){
-  var screen=!$("screen-game").classList.contains("hidden")
-    ? $("screen-game") : $("screen-room");
-  Object.keys(emojiBubbles).forEach(function(key){
-    var b=emojiBubbles[key];
-    var anchor=screen.querySelector(
-      '[data-player-idx="'+key+'"]');
-    if(!anchor){ b.el.style.display="none"; return; }
-    var r=anchor.getBoundingClientRect();
-    if(!r.width){ b.el.style.display="none"; return; }
-    b.el.style.display="";
-    b.el.classList.toggle("lobby", screen.id!=="screen-game");
-    var w=b.el.offsetWidth, h=b.el.offsetHeight;
-    /* 貼住個人：氣泡中心對正人名。遊戲畫面按名片同牌桌
-       嘅實際相對位置，貼住面向牌桌嗰邊向牌桌放大；
-       大堂維持喺玩家列上面。 */
-    var nameEl=screen.querySelector(
-      '[data-player-name="'+key+'"]');
-    var nr=nameEl ? nameEl.getBoundingClientRect() : r;
-    var centreX=nr.width ? nr.left+Math.min(nr.width/2,44)
-                         : r.left+r.width/2;
-    var dir="up";
-    if(screen.id==="screen-game"){
-      var felt=$("felt").getBoundingClientRect();
-      if(r.right<=felt.left+8) dir="right";
-      else if(r.bottom<=felt.top+8) dir="down";
-      else if(r.left>=felt.right-8) dir="left";
-      else if(r.top>=felt.bottom-8) dir="up";
-      else{
-        var dx=(felt.left+felt.width/2)-(r.left+r.width/2);
-        var dy=(felt.top+felt.height/2)-(r.top+r.height/2);
-        dir=Math.abs(dx)>Math.abs(dy)
-          ? (dx>0 ? "right" : "left")
-          : (dy>0 ? "down" : "up");
-      }
-    }
-    b.el.classList.remove("dir-down","dir-right","dir-left");
-    if(dir!=="up") b.el.classList.add("dir-"+dir);
-    var left, top;
-    if(dir==="down"){
-      left=centreX-w/2; top=r.bottom+8;
-    }else if(dir==="right"){
-      left=r.right+8; top=r.top+r.height/2-h/2;
-    }else if(dir==="left"){
-      left=r.left-w-8; top=r.top+r.height/2-h/2;
-    }else{
-      left=centreX-w/2; top=r.top-h-8;
-    }
-    left=Math.max(4, Math.min(left, window.innerWidth-w-4));
-    top=Math.max(2, Math.min(top, window.innerHeight-h-2));
-    b.el.style.left=left+"px"; b.el.style.top=top+"px";
+  window.addEventListener("resize", function(){
+    closeEmojiPicker(); repositionEmojiBubbles();
   });
-}
-function hideEmojiUi(){
-  var picker=$("emoji-picker");
-  emojiButtons().forEach(function(btn){
-    btn.classList.add("hidden");
-    btn.setAttribute("aria-expanded","false");
-  });
-  if(picker) picker.classList.add("hidden");
-  Object.keys(emojiBubbles).forEach(function(key){
-    removeEmojiBubble(key);
-  });
-}
-/* EMOJI-MODULE-END */
-
-/* ---------- 事件綁定 ---------- */
-function bindEvents(){
+  /* 捲動嗰陣氣泡同表情盤跟住個人／個掣，唔好甩開浮喺原位；
+     capture 先至捉到橫屏左邊側欄自己嘅捲動 */
+  window.addEventListener("scroll", function(){
+    repositionEmojiBubbles(); positionEmojiPicker();
+  }, {passive:true, capture:true});
   /* 第一次互動解鎖音效；若解鎖嗰陣已經係自己回合，補響一次 */
   function unlockOnce(){
     if(unlockAudio() && me.view
@@ -7070,55 +8204,6 @@ function bindEvents(){
   document.addEventListener("pointerdown", unlockOnce);
   document.addEventListener("keydown", unlockOnce);
   updateSoundBtn();
-  buildEmojiPicker();
-  document.addEventListener("click", function(e){
-    var btn=e.target.closest ? e.target.closest(".btn-emoji") : null;
-    if(btn) toggleEmojiPicker(undefined, btn);
-  });
-  document.addEventListener("pointerdown", function(e){
-    if($("emoji-picker").classList.contains("hidden")) return;
-    if(e.target.closest
-       && e.target.closest("#emoji-picker, .btn-emoji")) return;
-    toggleEmojiPicker(false);
-  });
-  document.addEventListener("scroll", function(){
-    positionEmojiBubbles();
-  }, true);
-  window.addEventListener("resize", function(){
-    positionEmojiPicker(); positionEmojiBubbles();
-  });
-  (function(){
-    var fsBtn=$("btn-fullscreen"); if(!fsBtn) return;
-    var root=document.documentElement;
-    var canFs=location.hostname==="by622.github.io"&&!!(root.requestFullscreen||root.webkitRequestFullscreen);
-    if(!canFs) return;
-    fsBtn.classList.remove("hidden");
-    function fsElement(){ return document.fullscreenElement||document.webkitFullscreenElement||null; }
-    function updateFsBtn(){
-      var on=!!fsElement();
-      fsBtn.innerHTML=on
-        ?'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v5H3"/><path d="M21 8h-5V3"/><path d="M3 16h5v5"/><path d="M16 21v-5h5"/></svg>'
-        :'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
-      fsBtn.setAttribute("aria-label",on?"退出全屏":"全屏");
-      fsBtn.title=on?"退出全屏":"全屏";
-      setTimeout(function(){ window.dispatchEvent(new Event("resize")); },60);
-    }
-    fsBtn.onclick=function(){
-      try{
-        if(fsElement()){
-          var exit=document.exitFullscreen||document.webkitExitFullscreen;
-          if(exit) exit.call(document);
-        }else if(root.requestFullscreen){
-          var pr=root.requestFullscreen(); if(pr&&pr.catch) pr.catch(function(){});
-        }else if(root.webkitRequestFullscreen){
-          root.webkitRequestFullscreen();
-        }
-      }catch(e){}
-    };
-    document.addEventListener("fullscreenchange",updateFsBtn);
-    document.addEventListener("webkitfullscreenchange",updateFsBtn);
-    updateFsBtn();
-  })();
   $("btn-sound").onclick=function(){
     soundOn=!soundOn;
     try{
@@ -7128,6 +8213,8 @@ function bindEvents(){
     updateSoundBtn();
     if(soundOn){ unlockAudio(); playSound("select"); }
   };
+  updateFullscreenBtn();
+  $("btn-fullscreen").onclick=function(){ toggleFullscreen(); };
   var deckBtns=document.querySelectorAll("[data-deck-type]");
   for(var db=0;db<deckBtns.length;db++){
     deckBtns[db].onclick=function(){
@@ -7184,6 +8271,8 @@ function bindEvents(){
   };
   $("btn-leave-room").onclick=function(){ leaveRoom(); };
   $("room-players").addEventListener("click",function(e){
+    var emojiBtn=e.target.closest("[data-emoji-open]");
+    if(emojiBtn){ toggleEmojiPicker(emojiBtn); return; }
     var btn=e.target.closest("[data-remove-bot]");
     if(!btn || me.role!=="host" || !host) return;
     var idx=parseInt(btn.getAttribute("data-remove-bot"),10);
@@ -7218,32 +8307,6 @@ function bindEvents(){
     }
     leaveRoom();
   };
-  var CHANGELOG=[
-    ["b0.7.12（2026年12月29日）",["修正：程式錯誤"]],
-    ["b0.7.11（2026年12月27日）",["新增：版本更新頁，連續點擊版本號8次開啟","調整：操作列移除「加入組合」，牌堆餘量改於操作列末端顯示","調整：電腦玩家難度平衡及出牌速度","修正：結算表、玩家名片及全屏按鈕顯示","修正：大堂操作後畫面捲動位置異常","修正：規則速覽內容","調整：移除已選提示列"]],
-    ["b0.7.10（2026年12月24日）",["修正：全屏按鈕圖示未能隨狀態切換","修正：客人切換畫面後返回遊戲時未能恢復操作","修正：房主切換畫面後返回遊戲時回合及連線同步","調整：回合時間於切換畫面後維持原有剩餘時間"]],
-    ["b0.7.9（2026年12月24日）",["新增：全屏按鈕（支援的裝置及瀏覽器）","調整：四人對局玩家名片改為兩行顯示，長名稱橫向移動完整顯示","調整：大堂長名稱顯示方式","修正：iOS裝置音效播放"]],
-    ["b0.7.8（2026年12月24日）",["修正：手牌排序後組合分隔及行尾空位","修正：抽牌或確認後出現錯誤提示","修正：手牌架未能隨手牌數量調整大小","調整：手牌架移動改為插入方式，組合保持完整","修正：手牌數字大小及上一手提示顏色"]],
-    ["b0.7.7（2026年12月23日）",["修正：表情氣泡箭頭顯示及位置","調整：牌面數字字體及大小"]],
-    ["b0.7.6（2026年12月23日）",["新增：回合時間設定，可選30至150秒","新增：防止遊戲畫面下拉重新整理","調整：表情內容及對應音效"]],
-    ["b0.7.5（2026年12月22日）",["新增：18個表情各自對應音效，發送及接收時播放"]],
-    ["b0.7.4（2026年12月22日）",["調整：簡化玩法與規則說明","調整：表情氣泡貼近玩家名片並向牌桌方向放大"]],
-    ["b0.7.2（2026年12月21日）",["新增：即時表情，可於大堂及遊戲中發送","新增：表情冷卻時間，避免連續發送"]],
-    ["b0.7.1（2026年12月17日）",["調整：大堂玩家列表及難度選項顯示","修正：遊戲畫面頂部按鈕超出畫面範圍"]],
-    ["b0.7（2026年12月17日）",["新增：電腦玩家簡單、中等及困難三種難度","調整：電腦玩家出牌速度及名稱"]]
-  ];
-  var versionTapCount=0, versionTapAt=0;
-  $("version-badge").onclick=function(){
-    var now=Date.now();
-    if(now-versionTapAt>3000) versionTapCount=0;
-    versionTapAt=now; versionTapCount++;
-    if(versionTapCount<8) return;
-    versionTapCount=0;
-    $("overlay-root").innerHTML='<div class="overlay"><div class="box"><h2>版本更新</h2><div class="changelog">'
-      +CHANGELOG.map(function(v){return '<h3>'+v[0]+'</h3><ul>'+v[1].map(function(x){return '<li>'+x+'</li>';}).join("")+'</ul>';}).join("")
-      +'</div><button class="btn-primary" style="width:100%;margin-top:14px;" id="btn-close-changelog">關閉</button></div></div>';
-    $("btn-close-changelog").onclick=function(){ $("overlay-root").innerHTML=""; };
-  };
   $("btn-help").onclick=function(){
     var twist=me.view && normalizeDeckType(me.view.deckType)==="twist";
     $("overlay-root").innerHTML=
@@ -7257,7 +8320,7 @@ function bindEvents(){
         ? '<p><b style="color:var(--ink);">特別牌：</b>雙重一隻當作連續兩隻；轉色只用於順子，當作順序中的一個數值並轉換顏色；鏡像須放正中，左右完全對稱，左右各最少2隻，連同鏡像最少5隻實體牌，鏡像本身沒有數值。</p>'
         : '')
       +'<p><b style="color:var(--ink);">破冰：</b>第一次出牌，新組合須達 30 分或以上，不可移動枱面的牌。之後可拆開枱面重新編排，但確認時每個組合必須合法，枱面的牌不可取回手牌。</p>'
-      +'<p><b style="color:var(--ink);">回合：</b>每回合'+normalizeTurnSeconds(me.view&&me.view.turnSeconds)+'秒。確認出牌，或抽牌結束回合；超時時如枱面合法將自動確認，否則自動抽牌。</p>'
+      +'<p><b style="color:var(--ink);">回合：</b>每回合'+normalizeTurnSeconds(me.view && me.view.turnSeconds)+'秒。確認出牌，或抽牌結束回合；超時時如枱面合法將自動確認，否則自動抽牌。</p>'
       +'<p><b style="color:var(--ink);">勝負：</b>出完手牌勝出。</p>'
       +'</div><button class="btn-primary" style="width:100%;margin-top:10px;" id="btn-close-help">關閉</button></div></div>';
     $("btn-close-help").onclick=function(){ $("overlay-root").innerHTML=""; };
@@ -7283,6 +8346,9 @@ function bindEvents(){
       }
       lastVpW=w; lastVpH=h;
       if(me.view && me.view.phase!=="lobby"){ animMode="none"; renderGame(me.view); }
+      /* 轉屏／改闊度後大堂長名移動距離要重計（遊戲名片上面
+         renderGame 已經重計，呢度補大堂嗰份） */
+      setupNameMarquees();
     }, 180);
   }
   window.addEventListener("resize", onViewportChange);
@@ -7294,6 +8360,21 @@ function bindEvents(){
   });
   if(window.visualViewport)
     window.visualViewport.addEventListener("resize", onViewportChange);
+  /* 入／出全屏：更新掣嘅圖示，兼按新可見高度重新排版
+     （網址列收起／出返，枱面高度跟住變）；尺寸有時遲少少
+     先定，補多一次同轉屏一樣 */
+  function onFullscreenChange(){
+    updateFullscreenBtn();
+    closeEmojiPicker();
+    tableViewportDirty=true;
+    onViewportChange();
+    setTimeout(onViewportChange, 350);
+  }
+  document.addEventListener("fullscreenchange", onFullscreenChange);
+  document.addEventListener("webkitfullscreenchange", onFullscreenChange);
+  /* 字體載入後人名闊度可能變，重新量度要唔要橫向移動 */
+  if(document.fonts && document.fonts.ready)
+    document.fonts.ready.then(function(){ setupNameMarquees(); });
 
   /* 拖放 / 多選（Pointer Events，手機電腦同一套） */
   document.addEventListener("pointerdown", onPointerDown);
@@ -7315,9 +8396,8 @@ function bindEvents(){
   window.addEventListener("pointercancel", onPointerCancel);
   document.addEventListener("keydown", function(e){
     if(e.key!=="Escape") return;
-    if(!$("emoji-picker").classList.contains("hidden")){
-      toggleEmojiPicker(false); return;
-    }
+    if(!$("emoji-picker").classList.contains("hidden")
+       && !(drag && drag.active)){ closeEmojiPicker(); return; }
     if(drag && drag.active) endDrag(true);
     else if(me.view && me.view.phase==="playing"){
       if(drag) clearTimeout(drag.longTimer);
