@@ -799,7 +799,7 @@ window.__peerJsReady=(function(){
         <div class="tile joker"><span class="joker-circle"></span><span class="jlabel">百搭</span></div>
         <div class="tile c-o">9</div><div class="tile c-k">10</div>
       </div>
-      <h1>Tile-Rummy<span class="version-badge" id="version-badge">b0.7.11</span></h1>
+      <h1>Tile-Rummy<span class="version-badge" id="version-badge">b0.7.12</span></h1>
     </div>
 
     <div class="lobby-grid">
@@ -5796,7 +5796,6 @@ function renderGame(view){
   $("act-draw").disabled = !myTurn || !!pendingTurnAction;
   $("act-draw").textContent = drawArmed ? "確定抽牌？" : "抽牌";
   $("act-newmeld").classList.toggle("ready", myTurn && selCount>=1);
-    myTurn && selCount>=1 && !!(work && work.selMeld>=0));
   var confirmBtn=$("act-confirm");
   confirmBtn.disabled = !(myTurn && st && st.canConfirm) || !!pendingTurnAction;
   confirmBtn.textContent = (myTurn && !view.myMelded && st)
@@ -7220,6 +7219,7 @@ function bindEvents(){
     leaveRoom();
   };
   var CHANGELOG=[
+    ["b0.7.12（2026年12月29日）",["修正：程式錯誤"]],
     ["b0.7.11（2026年12月27日）",["新增：版本更新頁，連續點擊版本號8次開啟","調整：操作列移除「加入組合」，牌堆餘量改於操作列末端顯示","調整：電腦玩家難度平衡及出牌速度","修正：結算表、玩家名片及全屏按鈕顯示","修正：大堂操作後畫面捲動位置異常","修正：規則速覽內容","調整：移除已選提示列"]],
     ["b0.7.10（2026年12月24日）",["修正：全屏按鈕圖示未能隨狀態切換","修正：客人切換畫面後返回遊戲時未能恢復操作","修正：房主切換畫面後返回遊戲時回合及連線同步","調整：回合時間於切換畫面後維持原有剩餘時間"]],
     ["b0.7.9（2026年12月24日）",["新增：全屏按鈕（支援的裝置及瀏覽器）","調整：四人對局玩家名片改為兩行顯示，長名稱橫向移動完整顯示","調整：大堂長名稱顯示方式","修正：iOS裝置音效播放"]],
